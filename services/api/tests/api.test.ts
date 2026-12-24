@@ -82,6 +82,36 @@ describe('appel Gemini', () => {
     expect((await health()).state).toBe('operational');
   });
 
+  it('transmet une image en contenu multimodal au fournisseur', async () => {
+    const { app, calls } = setup(() => geminiReply(JSON.stringify(SPEC)));
+    const res = await app.request('/api/ai/spark/image', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: 'Analyse ce schéma de mécanisme',
+        image: { data: 'aGVsbG8=', mimeType: 'image/png' },
+      }),
+    });
+    expect(res.status).toBe(200);
+    const sent = JSON.parse(String(calls[0]?.init.body));
+    expect(sent.input).toEqual([
+      { type: 'text', text: 'Analyse ce schéma de mécanisme' },
+      { type: 'image', data: 'aGVsbG8=', mime_type: 'image/png' },
+    ]);
+  });
+
+  it('refuse un format d’image non pris en charge avant tout appel', async () => {
+    const { app, calls } = setup(() => geminiReply(JSON.stringify(SPEC)));
+    const res = await app.request('/api/ai/spark/image', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: 'Analyse cette image',
+        image: { data: 'aGVsbG8=', mimeType: 'image/gif' },
+      }),
+    });
+    expect(res.status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+
   it('fait corriger une sortie invalide, puis abandonne après 3 essais', async () => {
     const recovers = setup((n) => geminiReply(n < 3 ? '{"name":"x"}' : JSON.stringify(SPEC)));
     expect((await recovers.ask()).body).toMatchObject({ ok: true, attempts: 3 });

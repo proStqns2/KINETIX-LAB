@@ -3,6 +3,9 @@
 | Élément | Source | Licence | État |
 | --- | --- | --- | --- |
 | `apps/web/src/media/home-background.webp` | Image fournie par Ryad Yazidi. Elle semble tirée du matériel promotionnel d'un film Marvel. | Aucune licence connue | **Droits non confirmés : fichier ignoré par Git et non importé dans le build** |
+| `apps/web/src/media/spark-intro.webp` | Première image affichée dans la demande, fournie comme `fond_2.jpg` | Fichier fourni pour ce chantier | Utilisée comme fond de l’intro plein écran SI-Spark, avec voile de lisibilité |
+| `apps/web/src/media/agents-background.webp` | Deuxième image affichée dans la demande, fournie comme `fond_3.jpg` | Fichier fourni pour ce chantier | Fond décoratif de la page Agents |
+| `apps/web/src/media/workflow-background.webp` | Troisième image affichée dans la demande, fournie comme `fond_1.jpg` | Fichier fourni pour ce chantier | Fond décoratif de Modélisation par agents |
 | Trois workflows dans `packages/agents-core/src/n8n/` | [awesome-n8n-templates](https://github.com/enescingoz/awesome-n8n-templates), Enes Cingoz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) pour le dépôt ; licences des templates d’origine à revérifier | Structures adaptées : paramètres, identifiants et notes retirés |
 | Archivo, JetBrains Mono, sous-ensembles mathématique et arabe | Fontsource | OFL 1.1 | Archivo, mathématique et arabe réduits aux caractères utiles |
 

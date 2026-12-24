@@ -1,5 +1,11 @@
 import { executeWorkflow, findTemplate, TEMPLATES, usesServer, webhookPath } from '@kinetix/agents-core';
-import { type AiFailure, SparkRequest, type SparkResponse, type VersionInfo } from '@kinetix/spark-core';
+import {
+  type AiFailure,
+  SparkImageRequest,
+  SparkRequest,
+  type SparkResponse,
+  type VersionInfo,
+} from '@kinetix/spark-core';
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
@@ -43,7 +49,19 @@ export function createApp(config: ApiConfig, deps: Partial<RouterDeps> = {}): Ho
     await next();
     c.header('Cache-Control', 'no-store');
   });
-  app.use('*', bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: 'body_too_large' }, 413) }));
+  const jsonBodyLimit = bodyLimit({
+    maxSize: 16 * 1024,
+    onError: (c) => c.json({ error: 'body_too_large' }, 413),
+  });
+  const imageBodyLimit = bodyLimit({
+    maxSize: 2 * 1024 * 1024,
+    onError: (c) => c.json({ error: 'body_too_large' }, 413),
+  });
+  app.use('*', async (c, next) => {
+    // Les images sont validées séparément : un JSON texte reste limité à 16 Ko.
+    if (c.req.path === '/api/ai/spark/image') return next();
+    return jsonBodyLimit(c, next);
+  });
 
   app.get('/version', (c) => c.json<VersionInfo>({ ...BUILD_INFO, environment: config.environment }));
   app.get('/health', (c) => c.json({ status: 'ok', time: new Date(now()).toISOString() }));
@@ -55,6 +73,14 @@ export function createApp(config: ApiConfig, deps: Partial<RouterDeps> = {}): Ho
     if (!body.success) return send(failure('invalid_request'));
     if (!limiter.allow(clientKey(c))) return send(failure('rate_limited'));
     return send(await router.generate(body.data.prompt));
+  });
+
+  app.post('/ai/spark/image', imageBodyLimit, async (c) => {
+    const send = (r: SparkResponse) => c.json(r, r.ok ? 200 : HTTP_STATUS[r.reason]);
+    const body = SparkImageRequest.safeParse(await readJson(c));
+    if (!body.success) return send(failure('invalid_request'));
+    if (!limiter.allow(clientKey(c))) return send(failure('rate_limited'));
+    return send(await router.generate(body.data.prompt, body.data.image));
   });
 
   app.get('/agents', (c) =>

@@ -14,7 +14,7 @@ export function ReferenceNav() {
   return (
     <nav
       aria-label="Ressources Modeling Agents"
-      className="flex flex-wrap gap-1 border-line border-b px-4 py-2"
+      className="flex flex-wrap gap-1 border-line border-b bg-canvas/80 px-4 py-2"
     >
       {LINKS.map((link) => (
         <Link

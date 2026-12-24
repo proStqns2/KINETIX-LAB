@@ -1,4 +1,4 @@
-import { AiHealth, SparkResponse, VersionInfo } from '@kinetix/spark-core';
+import { AiHealth, type SparkImage, SparkResponse, VersionInfo } from '@kinetix/spark-core';
 import type * as z from 'zod/mini';
 
 /** Le serveur coupe à 5 s et répond un 504 ; une seconde de marge pour recevoir cette réponse. */
@@ -22,7 +22,7 @@ const UNAVAILABLE: Partial<Record<AiHealth['state'], string>> = {
 };
 
 /** Ne lève jamais : tout échec devient un résultat affichable, avec son code HTTP s'il existe. */
-export async function askSpark(prompt: string): Promise<SparkResponse> {
+export async function askSpark(prompt: string, image?: SparkImage): Promise<SparkResponse> {
   // Sans réponse de l'état, on tente l'appel : c'est lui qui dira ce qui ne va pas.
   const state = await fetchHealth().then(
     (health) => health.state,
@@ -32,10 +32,10 @@ export async function askSpark(prompt: string): Promise<SparkResponse> {
   if (unavailable && (state === 'not_configured' || state === 'circuit_open'))
     return { ok: false, reason: state, upstreamStatus: null, message: unavailable };
   try {
-    const response = await fetch('/api/ai/spark', {
+    const response = await fetch(image ? '/api/ai/spark/image' : '/api/ai/spark', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt }),
+      body: JSON.stringify(image ? { prompt, image } : { prompt }),
       signal: AbortSignal.timeout(AI_CLIENT_TIMEOUT),
     });
     const parsed = SparkResponse.safeParse(await response.json().catch(() => null));

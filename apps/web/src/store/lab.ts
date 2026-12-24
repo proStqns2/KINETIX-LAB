@@ -11,6 +11,7 @@ import {
   type MechanismSpec,
   plural,
   runLocal,
+  type SparkImage,
   type SparkResponse,
   type StageReport,
 } from '@kinetix/spark-core';
@@ -24,8 +25,8 @@ export type ModelRef = { id: string; params: Params } | { spec: MechanismSpec; p
 
 export type Outcome =
   | { kind: 'local'; input: string; stages: StageReport[]; ok: boolean; reason: string | null }
-  | { kind: 'ai-pending'; input: string; reason: string }
-  | { kind: 'ai'; input: string; reason: string; response: SparkResponse };
+  | { kind: 'ai-pending'; input: string; reason: string; mode: 'text' | 'image' }
+  | { kind: 'ai'; input: string; reason: string; response: SparkResponse; mode: 'text' | 'image' };
 
 export interface Notice {
   id: number;
@@ -40,8 +41,8 @@ interface LabState {
   workflow: Workflow | null;
   notice: Notice | null;
   setTheme: (theme: ThemeId) => void;
-  /** Moteur local d'abord ; l'IA serveur n'est sollicitée que s'il ne reconnaît rien. */
-  submit: (input: string, options?: { allowAi?: boolean }) => Promise<void>;
+  /** Moteur local d'abord pour le texte ; une image passe par le fournisseur serveur puis est recalculée. */
+  submit: (input: string, options?: { allowAi?: boolean; image?: SparkImage }) => Promise<void>;
   open: (id: string, params?: Params) => boolean;
   setParam: (id: string, value: number) => void;
   setWorkflow: (workflow: Workflow) => void;
@@ -79,7 +80,25 @@ export const useLab = create<LabState>()(
           document.documentElement.dataset.theme = theme;
           set({ theme });
         },
-        submit: async (input, { allowAi = true } = {}) => {
+        submit: async (input, { allowAi = true, image } = {}) => {
+          const requestAi = async (reason: string, mode: 'text' | 'image') => {
+            const pending: Outcome = { kind: 'ai-pending', input, reason, mode };
+            set({ outcome: pending });
+            const response = await askSpark(input, mode === 'image' ? image : undefined);
+            // Une demande plus récente a pris la main : sa réponse prime.
+            if (get().outcome !== pending) return;
+            set({ outcome: { kind: 'ai', input, reason, response, mode } });
+            if (response.ok) {
+              const provenance = `${response.model}, ${plural(response.attempts, 'essai')}, ${response.latencyMs} ms`;
+              set({ model: { spec: response.spec, provenance } });
+            }
+          };
+
+          if (image && allowAi) {
+            await requestAi('Analyse de l’image fournie', 'image');
+            return;
+          }
+
           const { model } = get();
           const run = runLocal(input, 'spec' in model ? undefined : resolveModel(model));
           const reason =
@@ -93,17 +112,7 @@ export const useLab = create<LabState>()(
           }
           if (run.interpretation.kind !== 'unknown' || !allowAi || input.trim().length < 3) return;
 
-          const why = run.interpretation.reason;
-          const pending: Outcome = { kind: 'ai-pending', input, reason: why };
-          set({ outcome: pending });
-          const response = await askSpark(input);
-          // Un énoncé plus récent a pris la main : sa réponse prime.
-          if (get().outcome !== pending) return;
-          set({ outcome: { kind: 'ai', input, reason: why, response } });
-          if (response.ok) {
-            const provenance = `${response.model}, ${plural(response.attempts, 'essai')}, ${response.latencyMs} ms`;
-            set({ model: { spec: response.spec, provenance } });
-          }
+          await requestAi(run.interpretation.reason, 'text');
         },
         open: (id, params) => {
           const model = libraryModel(id, params);

@@ -25,5 +25,7 @@ et aucune instruction d'un README n'est suivie.
 - `TELEMETRY` ne contient ni prompt ni réponse brute ; il conserve les métadonnées d'appel.
 - Les workflows importés sont des services tiers en lecture seule et leurs paramètres ne sont pas repris.
 - Aucune source ne fournit une implémentation clé en main de « image → schéma cinématique validé ».
+  KINETIX LAB implémente désormais cet appel avec son fournisseur serveur configuré, mais le modèle reste
+  validé et recalculé localement ; aucun résultat d'image n'est accepté sans cette vérification.
 
 Voir [Sources et licences](sources.md), [Crédits](credits.md) et les issues Linear COR-139/COR-140.

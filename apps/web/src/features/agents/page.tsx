@@ -3,6 +3,8 @@ import { Button } from '@kinetix/ui';
 import { Link, useSearch } from '@tanstack/react-router';
 import { PenLine } from 'lucide-react';
 import { Tabs } from 'radix-ui';
+import { MEDIA } from '@/lib/media';
+import { PageBackdrop } from '@/shared/page-backdrop';
 import { Chat } from './chat';
 import { Diagram } from './diagram';
 import { Evaluation } from './evaluation';
@@ -15,28 +17,31 @@ export default function AgentsPage() {
   const { id } = useSearch({ from: '/agents' });
   const agent = findTemplate(id ?? '') ?? (TEMPLATES[0] as Workflow);
   return (
-    <div className="grid flex-1 grid-cols-[minmax(0,1fr)] content-start lg:content-stretch lg:grid-cols-[19rem_minmax(0,1fr)]">
-      <section aria-labelledby="agents" className="border-line p-4 max-lg:border-b sm:p-5 lg:border-r">
-        <h1 id="agents" className="font-bold font-wide text-2xl">
-          Agents
-        </h1>
-        <ul className="mt-4 flex gap-1 max-lg:-mx-1 max-lg:overflow-x-auto max-lg:pb-1 lg:flex-col">
-          {TEMPLATES.map((t) => (
-            <li key={t.id} className="max-lg:shrink-0">
-              <Link
-                to="/agents"
-                search={{ id: t.id }}
-                aria-current={t.id === agent.id ? 'true' : undefined}
-                className="block rounded-md px-3 py-2.5 hover:bg-elevated aria-[current=true]:bg-elevated"
-              >
-                <span className="block font-medium">{t.name}</span>
-                <span className="mt-0.5 block text-ink-muted text-sm max-lg:hidden">{t.description}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <Agent key={agent.id} agent={agent} />
+    <div className="relative isolate flex flex-1 flex-col">
+      <PageBackdrop image={MEDIA.agentsBackground} />
+      <div className="relative grid flex-1 grid-cols-[minmax(0,1fr)] content-start lg:content-stretch lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <section aria-labelledby="agents" className="border-line p-4 max-lg:border-b sm:p-5 lg:border-r">
+          <h1 id="agents" className="font-bold font-wide text-2xl">
+            Agents
+          </h1>
+          <ul className="mt-4 flex gap-1 max-lg:-mx-1 max-lg:overflow-x-auto max-lg:pb-1 lg:flex-col">
+            {TEMPLATES.map((t) => (
+              <li key={t.id} className="max-lg:shrink-0">
+                <Link
+                  to="/agents"
+                  search={{ id: t.id }}
+                  aria-current={t.id === agent.id ? 'true' : undefined}
+                  className="block rounded-md px-3 py-2.5 hover:bg-elevated aria-[current=true]:bg-elevated"
+                >
+                  <span className="block font-medium">{t.name}</span>
+                  <span className="mt-0.5 block text-ink-muted text-sm max-lg:hidden">{t.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <Agent key={agent.id} agent={agent} />
+      </div>
     </div>
   );
 }

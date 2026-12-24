@@ -88,6 +88,19 @@ export const SparkRequest = z.object({
 });
 export type SparkRequest = z.infer<typeof SparkRequest>;
 
+/** Image base64 sans préfixe data:, limitée à environ 1 Mo avant encodage. */
+export const SparkImage = z.object({
+  data: z.string().check(z.minLength(1), z.maxLength(1_400_000), z.regex(/^[A-Za-z0-9+/]+={0,2}$/)),
+  mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+});
+export type SparkImage = z.infer<typeof SparkImage>;
+
+export const SparkImageRequest = z.object({
+  prompt: z.string().check(z.trim(), z.minLength(3), z.maxLength(1500)),
+  image: SparkImage,
+});
+export type SparkImageRequest = z.infer<typeof SparkImageRequest>;
+
 export const AI_FAILURES = [
   'not_configured',
   'timeout',

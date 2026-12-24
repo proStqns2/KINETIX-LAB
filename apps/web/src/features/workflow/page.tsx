@@ -13,6 +13,8 @@ import { Download, Plus, Redo2, Undo2, Upload } from 'lucide-react';
 import { type ChangeEvent, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { download } from '@/lib/download';
+import { MEDIA } from '@/lib/media';
+import { PageBackdrop } from '@/shared/page-backdrop';
 import { useLab } from '@/store/lab';
 import type { CanvasHandle } from './canvas';
 import { addNode } from './graph';
@@ -136,16 +138,20 @@ export default function WorkflowPage() {
   return (
     <div
       className={cn(
-        'flex flex-col lg:grid lg:h-[calc(100dvh-3.5rem)]',
+        'relative isolate flex flex-col lg:grid lg:h-[calc(100dvh-3.5rem)]',
         inspected ? 'lg:grid-cols-[15.5rem_minmax(0,1fr)_20rem]' : 'lg:grid-cols-[15.5rem_minmax(0,1fr)]',
       )}
     >
-      <aside aria-label="Workflows et nœuds" className="overflow-y-auto border-line border-r max-lg:hidden">
+      <PageBackdrop image={MEDIA.workflowBackground} />
+      <aside
+        aria-label="Workflows et nœuds"
+        className="relative overflow-y-auto border-line border-r bg-canvas/60 max-lg:hidden"
+      >
         {side}
       </aside>
-      <section aria-label="Éditeur" className="flex min-h-0 min-w-0 flex-col">
+      <section aria-label="Éditeur" className="relative flex min-h-0 min-w-0 flex-col bg-canvas/45">
         <ReferenceNav />
-        <div className="flex flex-wrap items-center gap-1 border-line border-b px-4 py-2">
+        <div className="flex flex-wrap items-center gap-1 border-line border-b bg-canvas/80 px-4 py-2">
           <h1 className="mr-auto font-semibold text-lg">{workflow.name}</h1>
           <Button
             variant="ghost"
@@ -207,7 +213,7 @@ export default function WorkflowPage() {
           />
           <About workflow={workflow} />
         </div>
-        <div className="h-[56dvh] min-h-80 bg-canvas lg:h-auto lg:flex-1">
+        <div className="h-[56dvh] min-h-80 bg-canvas/90 lg:h-auto lg:flex-1">
           <Suspense fallback={<p className="p-4 text-ink-muted text-sm">Chargement du canevas…</p>}>
             <Canvas
               ref={canvas}
@@ -229,7 +235,10 @@ export default function WorkflowPage() {
         />
       </section>
       {inspected && (
-        <aside aria-label="Inspecteur" className="overflow-y-auto border-line max-lg:border-t lg:border-l">
+        <aside
+          aria-label="Inspecteur"
+          className="relative overflow-y-auto border-line bg-canvas/70 max-lg:border-t lg:border-l"
+        >
           <Inspector node={inspected} steps={execution.steps} onClose={() => setSelected(null)} />
         </aside>
       )}

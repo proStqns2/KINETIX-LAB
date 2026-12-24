@@ -20,7 +20,9 @@ export function Verdict() {
     return (
       <p role="status" className="flex items-center gap-2 text-ink-muted text-sm">
         <LoaderCircle size={16} aria-hidden="true" className="animate-spin" />
-        Énoncé hors bibliothèque : l'IA serveur est consultée, 5 s au maximum.
+        {outcome.mode === 'image'
+          ? 'Analyse de l’image : le fournisseur serveur est consulté, 5 s au maximum.'
+          : "Énoncé hors bibliothèque : l'IA serveur est consultée, 5 s au maximum."}
       </p>
     );
   }
@@ -35,7 +37,9 @@ export function Verdict() {
 
   const detail =
     outcome.kind === 'ai' && !outcome.response.ok
-      ? `${outcome.reason} IA serveur : ${outcome.response.message}`
+      ? outcome.mode === 'image'
+        ? `Analyse d’image : ${outcome.response.message}`
+        : `${outcome.reason} IA serveur : ${outcome.response.message}`
       : outcome.reason;
   const outside = outcome.kind === 'ai' || outcome.stages[0]?.status === 'failed';
   return (

@@ -22,8 +22,12 @@ est dans [references.md](references.md).
 ## Ce qui est réellement intégré
 
 - Le moteur local de cinématique, les contrats Zod, le graphe SVG et les exports SVG/PNG/TikZ sont du code KINETIX LAB.
+- L'import d'image et l'appel multimodal sont du code KINETIX LAB ; ils sont testés avec un fournisseur simulé,
+  pas avec la clé collée dans la conversation.
 - Les classes d'équivalence sont maintenant explicites avec `classId` ; les assemblages internes sont exclus du calcul.
-- L'intro plein écran et la méthode d'analyse sont des composants KINETIX LAB, sans média tiers.
+- L'intro plein écran et la méthode d'analyse sont des composants KINETIX LAB. Le fond de l'intro,
+  celui des pages Agents et Modélisation par agents sont des images fournies pour ce chantier, optimisées
+  en WebP et accompagnées d'un voile de lisibilité ; voir `docs/credits.md`.
 - Les trois workflows n8n existants restent en lecture seule et ne s'exécutent pas comme des services tiers.
 - Les pages `/system-design/modeling-agents/n8n` et `/newflow` offrent la consultation, l'ouverture dans
   l'éditeur et l'import local d'une structure compatible, sans appel à un runtime externe.
@@ -31,9 +35,10 @@ est dans [references.md](references.md).
 ## Limites à ne pas masquer
 
 - Aucun dépôt fourni ne réalise à lui seul « image → schéma cinématique validé » dans KINETIX LAB.
-- L'analyse automatique d'image n'est pas implémentée : badge « bientôt » dans SI-Spark et issue
-  [COR-139](https://linear.app/core-projects/issue/COR-139/analyser-une-image-de-mecanisme-dans-si-spark).
-  Elle nécessiterait un fournisseur réel, un contrat de topologie validé et une relecture humaine.
+- L'analyse automatique d'image passe par le endpoint multimodal `/api/ai/spark/image` et le fournisseur
+  configuré côté serveur. Elle nécessite une clé valide et un modèle capable de lire l'image. La proposition
+  est validée par le contrat Zod puis recalculée localement ; une relecture humaine reste obligatoire.
+  Sans configuration, SI-Spark affiche explicitement que l'IA n'est pas configurée et n'invente aucun schéma.
 - L'exécution des runtimes n8n et NewFlow n'est pas implémentée : suivi [COR-140](https://linear.app/core-projects/issue/COR-140/integrer-les-runtimes-n8n-et-newflow).
   La page NewFlow est donc marquée « bientôt » et « Non vérifié ».
 - Une liste d'API gratuites ne donne pas le droit d'utiliser les comptes ou les tokens d'autrui.
@@ -41,5 +46,6 @@ est dans [references.md](references.md).
 
 ## Logo
 
-Aucun nouveau fichier de logo n'est visible dans le message courant. L'intro réutilise donc la marque KINETIX LAB existante ;
-un nouveau fichier pourra être ajouté séparément avec sa licence ou sa confirmation de propriété.
+Les trois images du message sont des fonds cinématographiques, pas un fichier de logo distinct. L'intro
+réutilise donc la marque KINETIX LAB existante ; un nouveau logo pourra être ajouté séparément avec sa
+licence ou sa confirmation de propriété.

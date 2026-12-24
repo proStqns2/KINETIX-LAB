@@ -27,7 +27,8 @@ interface AnalysisProps {
 function ImageSoon() {
   return (
     <p className="mt-3 flex flex-wrap items-center gap-2 text-ink-muted text-xs">
-      Analyse automatique d’image : <Badge tone="warn">bientôt</Badge>
+      Analyse automatique d’image : <Badge tone="neutral">IA serveur</Badge>
+      <span>modèle recalculé localement, relecture humaine obligatoire.</span>
       <a
         href="https://linear.app/core-projects/issue/COR-139/analyser-une-image-de-mecanisme-dans-si-spark"
         target="_blank"

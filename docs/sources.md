@@ -1,8 +1,9 @@
 # Audit des sources fournies
 
-Audit du 23 décembre 2026. Seules les métadonnées GitHub, les README et les licences ont été consultés ;
-aucun code tiers n'a été exécuté pour cette analyse. Le dépôt KINETIX LAB ne contient pas de copie en bloc
-des dépôts ci-dessous.
+Audit du 23 décembre 2026. Les métadonnées GitHub, les README, les licences et une extraction sélective
+de fichiers ciblés ont été consultés ; aucun code tiers n'a été exécuté pour cette analyse. Le dépôt
+KINETIX LAB ne contient pas de copie en bloc des dépôts ci-dessous. Le détail des fichiers et décisions
+est dans [references.md](references.md).
 
 | Source | Licence vérifiée | Décision pour KINETIX LAB |
 | --- | --- | --- |
@@ -24,6 +25,8 @@ des dépôts ci-dessous.
 - Les classes d'équivalence sont maintenant explicites avec `classId` ; les assemblages internes sont exclus du calcul.
 - L'intro plein écran et la méthode d'analyse sont des composants KINETIX LAB, sans média tiers.
 - Les trois workflows n8n existants restent en lecture seule et ne s'exécutent pas comme des services tiers.
+- Les pages `/system-design/modeling-agents/n8n` et `/newflow` offrent la consultation, l'ouverture dans
+  l'éditeur et l'import local d'une structure compatible, sans appel à un runtime externe.
 
 ## Limites à ne pas masquer
 
@@ -31,6 +34,8 @@ des dépôts ci-dessous.
 - L'analyse automatique d'image n'est pas implémentée : badge « bientôt » dans SI-Spark et issue
   [COR-139](https://linear.app/core-projects/issue/COR-139/analyser-une-image-de-mecanisme-dans-si-spark).
   Elle nécessiterait un fournisseur réel, un contrat de topologie validé et une relecture humaine.
+- L'exécution des runtimes n8n et NewFlow n'est pas implémentée : suivi [COR-140](https://linear.app/core-projects/issue/COR-140/integrer-les-runtimes-n8n-et-newflow).
+  La page NewFlow est donc marquée « bientôt » et « Non vérifié ».
 - Une liste d'API gratuites ne donne pas le droit d'utiliser les comptes ou les tokens d'autrui.
 - Une clé collée dans une conversation ne doit jamais être copiée dans le code, les journaux, les captures ou les variables du client.
 

@@ -46,6 +46,16 @@ const workflow = createRoute({
   validateSearch: idSearch,
   component: lazyRouteComponent(() => import('./features/workflow/page')),
 });
+const workflowN8n = createRoute({
+  getParentRoute: () => root,
+  path: '/system-design/modeling-agents/n8n',
+  component: lazyRouteComponent(() => import('./features/workflow/n8n-page')),
+});
+const workflowNewflow = createRoute({
+  getParentRoute: () => root,
+  path: '/system-design/modeling-agents/newflow',
+  component: lazyRouteComponent(() => import('./features/workflow/newflow-page')),
+});
 const status = createRoute({
   getParentRoute: () => root,
   path: '/status',
@@ -57,7 +67,16 @@ const upcoming = SOON.map((m) =>
 );
 
 export const router = createRouter({
-  routeTree: root.addChildren([home, spark, agents, workflow, status, ...upcoming]),
+  routeTree: root.addChildren([
+    home,
+    spark,
+    agents,
+    workflow,
+    workflowN8n,
+    workflowNewflow,
+    status,
+    ...upcoming,
+  ]),
   defaultPreload: 'intent',
   defaultErrorComponent: RouteError,
   scrollRestoration: true,

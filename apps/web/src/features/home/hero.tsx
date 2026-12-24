@@ -1,13 +1,8 @@
-import { Button } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import { MEDIA, mediaUrl } from '@/lib/media';
-import { MobilityFigures } from '@/shared/mechanism/mobility';
 import { PromptForm } from '@/shared/mechanism/prompt';
-import { MechanismStage } from '@/shared/mechanism/stage';
-import { useMobility, useModel } from '@/shared/mechanism/use-model';
-import { Verdict } from '@/shared/mechanism/verdict';
 
+const Demo = lazy(() => import('./demo'));
 const background = mediaUrl(MEDIA.homeBackground);
 
 /** Le fond est décoratif : le voile garde le texte lisible, et la grille reste seule si l'image manque. */
@@ -50,38 +45,19 @@ export function Hero() {
             <PromptForm label="Votre mécanisme" allowAi={false} examples={3} />
           </div>
         </div>
-        <Demo />
+        <Suspense
+          fallback={
+            <div
+              role="status"
+              className="mt-10 flex h-80 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted sm:h-[26rem]"
+            >
+              Chargement de la démonstration…
+            </div>
+          }
+        >
+          <Demo />
+        </Suspense>
       </div>
     </section>
-  );
-}
-
-function Demo() {
-  const { def, params } = useModel();
-  const mobility = useMobility(def, params, def.space);
-  return (
-    <div className="mt-10 grid overflow-hidden rounded-lg border border-line bg-surface shadow-2xl lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <MechanismStage key={def.id} def={def} params={params} className="h-[19rem] sm:h-[26rem]" />
-      <div className="flex flex-col border-line border-t lg:border-t-0 lg:border-l">
-        <div className="px-4 pt-4 pb-3">
-          <h2 className="font-semibold text-lg">{def.name}</h2>
-          <p className="mt-1 text-ink-muted text-sm">{def.summary}</p>
-        </div>
-        {mobility && (
-          <div className="border-line border-y">
-            <MobilityFigures result={mobility} />
-          </div>
-        )}
-        <div className="px-4 py-3">
-          <Verdict />
-        </div>
-        <Button asChild className="m-4 mt-auto">
-          <Link to="/spark">
-            Modifier et exporter dans SI-Spark
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </Button>
-      </div>
-    </div>
   );
 }

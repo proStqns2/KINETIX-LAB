@@ -108,4 +108,12 @@ describe('import n8n', () => {
     expect(isN8nWorkflow(json)).toBe(true);
     expect(JSON.stringify(importN8n(json))).not.toContain('sk-secret');
   });
+  it('refuse une structure sans nœud exploitable', () => {
+    const json = {
+      name: 'Notes uniquement',
+      nodes: [{ name: 'Note', type: 'n8n-nodes-base.stickyNote', position: [0, 0] }],
+      connections: {},
+    };
+    expect(() => importN8n(json)).toThrow('aucun nœud exploitable');
+  });
 });

@@ -161,3 +161,63 @@ for (const width of [1440, 1280, 390]) {
       .toBeGreaterThanOrEqual(12);
   });
 }
+
+test('les modèles n8n s’ouvrent et s’exportent sans paramètres', async ({ page }) => {
+  await page.goto(`${EDITOR}/n8n`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Modèles n8n' })).toBeVisible();
+  const card = page.locator('li').filter({ hasText: 'Météo et Wikipédia' });
+  await expect(card).toBeVisible();
+
+  const waiting = page.waitForEvent('download');
+  await card.getByRole('button', { name: 'Exporter la structure' }).click();
+  const path = await (await waiting).path();
+  const exported = JSON.parse(await readFile(path, 'utf8'));
+  expect(exported.nodes.length).toBeGreaterThan(0);
+  expect(exported.nodes.every((n: { ref: string }) => n.ref === 'external')).toBe(true);
+  expect(JSON.stringify(exported)).not.toContain('parameters');
+
+  await card.getByRole('link', { name: 'Ouvrir dans l’éditeur' }).click();
+  await expect(page).toHaveURL(/id=meteo-et-wikipedia/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Météo et Wikipédia (Ollama)' })).toBeVisible();
+});
+
+test('NewFlow importe une structure compatible sans conserver les secrets', async ({ page }) => {
+  await page.goto(`${EDITOR}/newflow`);
+  await expect(page.getByText('Non vérifié', { exact: true })).toBeVisible();
+  const input = page.getByLabel('Fichier de workflow compatible');
+  await input.setInputFiles({
+    name: 'compatible.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('pas du json'),
+  });
+  await expect(page.getByRole('alert')).toContainText('JSON valide');
+
+  await input.setInputFiles({
+    name: 'compatible.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        name: 'Flux compatible',
+        nodes: [
+          {
+            name: 'Webhook',
+            type: 'n8n-nodes-base.webhook',
+            position: [0, 0],
+            parameters: { jeton: 'ne-pas-conserver' },
+          },
+          { name: 'HTTP', type: 'n8n-nodes-base.httpRequest', position: [240, 0], parameters: {} },
+        ],
+        connections: { Webhook: { main: [[{ node: 'HTTP', type: 'main', index: 0 }]] } },
+      }),
+    ),
+  });
+  await expect(page.getByRole('status').filter({ hasText: 'Flux compatible' })).toContainText(
+    'Flux compatible : 2 nœuds, 1 liaison.',
+  );
+  await page.getByRole('button', { name: 'Ouvrir dans l’éditeur' }).click();
+  await expect(page).toHaveURL(/\/system-design\/modeling-agents$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Flux compatible' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Exécuter' })).toBeDisabled();
+  const stored = await page.evaluate(() => localStorage.getItem('kinetix-lab'));
+  expect(stored).not.toContain('ne-pas-conserver');
+});

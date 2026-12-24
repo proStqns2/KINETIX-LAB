@@ -17,6 +17,7 @@ import { useLab } from '@/store/lab';
 import type { CanvasHandle } from './canvas';
 import { addNode } from './graph';
 import { About, Inspector } from './inspector';
+import { ReferenceNav } from './reference';
 import { RunBar } from './run-bar';
 import { SidePanel } from './side-panel';
 import { useRun } from './use-run';
@@ -143,6 +144,7 @@ export default function WorkflowPage() {
         {side}
       </aside>
       <section aria-label="Éditeur" className="flex min-h-0 min-w-0 flex-col">
+        <ReferenceNav />
         <div className="flex flex-wrap items-center gap-1 border-line border-b px-4 py-2">
           <h1 className="mr-auto font-semibold text-lg">{workflow.name}</h1>
           <Button

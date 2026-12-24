@@ -1,5 +1,12 @@
 import * as z from 'zod/mini';
-import type { NodeKind, Slot, Workflow, WorkflowEdge, WorkflowNode } from './schema';
+import {
+  type NodeKind,
+  type Slot,
+  type Workflow,
+  type WorkflowEdge,
+  type WorkflowNode,
+  Workflow as WorkflowSchema,
+} from './schema';
 
 const N8nWorkflow = z.object({
   name: z.optional(z.string()),
@@ -44,6 +51,7 @@ export const isN8nWorkflow = (json: unknown): boolean => N8nWorkflow.safeParse(j
 export function importN8n(json: unknown): Workflow {
   const source = N8nWorkflow.parse(json);
   const nodes = source.nodes.filter((n) => !n.type.endsWith('.stickyNote'));
+  if (nodes.length === 0) throw new Error('le fichier ne contient aucun nœud exploitable.');
   const known = new Set(nodes.map((n) => n.name));
   const kinds = new Map<string, NodeKind>();
   const edges: WorkflowEdge[] = [];
@@ -67,7 +75,7 @@ export function importN8n(json: unknown): Workflow {
 
   const minX = Math.min(...nodes.map((n) => n.position[0] as number));
   const minY = Math.min(...nodes.map((n) => n.position[1] as number));
-  return {
+  const result: Workflow = {
     id: slug(source.name ?? 'import-n8n'),
     name: source.name ?? 'Workflow n8n importé',
     description: 'Workflow n8n importé en lecture seule.',
@@ -83,4 +91,5 @@ export function importN8n(json: unknown): Workflow {
     ),
     edges,
   };
+  return WorkflowSchema.parse(result);
 }

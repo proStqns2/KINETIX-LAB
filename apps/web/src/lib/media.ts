@@ -1,12 +1,9 @@
 /**
- * Manifeste des médias tiers. Un média absent du dépôt n'est pas une erreur : la page affiche
- * alors son fond dessiné. Pour remplacer l'image, déposez un autre fichier du même nom.
+ * Manifeste des médias publiés. Ne jamais importer un fichier non confirmé : même s'il est ignoré
+ * par Git dans un sandbox, Vite le rendrait accessible dans le build. Après autorisation écrite,
+ * ajoutez son import `?url` ici et passez `rights` à `confirmed`.
  */
-const files = import.meta.glob<string>('../media/*.{webp,avif,jpg}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
+const files: Record<string, string> = {};
 
 export interface MediaEntry {
   file: string;
@@ -19,4 +16,5 @@ export const MEDIA = {
   homeBackground: { file: 'home-background.webp', title: "Fond de la page d'accueil", rights: 'unconfirmed' },
 } as const satisfies Record<string, MediaEntry>;
 
-export const mediaUrl = (entry: MediaEntry): string | null => files[`../media/${entry.file}`] ?? null;
+export const mediaUrl = (entry: MediaEntry): string | null =>
+  entry.rights === 'confirmed' ? (files[`../media/${entry.file}`] ?? null) : null;

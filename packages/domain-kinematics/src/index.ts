@@ -1,4 +1,5 @@
 export * from './analysis';
+export * from './classes';
 export * from './isostatic';
 export * from './joints';
 export * from './library';

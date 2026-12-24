@@ -112,6 +112,20 @@ describe('contrat LLM', () => {
   ])('rejette : %s', (_, bad) => {
     expect(MechanismSpec.safeParse(bad).success).toBe(false);
   });
+  it('accepte les classes sans mélanger les pièces fixes et mobiles', () => {
+    const grouped = {
+      ...spec,
+      bodies: spec.bodies.map((body) =>
+        body.id === 'b1' || body.id === 'b2' ? { ...body, classId: 'mobile' } : body,
+      ),
+    };
+    expect(MechanismSpec.safeParse(grouped).success).toBe(true);
+    const mixed = {
+      ...grouped,
+      bodies: grouped.bodies.map((body) => (body.id === 'b1' ? { ...body, ground: true } : body)),
+    };
+    expect(MechanismSpec.safeParse(mixed).success).toBe(false);
+  });
   it('expose un schéma JSON exploitable par le fournisseur', () => {
     expect(mechanismJsonSchema()).toMatchObject({
       type: 'object',

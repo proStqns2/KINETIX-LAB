@@ -5,21 +5,11 @@ import { ChevronDown, Menu, Search } from 'lucide-react';
 import { NavigationMenu } from 'radix-ui';
 import { lazy, Suspense, useState } from 'react';
 import { describeHealth, useHealth } from '@/store/health';
+import { BrandMark } from './brand-mark';
 import { ThemeToggle } from './theme-toggle';
 
 const MobileMenu = lazy(() => import('./mobile-menu'));
 const NAV = READY.filter((m) => m.path !== '/status');
-
-const Mark = () => (
-  <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="none">
-    <path
-      d="M12.5 15 9 23.500M19.500 15 23 23.500M6.500 24h19M10 27.500l2.500-3.500M15 27.500l2.500-3.500M20 27.500l2.500-3.500"
-      stroke="var(--k-ink-muted)"
-      strokeWidth="2"
-    />
-    <circle cx="16" cy="11" r="5" stroke="var(--k-accent)" strokeWidth="2.800" />
-  </svg>
-);
 
 export function Header({ onSearch }: { onSearch: () => void }) {
   const [menu, setMenu] = useState(false);
@@ -27,7 +17,7 @@ export function Header({ onSearch }: { onSearch: () => void }) {
     <header className="sticky top-0 z-header border-line border-b bg-sunken">
       <div className="flex h-14 items-center gap-1 px-4 sm:px-6">
         <Link to="/" className="mr-4 flex items-center gap-2.5" aria-label="KINETIX LAB, accueil">
-          <Mark />
+          <BrandMark />
           <span className="font-extrabold font-wide text-[0.9375rem] tracking-tight">KINETIX LAB</span>
         </Link>
         <nav aria-label="Modules" className="hidden h-full items-center xl:flex">

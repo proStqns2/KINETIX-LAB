@@ -5,6 +5,8 @@ export const test = base.extend<{ quietConsole: undefined }>({
   quietConsole: [
     async ({ page }, use) => {
       const messages: string[] = [];
+      // Les tests de l’atelier partent après l’intro ; le test dédié utilise `?intro=1`.
+      page.addInitScript(() => sessionStorage.setItem('kinetix-spark-intro-seen', 'seen'));
       page.on('console', (m) => {
         if (['error', 'warning'].includes(m.type())) messages.push(m.text());
       });

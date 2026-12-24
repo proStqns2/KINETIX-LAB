@@ -12,7 +12,14 @@ const specShape = z.object({
   summary: z.string().check(z.maxLength(240)),
   space: z.enum(['plan', 'spatial']),
   bodies: z
-    .array(z.object({ id, name: z.string().check(z.minLength(1), z.maxLength(48)), ground: z.boolean() }))
+    .array(
+      z.object({
+        id,
+        name: z.string().check(z.minLength(1), z.maxLength(48)),
+        classId: z.optional(id),
+        ground: z.boolean(),
+      }),
+    )
     .check(z.minLength(2), z.maxLength(12)),
   joints: z
     .array(
@@ -37,7 +44,16 @@ export const MechanismSpec = specShape.check(
     if (bodies.size !== spec.bodies.length) issue('Deux solides ont le même identifiant.');
     if (new Set(spec.joints.map((j) => j.id)).size !== spec.joints.length)
       issue('Deux liaisons ont le même identifiant.');
-    if (spec.bodies.filter((b) => b.ground).length !== 1) issue('Il faut exactement un bâti (ground: true).');
+    const groundClasses = new Set(spec.bodies.filter((b) => b.ground).map((b) => b.classId ?? b.id));
+    if (groundClasses.size !== 1)
+      issue('Il faut exactement une classe de bâti (ground: true sur ses pièces fixes).');
+    const classGround = new Map<string, boolean>();
+    for (const body of spec.bodies) {
+      const classId = body.classId ?? body.id;
+      if (classGround.has(classId) && classGround.get(classId) !== body.ground)
+        issue(`La classe ${classId} mélange des pièces fixes et mobiles.`);
+      classGround.set(classId, body.ground);
+    }
 
     for (const j of spec.joints) {
       if (!bodies.has(j.a) || !bodies.has(j.b)) issue(`Liaison ${j.id} : solide inconnu.`);

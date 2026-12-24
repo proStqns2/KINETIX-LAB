@@ -1,4 +1,10 @@
-import { JOINTS, type MechanismDef, type Params, type Space } from '@kinetix/domain-kinematics';
+import {
+  equivalenceClasses,
+  JOINTS,
+  type MechanismDef,
+  type Params,
+  type Space,
+} from '@kinetix/domain-kinematics';
 import { solidColor } from '@kinetix/tokens';
 import { Segmented } from '@kinetix/ui';
 import { MobilityFigures } from '@/shared/mechanism/mobility';
@@ -19,8 +25,10 @@ interface ResultsProps {
 export function Results({ def, params, space, onSpace }: ResultsProps) {
   const result = useMobility(def, params, space);
   if (!result) return <p className="p-4 text-warn">{def.check(params)}</p>;
-  const { bodies, joints } = def.at(params, def.driver(params).min);
-  const nameOf = (id: string) => bodies.find((b) => b.id === id)?.name ?? id;
+  const state = def.at(params, def.driver(params).min);
+  const { joints } = state;
+  const classes = equivalenceClasses(state);
+  const nameOf = (id: string) => state.bodies.find((b) => b.id === id)?.name ?? id;
 
   const rows = [
     ['Cycles γ = L − S + 1', `${result.L} − ${result.S} + 1 = ${result.gamma}`],
@@ -64,14 +72,14 @@ export function Results({ def, params, space, onSpace }: ResultsProps) {
           className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-ink-muted text-sm"
           aria-label="Couleurs des solides"
         >
-          {bodies.map((b, i) => (
-            <li key={b.id} className="flex items-center gap-1.5">
+          {classes.map((group, i) => (
+            <li key={group.id} className="flex items-center gap-1.5">
               <span
                 aria-hidden="true"
                 className="h-1 w-4 rounded-full"
                 style={{ backgroundColor: solidColor(i) }}
               />
-              {b.name}
+              {group.name}
             </li>
           ))}
         </ul>

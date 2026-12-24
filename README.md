@@ -1,7 +1,9 @@
 # KINETIX LAB
 
 Décrivez un mécanisme en français, obtenez son schéma cinématique, sa mobilité m et son hyperstatisme h.
-Le calcul se fait dans le navigateur, sans compte ni clé d'API.
+Le calcul se fait dans le navigateur, sans compte ni clé d'API. SI-Spark possède une intro plein écran
+et une méthode d'analyse qui montre les classes d'équivalence et les contacts calculés. L'analyse
+automatique d'une image n'est pas encore disponible.
 
 ## Démarrer
 
@@ -23,4 +25,5 @@ Importez le dépôt avec `.` comme Root Directory. `vercel.json` fournit les com
 
 ## Aller plus loin
 
-[Règles de travail](AGENTS.md) · [Plan](docs/MASTER_PLAN.md) · [Décisions](docs/adr) · [Crédits](docs/credits.md)
+[Règles de travail](AGENTS.md) · [Plan](docs/MASTER_PLAN.md) · [Décisions](docs/adr) ·
+[Sources et licences](docs/sources.md) · [Crédits](docs/credits.md)

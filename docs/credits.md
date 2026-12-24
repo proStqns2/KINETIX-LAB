@@ -7,6 +7,8 @@
 | Archivo, JetBrains Mono, sous-ensembles mathématique et arabe | Fontsource | OFL 1.1 | Archivo, mathématique et arabe réduits aux caractères utiles |
 
 L'éditeur s'inspire visuellement de `newflow` (Sustainable Use License). Aucun code n'en est repris.
+Le tri détaillé des autres dépôts fournis, avec leurs licences et les décisions d'import, est dans
+[`docs/sources.md`](sources.md). L'intro et la marque KINETIX LAB sont du code original du projet.
 
 ## Publier le fond d'accueil
 

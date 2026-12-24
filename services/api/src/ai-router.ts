@@ -12,7 +12,7 @@ import { DailyQuota } from './limits';
 import { callProvider, type Fetch, UpstreamError } from './providers';
 
 const SYSTEM = `Tu es ingénieur mécanicien. Tu traduis un énoncé en modèle cinématique minimal, en JSON uniquement.
-Règles : un seul bâti (ground: true) ; une classe d'équivalence par solide mobile ; identifiants courts en ASCII ;
+Règles : une seule classe de bâti (ground: true sur ses pièces fixes) ; regroupez les pièces sans mouvement relatif avec le même classId ; une classe d'équivalence par sommet ; identifiants courts en ASCII ;
 coordonnées en millimètres, mécanisme plan dans (x, y) avec axes de pivot [0,0,1] ;
 "axis" est l'axe de rotation, la direction de glissement, ou la normale au contact ;
 "pitch" (mm/tour) uniquement pour une liaison hélicoïdale ; noms et résumé en français.

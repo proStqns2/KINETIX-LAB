@@ -8,8 +8,8 @@ interface DialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
-  /** `side` : tiroir latéral pour la navigation et les réglages sur petit écran. */
-  layout?: 'center' | 'side';
+  /** `side` : tiroir latéral ; `fullscreen` : introduction ou atelier sans chrome. */
+  layout?: 'center' | 'side' | 'fullscreen';
   children: ReactNode;
 }
 
@@ -17,14 +17,17 @@ export function Dialog({ open, onOpenChange, title, description, layout = 'cente
   return (
     <Radix.Root open={open} onOpenChange={onOpenChange}>
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-modal bg-sunken/80" />
+        <Radix.Overlay
+          className={cn('fixed inset-0 bg-sunken/80', layout === 'fullscreen' ? 'z-intro' : 'z-modal')}
+        />
         <Radix.Content
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cn(
-            'fixed z-modal flex flex-col border border-line bg-surface text-ink shadow-2xl',
-            layout === 'center'
-              ? 'top-[12vh] left-1/2 max-h-[76vh] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg'
-              : 'inset-y-0 right-0 w-[min(22rem,calc(100vw-3rem))]',
+            'fixed flex flex-col border border-line bg-surface text-ink shadow-2xl',
+            layout === 'fullscreen' ? 'inset-0 z-intro border-0 bg-canvas dot-grid' : 'z-modal',
+            layout === 'center' &&
+              'top-[12vh] left-1/2 max-h-[76vh] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg',
+            layout === 'side' && 'inset-y-0 right-0 w-[min(22rem,calc(100vw-3rem))]',
           )}
         >
           <div className="flex items-start justify-between gap-4 border-line border-b px-5 py-4">

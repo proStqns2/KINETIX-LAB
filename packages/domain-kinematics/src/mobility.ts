@@ -1,20 +1,10 @@
+import { normalizeMechanism } from './classes';
 import { freedom, type Joint, planarFreedom } from './joints';
 import { Matrix, rankFromSigma, svd } from './linalg';
+import type { Mechanism, Space } from './model';
 import { norm, sub } from './vec';
 
-export type Space = 'plan' | 'spatial';
-
-export interface Body {
-  id: string;
-  name: string;
-  /** Un seul solide est le bâti. */
-  ground?: boolean;
-}
-
-export interface Mechanism {
-  bodies: Body[];
-  joints: Joint[];
-}
+export type { Body, Mechanism, Space } from './model';
 
 export interface Mobility {
   space: Space;
@@ -78,7 +68,8 @@ function fundamentalCycles(mechanism: Mechanism): { joint: number; sign: number 
  * m = Ic − rc, h = Ec − rc. Le résultat vaut pour la configuration géométrique fournie.
  */
 export function analyzeMobility(mechanism: Mechanism, space: Space): Mobility {
-  const { bodies, joints } = mechanism;
+  const normalized = normalizeMechanism(mechanism);
+  const { bodies, joints } = normalized;
   const length = characteristicLength(joints);
   const equations = space === 'plan' ? 3 : 6;
   const freedoms = joints.map((j) => (space === 'plan' ? planarFreedom(j, length) : freedom(j, length)));

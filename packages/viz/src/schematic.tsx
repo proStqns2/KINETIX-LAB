@@ -1,4 +1,11 @@
-import { JOINTS, type Joint, type MechanismDef, type P2, type Params } from '@kinetix/domain-kinematics';
+import {
+  equivalenceClasses,
+  JOINTS,
+  type Joint,
+  type MechanismDef,
+  type P2,
+  type Params,
+} from '@kinetix/domain-kinematics';
 import { solidColor } from '@kinetix/tokens';
 import { type Ref, useMemo } from 'react';
 import { type LabelSpec, offsetAt, placeLabels } from './labels';
@@ -47,7 +54,10 @@ export function KinematicSchematic({
   const progress = driver.max > driver.min ? (q - driver.min) / (driver.max - driver.min) : 0;
 
   const state = def.at(params, q);
-  const colors = new Map(state.bodies.map((b, i) => [b.id, solidColor(i)]));
+  const classColors = new Map(equivalenceClasses(state).map((group, i) => [group.id, solidColor(i)]));
+  const colors = new Map(
+    state.bodies.map((body) => [body.id, classColors.get(body.classId ?? body.id) ?? solidColor(0)]),
+  );
   const types = new Map(state.joints.map((j) => [j.id, j.type]));
   const anchors = new Map<string, P2>();
   for (const e of state.scene) if ('joint' in e) anchors.set(e.joint, view.project(e.at));

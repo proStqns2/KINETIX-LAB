@@ -1,3 +1,4 @@
+import { normalizeMechanism } from './classes';
 import { JOINTS, type Joint, type JointType } from './joints';
 import { analyzeMobility, type Mechanism, type Mobility } from './mobility';
 
@@ -34,10 +35,11 @@ export interface IsostaticResult {
 
 /** Cherche les montages isostatiques (h = 0) de même mobilité, chacun recalculé par le solveur. */
 export function findIsostatic(mechanism: Mechanism, limit = 3): IsostaticResult {
-  const initial = analyzeMobility(mechanism, 'spatial');
+  const normalized = normalizeMechanism(mechanism);
+  const initial = analyzeMobility(normalized, 'spatial');
   if (initial.h === 0) return { initial, proposals: [], tested: 0, truncated: false };
 
-  const options = mechanism.joints.map((j) => [j.type, ...(RELEASES[j.type] ?? [])]);
+  const options = normalized.joints.map((j) => [j.type, ...(RELEASES[j.type] ?? [])]);
   const found: IsostaticProposal[] = [];
   let tested = 0;
   let truncated = false;
@@ -52,16 +54,16 @@ export function findIsostatic(mechanism: Mechanism, limit = 3): IsostaticResult 
         return;
       }
       tested++;
-      const joints = mechanism.joints.map((j, i) => ({ ...j, type: types[i] as JointType }));
-      const mobility = analyzeMobility({ bodies: mechanism.bodies, joints }, 'spatial');
+      const joints = normalized.joints.map((j, i) => ({ ...j, type: types[i] as JointType }));
+      const mobility = analyzeMobility({ bodies: normalized.bodies, joints }, 'spatial');
       if (mobility.h !== 0 || mobility.m !== initial.m) return;
-      const changes = mechanism.joints.flatMap((j, i) =>
+      const changes = normalized.joints.flatMap((j, i) =>
         j.type === types[i] ? [] : [{ id: j.id, from: j.type, to: types[i] as JointType }],
       );
       found.push({ changes, joints, mobility });
       return;
     }
-    const joint = mechanism.joints[index] as Joint;
+    const joint = normalized.joints[index] as Joint;
     for (const type of options[index] as JointType[]) {
       visit(index + 1, [...types, type], addedDof + JOINTS[type].dof - JOINTS[joint.type].dof);
     }

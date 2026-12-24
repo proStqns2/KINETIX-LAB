@@ -1,8 +1,10 @@
 import {
   analyzeDefinition,
+  equivalenceClasses,
   JOINTS,
   type MechanismDef,
   type Mobility,
+  normalizeMechanism,
   type Params,
 } from '@kinetix/domain-kinematics';
 import { type CurrentModel, type Interpretation, interpret } from './interpret';
@@ -59,10 +61,12 @@ export function runLocal(input: string, current?: CurrentModel): LocalRun {
   const { def, params } = interpretation;
   const state = stage('Plan', () => {
     const value = def.at(params, def.driver(params).min);
-    const types = [...new Set(value.joints.map((j) => (j.name ?? JOINTS[j.type].label).toLowerCase()))];
+    const classes = equivalenceClasses(value);
+    const contacts = normalizeMechanism(value).joints;
+    const types = [...new Set(contacts.map((j) => (j.name ?? JOINTS[j.type].label).toLowerCase()))];
     return {
       value,
-      detail: `${plural(value.bodies.length, 'classe')} d'équivalence, ${plural(value.joints.length, 'liaison')} (${types.join(', ')}).`,
+      detail: `${plural(classes.length, 'classe')} d'équivalence, ${plural(contacts.length, 'contact cinématique')} (${types.join(', ')}).`,
     };
   });
   const problem = stage('Modèle', () => {

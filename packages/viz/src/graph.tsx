@@ -1,4 +1,4 @@
-import type { Mechanism } from '@kinetix/domain-kinematics';
+import { type Mechanism, normalizeMechanism } from '@kinetix/domain-kinematics';
 import { solidColor } from '@kinetix/tokens';
 import type { Ref } from 'react';
 import type { Size } from './layout';
@@ -12,7 +12,7 @@ interface GraphProps extends Size {
 
 /** Graphe des liaisons : une classe d'équivalence par sommet, une liaison par arc. */
 export function JointGraph({ mechanism, width, height, svgRef, title }: GraphProps) {
-  const { bodies, joints } = mechanism;
+  const { bodies, joints } = normalizeMechanism(mechanism);
   const rx = Math.max(60, width / 2 - 110);
   const ry = Math.max(60, height / 2 - 60);
   const position = new Map(

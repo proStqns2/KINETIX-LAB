@@ -35,16 +35,26 @@ function buildState(spec: MechanismSpec): MechanismState {
     axis: vec(j.axis),
     ...(j.pitch ? { pitch: j.pitch } : {}),
   }));
-  const ground = spec.bodies.find((b) => b.ground)?.id;
+  const groundBody = spec.bodies.find((b) => b.ground);
+  const groundClass = groundBody ? (groundBody.classId ?? groundBody.id) : '';
+  const isGround = (id: string): boolean => {
+    const body = spec.bodies.find((b) => b.id === id);
+    return body !== undefined && (body.classId ?? body.id) === groundClass;
+  };
   const bars: SceneElement[] = spec.bodies.flatMap((body): SceneElement[] => {
-    if (body.id === ground) return [];
+    if (isGround(body.id)) return [];
     const points = joints.filter((j) => j.bodies.includes(body.id)).map((j): P2 => [j.point[0], j.point[1]]);
     return points.length < 2 ? [] : [{ kind: 'bar', body: body.id, points, closed: points.length > 2 }];
   });
   return {
-    bodies: spec.bodies,
+    bodies: spec.bodies.map((body) => ({
+      id: body.id,
+      name: body.name,
+      classId: body.classId,
+      ground: body.ground,
+    })),
     joints,
-    scene: [...bars, ...joints.map((j) => symbol(j, j.bodies.includes(ground ?? '')))],
+    scene: [...bars, ...joints.map((j) => symbol(j, j.bodies.some(isGround)))],
     outputs: [],
   };
 }

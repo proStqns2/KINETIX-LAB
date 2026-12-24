@@ -28,6 +28,31 @@ test('les dimensions de la phrase arrivent dans les réglages et dans l’adress
   await expect(page).toHaveURL(/r=45.*l=140/);
 });
 
+test('l’intro plein écran se ferme et se rejoue', async ({ page }) => {
+  await page.goto('/spark?intro=1');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: /SI-Spark/ })).toBeVisible();
+  await dialog.getByRole('button', { name: /Entrer dans SI-Spark/ }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.getByRole('button', { name: /Revoir l.intro/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('la méthode d’analyse expose les classes et contacts calculés', async ({ page }) => {
+  await page.goto('/spark?m=bielle-manivelle');
+  const analysis = page.locator('details').filter({ hasText: 'Méthode d’analyse' });
+  await analysis.locator('summary').click();
+  await expect(analysis.getByRole('heading', { name: 'Classes d’équivalence' })).toBeVisible();
+  await expect(analysis).toContainText('4 classes · 4 contacts');
+  await expect(analysis.getByRole('heading', { name: 'Contacts cinématiques' })).toBeVisible();
+  await expect(analysis.getByText('bientôt', { exact: true })).toBeVisible();
+  await expect(analysis.getByRole('link', { name: 'COR-139' })).toHaveAttribute('href', /COR-139/);
+});
+
 test('SVG, PNG et TikZ produisent de vrais fichiers', async ({ page }) => {
   await page.goto('/spark?m=bielle-manivelle');
   const svg = await saved(page, 'SVG');

@@ -1,4 +1,9 @@
-import type { MechanismState, P2, SceneElement } from '@kinetix/domain-kinematics';
+import {
+  equivalenceClasses,
+  type MechanismState,
+  type P2,
+  type SceneElement,
+} from '@kinetix/domain-kinematics';
 
 /** Fige les variables CSS dans le SVG pour qu'il s'ouvre hors du site. */
 export function serializeSvg(svg: SVGSVGElement, background: string | null): string {
@@ -44,13 +49,10 @@ export function toTikz(state: MechanismState, name: string): string {
   const span = Math.max(1, ...all.map(([x]) => x)) - Math.min(0, ...all.map(([x]) => x));
   const k = 11 / span;
   const pt = ([x, y]: P2): string => `(${n(x * k)},${n(y * k)})`;
-  const color = (body: string): string =>
-    `solide${
-      Math.max(
-        0,
-        state.bodies.findIndex((b) => b.id === body),
-      ) % 7
-    }`;
+  const classIndex = new Map(
+    equivalenceClasses(state).flatMap((group, i) => group.members.map((member) => [member.id, i] as const)),
+  );
+  const color = (body: string): string => `solide${(classIndex.get(body) ?? 0) % 7}`;
   const line = (e: Extract<SceneElement, { points: P2[] }>): string =>
     `${e.points.map(pt).join(' -- ')}${e.closed ? ' -- cycle' : ''}`;
 

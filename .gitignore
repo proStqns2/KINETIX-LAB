@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+test-results/
+playwright-report/
+.lighthouseci/
+
+# Droits non confirmés, voir docs/credits.md
+apps/web/src/media/home-background.webp

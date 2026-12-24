@@ -1,0 +1,49 @@
+import { X } from 'lucide-react';
+import { Dialog as Radix } from 'radix-ui';
+import type { ReactNode } from 'react';
+import { cn } from './cn';
+
+interface DialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  /** `side` : tiroir latéral pour la navigation et les réglages sur petit écran. */
+  layout?: 'center' | 'side';
+  children: ReactNode;
+}
+
+export function Dialog({ open, onOpenChange, title, description, layout = 'center', children }: DialogProps) {
+  return (
+    <Radix.Root open={open} onOpenChange={onOpenChange}>
+      <Radix.Portal>
+        <Radix.Overlay className="fixed inset-0 z-modal bg-sunken/80" />
+        <Radix.Content
+          {...(description ? {} : { 'aria-describedby': undefined })}
+          className={cn(
+            'fixed z-modal flex flex-col border border-line bg-surface text-ink shadow-2xl',
+            layout === 'center'
+              ? 'top-[12vh] left-1/2 max-h-[76vh] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg'
+              : 'inset-y-0 right-0 w-[min(22rem,calc(100vw-3rem))]',
+          )}
+        >
+          <div className="flex items-start justify-between gap-4 border-line border-b px-5 py-4">
+            <div>
+              <Radix.Title className="font-semibold text-lg">{title}</Radix.Title>
+              {description && (
+                <Radix.Description className="mt-1 text-ink-muted text-sm">{description}</Radix.Description>
+              )}
+            </div>
+            <Radix.Close
+              aria-label="Fermer"
+              className="-mt-1 -mr-2 grid size-10 shrink-0 place-items-center rounded-md text-ink-muted hover:bg-elevated hover:text-ink"
+            >
+              <X size={18} aria-hidden="true" />
+            </Radix.Close>
+          </div>
+          <div className="min-h-0 overflow-y-auto">{children}</div>
+        </Radix.Content>
+      </Radix.Portal>
+    </Radix.Root>
+  );
+}

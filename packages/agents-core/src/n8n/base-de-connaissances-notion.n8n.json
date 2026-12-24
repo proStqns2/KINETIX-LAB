@@ -1,0 +1,135 @@
+{
+ "name": "Notion knowledge base AI assistant",
+ "source": "Notion/Notion knowledge base AI assistant.json",
+ "nodes": [
+  {
+   "name": "OpenAI Chat Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+   "position": [
+    680,
+    620
+   ]
+  },
+  {
+   "name": "Search notion database",
+   "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+   "position": [
+    980,
+    620
+   ]
+  },
+  {
+   "name": "Get database details",
+   "type": "n8n-nodes-base.notion",
+   "position": [
+    420,
+    380
+   ]
+  },
+  {
+   "name": "Window Buffer Memory",
+   "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+   "position": [
+    820,
+    620
+   ]
+  },
+  {
+   "name": "Search inside database record",
+   "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+   "position": [
+    1140,
+    620
+   ]
+  },
+  {
+   "name": "Format schema",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    620,
+    380
+   ]
+  },
+  {
+   "name": "AI Agent",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "position": [
+    820,
+    380
+   ]
+  },
+  {
+   "name": "When chat message received",
+   "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+   "position": [
+    220,
+    380
+   ]
+  }
+ ],
+ "connections": {
+  "Format schema": {
+   "main": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "OpenAI Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "Get database details": {
+   "main": [
+    [
+     {
+      "node": "Format schema"
+     }
+    ]
+   ]
+  },
+  "Window Buffer Memory": {
+   "ai_memory": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "Search notion database": {
+   "ai_tool": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "When chat message received": {
+   "main": [
+    [
+     {
+      "node": "Get database details"
+     }
+    ]
+   ]
+  },
+  "Search inside database record": {
+   "ai_tool": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  }
+ }
+}

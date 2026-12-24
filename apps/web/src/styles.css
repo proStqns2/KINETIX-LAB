@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "@kinetix/tokens/css";
+@source "../../../packages/ui/src";
+@source "../../../packages/viz/src";
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0-FF, U+152-153, U+2000-206F, U+20AC;
+}

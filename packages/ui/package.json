@@ -1,0 +1,14 @@
+{
+  "name": "@kinetix/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "lucide-react": "1.96.0",
+    "radix-ui": "1.9.1",
+    "react": "19.3.1"
+  }
+}

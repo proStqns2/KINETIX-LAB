@@ -1,0 +1,14 @@
+{
+  "name": "@kinetix/viz",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kinetix/domain-kinematics": "workspace:*",
+    "@kinetix/tokens": "workspace:*",
+    "react": "19.3.1"
+  }
+}

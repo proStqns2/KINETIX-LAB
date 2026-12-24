@@ -1,0 +1,91 @@
+import type { MechanismDef, Params } from '@kinetix/domain-kinematics';
+import { Button } from '@kinetix/ui';
+import { rasterize, serializeSvg, toTikz } from '@kinetix/viz';
+import type { RefObject } from 'react';
+import { copyText, download } from '@/lib/download';
+import { formatValue } from '@/lib/format';
+import { useLab } from '@/store/lab';
+
+interface ExportBarProps {
+  def: MechanismDef;
+  params: Params;
+  q: number;
+  svg: RefObject<SVGSVGElement | null>;
+}
+
+export function ExportBar({ def, params, q, svg }: ExportBarProps) {
+  const notify = useLab((s) => s.notify);
+  const shareable = useLab((s) => !('spec' in s.model));
+  if (def.check(params)) return null;
+  const state = def.at(params, q);
+
+  const source = (background: boolean): { text: string; width: number; height: number } => {
+    const node = svg.current;
+    if (!node) throw new Error("Le schéma n'est pas affiché.");
+    const surface = background ? getComputedStyle(node).getPropertyValue('--k-surface').trim() : null;
+    return { text: serializeSvg(node, surface), width: node.clientWidth, height: node.clientHeight };
+  };
+  const guard = async (name: string, work: () => void | Promise<void>) => {
+    try {
+      await work();
+      notify(`${name} enregistré.`);
+    } catch (error) {
+      notify(`${name} : ${(error as Error).message}`, 'danger');
+    }
+  };
+  const share = async () => {
+    const query = new URLSearchParams({ m: def.id });
+    for (const [key, value] of Object.entries(params)) query.set(key, String(value));
+    const ok = await copyText(`${location.origin}/spark?${query}`);
+    notify(
+      ok ? 'Lien copié.' : "Copie refusée : prenez le lien dans la barre d'adresse.",
+      ok ? 'ok' : 'danger',
+    );
+  };
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-line border-t px-4 py-3">
+      <dl className="flex flex-wrap gap-x-6 gap-y-1">
+        {state.outputs.map((o) => (
+          <div key={o.label}>
+            <dt className="text-ink-muted text-xs">{o.label}</dt>
+            <dd className="min-w-20 font-mono text-sm tnum">{formatValue(o.value, o.unit)}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          onClick={() => guard('SVG', () => download(source(true).text, `${def.id}.svg`, 'image/svg+xml'))}
+        >
+          SVG
+        </Button>
+        <Button
+          size="sm"
+          onClick={() =>
+            guard('PNG', async () => {
+              const { text, width, height } = source(true);
+              download(await rasterize(text, width, height, 2), `${def.id}.png`);
+            })
+          }
+        >
+          PNG
+        </Button>
+        <Button
+          size="sm"
+          onClick={() => guard('TikZ', () => download(toTikz(state, def.name), `${def.id}.tex`))}
+        >
+          TikZ
+        </Button>
+        <Button
+          size="sm"
+          disabled={!shareable}
+          title={shareable ? undefined : "Un modèle proposé par l'IA ne tient pas dans une adresse."}
+          onClick={share}
+        >
+          Copier le lien
+        </Button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@kinetix/agents-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kinetix/domain-kinematics": "workspace:*",
+    "@kinetix/spark-core": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

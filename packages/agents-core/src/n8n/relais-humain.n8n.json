@@ -1,0 +1,156 @@
+{
+ "name": "Ask a human",
+ "source": "OpenAI_and_LLMs/Ask a human for help when the AI doesn_t know the answer.json",
+ "nodes": [
+  {
+   "name": "Window Buffer Memory",
+   "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+   "position": [
+    900,
+    760
+   ]
+  },
+  {
+   "name": "Not sure?",
+   "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+   "position": [
+    1120,
+    760
+   ]
+  },
+  {
+   "name": "Execute Workflow Trigger",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "position": [
+    540,
+    1360
+   ]
+  },
+  {
+   "name": "Chat Trigger",
+   "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+   "position": [
+    600,
+    520
+   ]
+  },
+  {
+   "name": "Prompt the user to provide an email",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    1060,
+    1520
+   ]
+  },
+  {
+   "name": "Confirm that we've messaged a human",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    1300,
+    1260
+   ]
+  },
+  {
+   "name": "AI Agent",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "position": [
+    820,
+    520
+   ]
+  },
+  {
+   "name": "Check if user has provided email",
+   "type": "n8n-nodes-base.if",
+   "position": [
+    760,
+    1360
+   ]
+  },
+  {
+   "name": "Message Slack for help",
+   "type": "n8n-nodes-base.slack",
+   "position": [
+    1060,
+    1260
+   ]
+  },
+  {
+   "name": "GPT4",
+   "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+   "position": [
+    740,
+    740
+   ]
+  }
+ ],
+ "connections": {
+  "GPT4": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "Not sure?": {
+   "ai_tool": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "Chat Trigger": {
+   "main": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "Window Buffer Memory": {
+   "ai_memory": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "Message Slack for help": {
+   "main": [
+    [
+     {
+      "node": "Confirm that we've messaged a human"
+     }
+    ]
+   ]
+  },
+  "Execute Workflow Trigger": {
+   "main": [
+    [
+     {
+      "node": "Check if user has provided email"
+     }
+    ]
+   ]
+  },
+  "Check if user has provided email": {
+   "main": [
+    [
+     {
+      "node": "Message Slack for help"
+     }
+    ],
+    [
+     {
+      "node": "Prompt the user to provide an email"
+     }
+    ]
+   ]
+  }
+ }
+}

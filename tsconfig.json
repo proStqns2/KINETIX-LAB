@@ -1,0 +1,12 @@
+{
+  "extends": "./packages/config/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@/*": ["./apps/web/src/*"]
+    },
+    "allowJs": true
+  },
+  "include": ["apps", "packages", "services", "tests", "playwright.config.ts", "vitest.config.ts"],
+  "exclude": ["**/dist", "**/node_modules"]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@kinetix/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@kinetix/agents-core": "workspace:*",
+    "@kinetix/domain-kinematics": "workspace:*",
+    "@kinetix/lab-registry": "workspace:*",
+    "@kinetix/spark-core": "workspace:*",
+    "@kinetix/tokens": "workspace:*",
+    "@kinetix/ui": "workspace:*",
+    "@kinetix/viz": "workspace:*",
+    "@tanstack/react-router": "1.172.1",
+    "@xyflow/react": "13.1.0",
+    "cmdk": "1.1.1",
+    "lucide-react": "1.96.0",
+    "radix-ui": "1.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7",
+    "zundo": "2.3.0",
+    "zustand": "5.1.1"
+  },
+  "devDependencies": {
+    "@hono/node-server": "2.1.13",
+    "@kinetix/api": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "tailwindcss": "4.3.5"
+  }
+}

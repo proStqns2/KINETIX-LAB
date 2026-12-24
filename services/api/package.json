@@ -1,0 +1,17 @@
+{
+  "name": "@kinetix/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.13",
+    "@kinetix/agents-core": "workspace:*",
+    "@kinetix/domain-kinematics": "workspace:*",
+    "@kinetix/spark-core": "workspace:*",
+    "hono": "5.0.5",
+    "zod": "4.6.7"
+  }
+}

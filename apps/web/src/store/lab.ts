@@ -1,0 +1,136 @@
+import type { Workflow } from '@kinetix/agents-core';
+import {
+  defaultParams,
+  findMechanism,
+  type MechanismDef,
+  type Params,
+  sanitizeParams,
+} from '@kinetix/domain-kinematics';
+import {
+  definitionFromSpec,
+  type MechanismSpec,
+  plural,
+  runLocal,
+  type SparkResponse,
+  type StageReport,
+} from '@kinetix/spark-core';
+import type { ThemeId } from '@kinetix/tokens';
+import { temporal } from 'zundo';
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { askSpark } from '@/lib/api';
+
+export type ModelRef = { id: string; params: Params } | { spec: MechanismSpec; provenance: string };
+
+export type Outcome =
+  | { kind: 'local'; input: string; stages: StageReport[]; ok: boolean; reason: string | null }
+  | { kind: 'ai-pending'; input: string; reason: string }
+  | { kind: 'ai'; input: string; reason: string; response: SparkResponse };
+
+export interface Notice {
+  id: number;
+  text: string;
+  tone: 'ok' | 'danger';
+}
+
+interface LabState {
+  theme: ThemeId;
+  model: ModelRef;
+  outcome: Outcome | null;
+  workflow: Workflow | null;
+  notice: Notice | null;
+  setTheme: (theme: ThemeId) => void;
+  /** Moteur local d'abord ; l'IA serveur n'est sollicitée que s'il ne reconnaît rien. */
+  submit: (input: string, options?: { allowAi?: boolean }) => Promise<void>;
+  open: (id: string, params?: Params) => boolean;
+  setParam: (id: string, value: number) => void;
+  setWorkflow: (workflow: Workflow) => void;
+  notify: (text: string, tone?: Notice['tone']) => void;
+  dismiss: () => void;
+}
+
+const FIRST = 'bielle-manivelle';
+const libraryModel = (id: string, params?: Params): ModelRef | null => {
+  const def = findMechanism(id);
+  return def ? { id, params: sanitizeParams(def, params ?? defaultParams(def)) } : null;
+};
+const firstModel = libraryModel(FIRST) as ModelRef;
+
+/** Définition et paramètres du modèle courant. Un modèle d'IA n'a pas de paramètres. */
+export function resolveModel(model: ModelRef): { def: MechanismDef; params: Params } {
+  if ('spec' in model) return { def: definitionFromSpec(model.spec), params: {} };
+  const def = findMechanism(model.id) ?? (findMechanism(FIRST) as MechanismDef);
+  return { def, params: sanitizeParams(def, model.params) };
+}
+
+let noticeId = 0;
+
+/** Magasin unique. L'annulation (zundo) ne suit que le workflow ; le reste est rejouable. */
+export const useLab = create<LabState>()(
+  temporal(
+    persist(
+      (set, get) => ({
+        theme: 'studio',
+        model: firstModel,
+        outcome: null,
+        workflow: null,
+        notice: null,
+        setTheme: (theme) => {
+          document.documentElement.dataset.theme = theme;
+          set({ theme });
+        },
+        submit: async (input, { allowAi = true } = {}) => {
+          const { model } = get();
+          const run = runLocal(input, 'spec' in model ? undefined : resolveModel(model));
+          const reason =
+            run.interpretation.kind === 'unknown'
+              ? run.interpretation.reason
+              : (run.stages.find((s) => s.status === 'failed')?.detail ?? null);
+          set({ outcome: { kind: 'local', input, stages: run.stages, ok: run.model !== null, reason } });
+          if (run.model) {
+            set({ model: { id: run.model.def.id, params: run.model.params } });
+            return;
+          }
+          if (run.interpretation.kind !== 'unknown' || !allowAi || input.trim().length < 3) return;
+
+          const why = run.interpretation.reason;
+          const pending: Outcome = { kind: 'ai-pending', input, reason: why };
+          set({ outcome: pending });
+          const response = await askSpark(input);
+          // Un énoncé plus récent a pris la main : sa réponse prime.
+          if (get().outcome !== pending) return;
+          set({ outcome: { kind: 'ai', input, reason: why, response } });
+          if (response.ok) {
+            const provenance = `${response.model}, ${plural(response.attempts, 'essai')}, ${response.latencyMs} ms`;
+            set({ model: { spec: response.spec, provenance } });
+          }
+        },
+        open: (id, params) => {
+          const model = libraryModel(id, params);
+          if (model) set({ model, outcome: null });
+          return model !== null;
+        },
+        setParam: (id, value) =>
+          set(({ model }) =>
+            'spec' in model ? {} : { model: { ...model, params: { ...model.params, [id]: value } } },
+          ),
+        setWorkflow: (workflow) => set({ workflow }),
+        notify: (text, tone = 'ok') => {
+          noticeId += 1;
+          set({ notice: { id: noticeId, text, tone } });
+        },
+        dismiss: () => set({ notice: null }),
+      }),
+      {
+        name: 'kinetix-lab',
+        version: 1,
+        partialize: ({ theme, model, workflow }) => ({ theme, model, workflow }),
+      },
+    ),
+    {
+      limit: 80,
+      partialize: ({ workflow }) => ({ workflow }),
+      equality: (a, b) => a.workflow === b.workflow,
+    },
+  ),
+);

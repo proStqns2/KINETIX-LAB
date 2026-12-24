@@ -9,12 +9,12 @@ export interface LabModule {
   meanwhile?: { text: string; path: string };
 }
 
-const ready = (path: string, title: string, summary: string): LabModule => ({
+const ready = (path: string, title: string, summary: string, milestone = 'M0'): LabModule => ({
   path,
   title,
   summary,
   status: 'ready',
-  milestone: 'M0',
+  milestone,
 });
 const soon = (
   path: string,
@@ -37,6 +37,12 @@ export const MODULES: readonly LabModule[] = [
     "L'éditeur de workflows : câblez les agents, exécutez, inspectez.",
   ),
   ready('/status', 'État du service', "Version déployée et état réel de l'IA serveur."),
+  ready(
+    '/sysml',
+    'SysML & UML',
+    'Laboratoire de diagrammes, TP et traçabilité reliés au modèle cinématique.',
+    'M2',
+  ),
   soon('/cinematique', 'Cinématique', 'M2', "L'étude d'un mécanisme en sept étapes, du modèle au bilan.", {
     text: 'SI-Spark calcule déjà la mobilité et l’hyperstatisme de dix mécanismes.',
     path: SPARK,
@@ -51,7 +57,6 @@ export const MODULES: readonly LabModule[] = [
       path: SPARK,
     },
   ),
-  soon('/sysml', 'SysML', 'M2', 'Les diagrammes SysML reliés au modèle cinématique.', undefined),
   soon('/sysml-advanced', 'SysML avancé', 'M2', 'Exigences, paramétrique et traçabilité.', undefined),
   soon('/cad-3d', 'CAO 3D', 'M3', 'La modélisation 3D des solides du mécanisme.', undefined),
   soon('/ide-3d', 'IDE 3D', 'M3', 'Un modèle 3D piloté par du code.', undefined),

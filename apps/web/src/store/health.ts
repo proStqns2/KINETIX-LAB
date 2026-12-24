@@ -1,7 +1,6 @@
 import type { AiHealth } from '@kinetix/spark-core';
 import type { Tone } from '@kinetix/ui';
 import { useEffect, useState } from 'react';
-import { fetchHealth } from '@/lib/api';
 import { useLab } from './lab';
 
 export type HealthState =
@@ -28,7 +27,8 @@ export function useHealth(refresh = 0): HealthState {
   // biome-ignore lint/correctness/useExhaustiveDependencies: `answered` et `refresh` déclenchent la relecture
   useEffect(() => {
     let live = true;
-    fetchHealth()
+    void import('@/lib/api')
+      .then(({ fetchHealth }) => fetchHealth())
       .then((health) => live && setState({ kind: 'ready', health }))
       .catch((e: Error) => live && setState({ kind: 'error', message: e.message }));
     return () => {

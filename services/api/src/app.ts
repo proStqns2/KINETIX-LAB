@@ -1,4 +1,5 @@
 import { executeWorkflow, findTemplate, TEMPLATES, usesServer, webhookPath } from '@kinetix/agents-core';
+import { ModelingAiRequest, type ModelingAiResponse } from '@kinetix/modeling-core';
 import {
   type AiFailure,
   SparkImageRequest,
@@ -9,7 +10,7 @@ import {
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
-import { AiRouter, failure, type RouterDeps } from './ai-router';
+import { AiRouter, failure, modelingFailure, type RouterDeps } from './ai-router';
 import { BUILD_INFO } from './build-info';
 import type { ApiConfig } from './config';
 import { RateLimiter } from './limits';
@@ -81,6 +82,15 @@ export function createApp(config: ApiConfig, deps: Partial<RouterDeps> = {}): Ho
     if (!body.success) return send(failure('invalid_request'));
     if (!limiter.allow(clientKey(c))) return send(failure('rate_limited'));
     return send(await router.generate(body.data.prompt, body.data.image));
+  });
+
+  app.post('/ai/modeling', async (c) => {
+    const send = (response: ModelingAiResponse) =>
+      c.json(response, response.ok ? 200 : HTTP_STATUS[response.reason]);
+    const body = ModelingAiRequest.safeParse(await readJson(c));
+    if (!body.success) return send(modelingFailure('invalid_request'));
+    if (!limiter.allow(clientKey(c))) return send(modelingFailure('rate_limited'));
+    return send(await router.generateModeling(body.data));
   });
 
   app.get('/agents', (c) =>

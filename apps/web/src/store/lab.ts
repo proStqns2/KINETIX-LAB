@@ -6,20 +6,13 @@ import {
   type Params,
   sanitizeParams,
 } from '@kinetix/domain-kinematics';
-import {
-  definitionFromSpec,
-  type MechanismSpec,
-  plural,
-  runLocal,
-  type SparkImage,
-  type SparkResponse,
-  type StageReport,
-} from '@kinetix/spark-core';
+import type { MechanismSpec, SparkImage, SparkResponse, StageReport } from '@kinetix/spark-core';
+import { plural } from '@kinetix/spark-core/format';
+import { definitionFromSpec } from '@kinetix/spark-core/spec-model';
 import type { ThemeId } from '@kinetix/tokens';
 import { temporal } from 'zundo';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { askSpark } from '@/lib/api';
 
 export type ModelRef = { id: string; params: Params } | { spec: MechanismSpec; provenance: string };
 
@@ -84,6 +77,7 @@ export const useLab = create<LabState>()(
           const requestAi = async (reason: string, mode: 'text' | 'image') => {
             const pending: Outcome = { kind: 'ai-pending', input, reason, mode };
             set({ outcome: pending });
+            const { askSpark } = await import('@/lib/api');
             const response = await askSpark(input, mode === 'image' ? image : undefined);
             // Une demande plus récente a pris la main : sa réponse prime.
             if (get().outcome !== pending) return;
@@ -100,6 +94,7 @@ export const useLab = create<LabState>()(
           }
 
           const { model } = get();
+          const { runLocal } = await import('@kinetix/spark-core/pipeline');
           const run = runLocal(input, 'spec' in model ? undefined : resolveModel(model));
           const reason =
             run.interpretation.kind === 'unknown'

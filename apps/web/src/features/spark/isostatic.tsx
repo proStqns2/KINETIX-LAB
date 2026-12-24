@@ -6,7 +6,7 @@ import {
   type MechanismDef,
   type Params,
 } from '@kinetix/domain-kinematics';
-import { plural } from '@kinetix/spark-core';
+import { plural } from '@kinetix/spark-core/format';
 import { Button } from '@kinetix/ui';
 import { useState } from 'react';
 import { formatMs } from '@/lib/format';

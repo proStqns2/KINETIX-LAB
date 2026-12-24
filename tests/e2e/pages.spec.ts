@@ -5,6 +5,7 @@ import { expect, test } from './fixtures';
 const PAGES = [
   '/',
   '/spark',
+  '/sysml',
   '/agents',
   '/system-design/modeling-agents',
   '/system-design/modeling-agents/n8n',

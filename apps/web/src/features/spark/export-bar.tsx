@@ -1,6 +1,5 @@
 import type { MechanismDef, Params } from '@kinetix/domain-kinematics';
 import { Button } from '@kinetix/ui';
-import { rasterize, serializeSvg, toTikz } from '@kinetix/viz';
 import type { RefObject } from 'react';
 import { copyText, download } from '@/lib/download';
 import { formatValue } from '@/lib/format';
@@ -19,9 +18,10 @@ export function ExportBar({ def, params, q, svg }: ExportBarProps) {
   if (def.check(params)) return null;
   const state = def.at(params, q);
 
-  const source = (background: boolean): { text: string; width: number; height: number } => {
+  const source = async (background: boolean): Promise<{ text: string; width: number; height: number }> => {
     const node = svg.current;
     if (!node) throw new Error("Le schéma n'est pas affiché.");
+    const { serializeSvg } = await import('@kinetix/viz/export');
     const surface = background ? getComputedStyle(node).getPropertyValue('--k-surface').trim() : null;
     return { text: serializeSvg(node, surface), width: node.clientWidth, height: node.clientHeight };
   };
@@ -56,7 +56,12 @@ export function ExportBar({ def, params, q, svg }: ExportBarProps) {
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
-          onClick={() => guard('SVG', () => download(source(true).text, `${def.id}.svg`, 'image/svg+xml'))}
+          onClick={() =>
+            guard('SVG', async () => {
+              const { text } = await source(true);
+              download(text, `${def.id}.svg`, 'image/svg+xml');
+            })
+          }
         >
           SVG
         </Button>
@@ -64,7 +69,8 @@ export function ExportBar({ def, params, q, svg }: ExportBarProps) {
           size="sm"
           onClick={() =>
             guard('PNG', async () => {
-              const { text, width, height } = source(true);
+              const { text, width, height } = await source(true);
+              const { rasterize } = await import('@kinetix/viz/export');
               download(await rasterize(text, width, height, 2), `${def.id}.png`);
             })
           }
@@ -73,7 +79,12 @@ export function ExportBar({ def, params, q, svg }: ExportBarProps) {
         </Button>
         <Button
           size="sm"
-          onClick={() => guard('TikZ', () => download(toTikz(state, def.name), `${def.id}.tex`))}
+          onClick={() =>
+            guard('TikZ', async () => {
+              const { toTikz } = await import('@kinetix/viz/export');
+              download(toTikz(state, def.name), `${def.id}.tex`);
+            })
+          }
         >
           TikZ
         </Button>

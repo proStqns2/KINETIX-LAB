@@ -7,6 +7,7 @@ import {
   normalizeMechanism,
   type Params,
 } from '@kinetix/domain-kinematics';
+import { plural } from './format';
 import { type CurrentModel, type Interpretation, interpret } from './interpret';
 
 export const STAGES = ['Compréhension', 'Plan', 'Modèle', 'Validation', 'Rendu'] as const;
@@ -25,8 +26,6 @@ export interface LocalRun {
   stages: StageReport[];
   model: { def: MechanismDef; params: Params; mobility: Mobility } | null;
 }
-
-export const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n > 1 ? many : one}`;
 
 export function describeInterpretation(i: Interpretation): string {
   if (i.kind === 'unknown') return i.reason;

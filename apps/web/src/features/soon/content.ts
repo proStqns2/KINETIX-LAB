@@ -33,18 +33,6 @@ export const SOON_CONTENT: Readonly<Record<string, SoonContent>> = {
       'Une analyse des assemblages internes et des liaisons équivalentes.',
     ],
   },
-  '/sysml': {
-    features: [
-      'Des diagrammes de blocs et cas d’utilisation reliés au modèle cinématique.',
-      'Une traçabilité entre les exigences et les mécanismes.',
-      'Des exports de diagrammes pour la documentation technique.',
-    ],
-    available: {
-      text: 'SI-Spark fournit déjà le modèle cinématique qui servira de base aux diagrammes SysML.',
-      path: '/spark',
-      label: 'Ouvrir SI-Spark',
-    },
-  },
   '/sysml-advanced': {
     features: [
       'Des exigences paramétriques et leurs contraintes.',

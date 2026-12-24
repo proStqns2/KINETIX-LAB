@@ -10,10 +10,20 @@ interface DialogProps {
   description?: string;
   /** `side` : tiroir latéral ; `fullscreen` : introduction ou atelier sans chrome. */
   layout?: 'center' | 'side' | 'fullscreen';
+  /** Image décorative de fond ; le contenu garde un voile pour rester lisible. */
+  backgroundImage?: string;
   children: ReactNode;
 }
 
-export function Dialog({ open, onOpenChange, title, description, layout = 'center', children }: DialogProps) {
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  layout = 'center',
+  backgroundImage,
+  children,
+}: DialogProps) {
   return (
     <Radix.Root open={open} onOpenChange={onOpenChange}>
       <Radix.Portal>
@@ -22,6 +32,15 @@ export function Dialog({ open, onOpenChange, title, description, layout = 'cente
         />
         <Radix.Content
           {...(description ? {} : { 'aria-describedby': undefined })}
+          style={
+            backgroundImage
+              ? {
+                  backgroundImage: `url(${backgroundImage})`,
+                  backgroundPosition: 'center',
+                  backgroundSize: 'cover',
+                }
+              : undefined
+          }
           className={cn(
             'fixed flex flex-col border border-line bg-surface text-ink shadow-2xl',
             layout === 'fullscreen' ? 'inset-0 z-intro border-0 bg-canvas dot-grid' : 'z-modal',
@@ -30,7 +49,12 @@ export function Dialog({ open, onOpenChange, title, description, layout = 'cente
             layout === 'side' && 'inset-y-0 right-0 w-[min(22rem,calc(100vw-3rem))]',
           )}
         >
-          <div className="flex items-start justify-between gap-4 border-line border-b px-5 py-4">
+          <div
+            className={cn(
+              'relative flex items-start justify-between gap-4 border-line border-b px-5 py-4',
+              backgroundImage && 'border-0 bg-canvas/75 backdrop-blur-sm',
+            )}
+          >
             <div>
               <Radix.Title className="font-semibold text-lg">{title}</Radix.Title>
               {description && (
@@ -44,7 +68,7 @@ export function Dialog({ open, onOpenChange, title, description, layout = 'cente
               <X size={18} aria-hidden="true" />
             </Radix.Close>
           </div>
-          <div className="min-h-0 overflow-y-auto">{children}</div>
+          <div className="relative min-h-0 overflow-y-auto">{children}</div>
         </Radix.Content>
       </Radix.Portal>
     </Radix.Root>

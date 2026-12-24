@@ -49,7 +49,8 @@ test('la méthode d’analyse expose les classes et contacts calculés', async (
   await expect(analysis.getByRole('heading', { name: 'Classes d’équivalence' })).toBeVisible();
   await expect(analysis).toContainText('4 classes · 4 contacts');
   await expect(analysis.getByRole('heading', { name: 'Contacts cinématiques' })).toBeVisible();
-  await expect(analysis.getByText('bientôt', { exact: true })).toBeVisible();
+  await expect(analysis.getByText('IA serveur', { exact: true })).toBeVisible();
+  await expect(analysis).toContainText('relecture humaine obligatoire');
   await expect(analysis.getByRole('link', { name: 'COR-139' })).toHaveAttribute('href', /COR-139/);
 });
 
@@ -67,6 +68,23 @@ test('SVG, PNG et TikZ produisent de vrais fichiers', async ({ page }) => {
 
   const tikz = await saved(page, 'TikZ');
   expect(tikz.bytes.toString('utf8')).toMatch(/\\begin\{tikzpicture\}[\s\S]+\\end\{tikzpicture\}/);
+});
+
+test("l'image importée reste explicite quand le fournisseur serveur n'est pas configuré", async ({
+  page,
+}) => {
+  await page.goto('/spark');
+  await page.getByLabel('Image de mécanisme').setInputFiles({
+    name: 'mechanisme.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+      'base64',
+    ),
+  });
+  await expect(page.getByText('Image prête')).toBeVisible();
+  await page.getByRole('button', { name: 'Analyser l’image' }).click();
+  await expect(page.getByText(/Analyse d’image.*n'est pas configurée/)).toBeVisible();
 });
 
 test("un énoncé inconnu, sans clé d'API, explique pourquoi rien n'est tracé", async ({ page }) => {

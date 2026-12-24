@@ -1,0 +1,14 @@
+{
+  "name": "@kinetix/modeling-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./bridge": "./src/bridge.ts"
+  },
+  "dependencies": {
+    "@kinetix/domain-kinematics": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

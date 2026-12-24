@@ -31,6 +31,8 @@
     "@kinetix/agents-core": "workspace:*",
     "@kinetix/api": "workspace:*",
     "@kinetix/domain-kinematics": "workspace:*",
+    "@kinetix/lab-registry": "workspace:*",
+    "@kinetix/modeling-core": "workspace:*",
     "@kinetix/spark-core": "workspace:*",
     "@playwright/test": "1.66.1",
     "@types/node": "^22.20.8",

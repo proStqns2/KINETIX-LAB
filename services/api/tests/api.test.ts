@@ -1,3 +1,4 @@
+import { ModelingAiResponse } from '@kinetix/modeling-core';
 import { AiHealth, SparkResponse, VersionInfo } from '@kinetix/spark-core';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
@@ -40,8 +41,15 @@ function setup(
     const res = await app.request('/api/ai/spark', { method: 'POST', body: JSON.stringify({ prompt }) });
     return { status: res.status, body: SparkResponse.parse(await res.json()) };
   };
+  const askModeling = async (prompt = 'propose une exigence') => {
+    const res = await app.request('/api/ai/modeling', {
+      method: 'POST',
+      body: JSON.stringify({ prompt, mode: 'sysml', mechanismId: 'bielle-manivelle' }),
+    });
+    return { status: res.status, body: ModelingAiResponse.parse(await res.json()) };
+  };
   const health = async () => AiHealth.parse(await (await app.request('/api/ai/health')).json());
-  return { app, ask, health, calls, clock };
+  return { app, ask, askModeling, health, calls, clock };
 }
 
 describe('routes de base', () => {
@@ -64,6 +72,15 @@ describe('routes de base', () => {
     });
     expect(res.status).toBe(503);
     expect((await res.json()).reason).toBe('not_configured');
+    const modeling = await app.request('/api/ai/modeling', {
+      method: 'POST',
+      body: JSON.stringify({ prompt: 'test', mode: 'sysml', mechanismId: 'bielle-manivelle' }),
+    });
+    expect(modeling.status).toBe(503);
+    expect(ModelingAiResponse.parse(await modeling.json())).toMatchObject({
+      ok: false,
+      reason: 'not_configured',
+    });
   });
 });
 
@@ -80,6 +97,36 @@ describe('appel Gemini', () => {
     expect(sent).toMatchObject({ store: false, generation_config: { thinking_level: 'low' } });
     expect(sent.response_format).toMatchObject({ type: 'text', mime_type: 'application/json' });
     expect((await health()).state).toBe('operational');
+  });
+
+  it('transmet une image en contenu multimodal au fournisseur', async () => {
+    const { app, calls } = setup(() => geminiReply(JSON.stringify(SPEC)));
+    const res = await app.request('/api/ai/spark/image', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: 'Analyse ce schéma de mécanisme',
+        image: { data: 'aGVsbG8=', mimeType: 'image/png' },
+      }),
+    });
+    expect(res.status).toBe(200);
+    const sent = JSON.parse(String(calls[0]?.init.body));
+    expect(sent.input).toEqual([
+      { type: 'text', text: 'Analyse ce schéma de mécanisme' },
+      { type: 'image', data: 'aGVsbG8=', mime_type: 'image/png' },
+    ]);
+  });
+
+  it('refuse un format d’image non pris en charge avant tout appel', async () => {
+    const { app, calls } = setup(() => geminiReply(JSON.stringify(SPEC)));
+    const res = await app.request('/api/ai/spark/image', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: 'Analyse cette image',
+        image: { data: 'aGVsbG8=', mimeType: 'image/gif' },
+      }),
+    });
+    expect(res.status).toBe(400);
+    expect(calls).toHaveLength(0);
   });
 
   it('fait corriger une sortie invalide, puis abandonne après 3 essais', async () => {
@@ -146,6 +193,41 @@ describe('appel Gemini', () => {
     const { app, ask, health } = setup(() => new Response(KEY, { status: 401 }));
     const outputs = [await ask(), await health(), await (await app.request('/api/version')).json()];
     expect(JSON.stringify(outputs)).not.toContain(KEY);
+  });
+});
+
+describe('suggestions SysML/UML', () => {
+  const suggestion = {
+    nodes: [{ id: 'req-ai', kind: 'requirement', name: 'Exigence industrielle' }],
+    edges: [],
+  };
+
+  it('retourne une suggestion sémantique strictement typée', async () => {
+    const { askModeling, calls } = setup(() => geminiReply(JSON.stringify(suggestion)));
+    const result = await askModeling();
+    expect(result).toMatchObject({ status: 200, body: { ok: true, attempts: 1 } });
+    expect(result.body.suggestion).toEqual(suggestion);
+    expect(result.body.suggestion?.nodes[0]).not.toHaveProperty('position');
+    const sent = JSON.parse(String(calls[0]?.init.body));
+    expect(sent.response_format.schema.additionalProperties).toBe(false);
+  });
+
+  it('corrige au maximum trois sorties invalides', async () => {
+    const { askModeling, calls } = setup(() => geminiReply('{"nodes":[],"edges":[],"position":{"x":1}}'));
+    expect(await askModeling()).toMatchObject({
+      status: 502,
+      body: { ok: false, reason: 'invalid_output', attempts: 3 },
+    });
+    expect(calls).toHaveLength(3);
+  });
+
+  it('interrompt la suggestion au délai serveur', async () => {
+    const hang = (_: number, init: RequestInit) =>
+      new Promise<Response>((_, reject) => {
+        init.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+      });
+    const { askModeling } = setup(hang, { timeoutMs: 40 });
+    expect(await askModeling()).toMatchObject({ status: 504, body: { ok: false, reason: 'timeout' } });
   });
 });
 

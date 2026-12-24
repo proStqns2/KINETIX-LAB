@@ -1,9 +1,16 @@
 import { executeWorkflow, findTemplate, TEMPLATES, usesServer, webhookPath } from '@kinetix/agents-core';
-import { type AiFailure, SparkRequest, type SparkResponse, type VersionInfo } from '@kinetix/spark-core';
+import { ModelingAiRequest, type ModelingAiResponse } from '@kinetix/modeling-core';
+import {
+  type AiFailure,
+  SparkImageRequest,
+  SparkRequest,
+  type SparkResponse,
+  type VersionInfo,
+} from '@kinetix/spark-core';
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
-import { AiRouter, failure, type RouterDeps } from './ai-router';
+import { AiRouter, failure, modelingFailure, type RouterDeps } from './ai-router';
 import { BUILD_INFO } from './build-info';
 import type { ApiConfig } from './config';
 import { RateLimiter } from './limits';
@@ -43,7 +50,19 @@ export function createApp(config: ApiConfig, deps: Partial<RouterDeps> = {}): Ho
     await next();
     c.header('Cache-Control', 'no-store');
   });
-  app.use('*', bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: 'body_too_large' }, 413) }));
+  const jsonBodyLimit = bodyLimit({
+    maxSize: 16 * 1024,
+    onError: (c) => c.json({ error: 'body_too_large' }, 413),
+  });
+  const imageBodyLimit = bodyLimit({
+    maxSize: 2 * 1024 * 1024,
+    onError: (c) => c.json({ error: 'body_too_large' }, 413),
+  });
+  app.use('*', async (c, next) => {
+    // Les images sont validées séparément : un JSON texte reste limité à 16 Ko.
+    if (c.req.path === '/api/ai/spark/image') return next();
+    return jsonBodyLimit(c, next);
+  });
 
   app.get('/version', (c) => c.json<VersionInfo>({ ...BUILD_INFO, environment: config.environment }));
   app.get('/health', (c) => c.json({ status: 'ok', time: new Date(now()).toISOString() }));
@@ -55,6 +74,23 @@ export function createApp(config: ApiConfig, deps: Partial<RouterDeps> = {}): Ho
     if (!body.success) return send(failure('invalid_request'));
     if (!limiter.allow(clientKey(c))) return send(failure('rate_limited'));
     return send(await router.generate(body.data.prompt));
+  });
+
+  app.post('/ai/spark/image', imageBodyLimit, async (c) => {
+    const send = (r: SparkResponse) => c.json(r, r.ok ? 200 : HTTP_STATUS[r.reason]);
+    const body = SparkImageRequest.safeParse(await readJson(c));
+    if (!body.success) return send(failure('invalid_request'));
+    if (!limiter.allow(clientKey(c))) return send(failure('rate_limited'));
+    return send(await router.generate(body.data.prompt, body.data.image));
+  });
+
+  app.post('/ai/modeling', async (c) => {
+    const send = (response: ModelingAiResponse) =>
+      c.json(response, response.ok ? 200 : HTTP_STATUS[response.reason]);
+    const body = ModelingAiRequest.safeParse(await readJson(c));
+    if (!body.success) return send(modelingFailure('invalid_request'));
+    if (!limiter.allow(clientKey(c))) return send(modelingFailure('rate_limited'));
+    return send(await router.generateModeling(body.data));
   });
 
   app.get('/agents', (c) =>

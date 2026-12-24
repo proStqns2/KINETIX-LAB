@@ -1,5 +1,6 @@
 import { findMechanism, type Params } from '@kinetix/domain-kinematics';
 import { SOON } from '@kinetix/lab-registry';
+import { parseLabSearch } from '@kinetix/modeling-core/bridge';
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from '@tanstack/react-router';
 import { NotFound, RouteError } from './app/errors';
 import { Shell } from './app/shell';
@@ -61,6 +62,19 @@ const status = createRoute({
   path: '/status',
   component: lazyRouteComponent(() => import('./features/status/page')),
 });
+const modeling = createRoute({
+  getParentRoute: () => root,
+  path: '/sysml',
+  validateSearch: (raw: Record<string, unknown>) => {
+    try {
+      return parseLabSearch(raw);
+    } catch (error) {
+      console.error('URL du laboratoire SysML/UML refusée.', error);
+      throw error;
+    }
+  },
+  component: lazyRouteComponent(() => import('./features/modeling/page')),
+});
 const SoonPage = lazyRouteComponent(() => import('./features/soon/page'));
 const upcoming = SOON.map((m) =>
   createRoute({ getParentRoute: () => root, path: m.path, component: SoonPage }),
@@ -75,6 +89,7 @@ export const router = createRouter({
     workflowN8n,
     workflowNewflow,
     status,
+    modeling,
     ...upcoming,
   ]),
   defaultPreload: 'intent',

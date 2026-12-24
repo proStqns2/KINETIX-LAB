@@ -10,6 +10,7 @@
     "@hono/node-server": "2.1.13",
     "@kinetix/agents-core": "workspace:*",
     "@kinetix/domain-kinematics": "workspace:*",
+    "@kinetix/modeling-core": "workspace:*",
     "@kinetix/spark-core": "workspace:*",
     "hono": "5.0.5",
     "zod": "4.6.7"

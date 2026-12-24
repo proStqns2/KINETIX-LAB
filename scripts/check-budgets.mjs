@@ -30,6 +30,7 @@ const weigh = (...keys) => {
 const CANVAS = 'src/features/workflow/canvas.tsx';
 const page = (name) => `src/features/${name}/page.tsx`;
 const workflowPage = (name) => `src/features/workflow/${name}.tsx`;
+const soonPage = page('soon');
 /** Rollup renomme l'éditeur, partagé avec le canevas : on le retrouve par ce qu'il charge à la demande. */
 const editor = Object.keys(manifest).find((k) => manifest[k].dynamicImports?.includes(CANVAS));
 if (!editor) throw new Error("L'éditeur de workflows est introuvable dans le manifeste.");
@@ -41,6 +42,8 @@ const checks = [
   ['/system-design/modeling-agents/n8n', 250, ['index.html', workflowPage('n8n-page')]],
   ['/system-design/modeling-agents/newflow', 250, ['index.html', workflowPage('newflow-page')]],
   ['/status', 170, ['index.html', page('status')]],
+  // Toutes les routes « bientôt » partagent ce chunk : une route représentative suffit.
+  ['/cinematique', 170, ['index.html', soonPage]],
 ];
 /** Bibliothèques lourdes, chargées après la coque. Affichées pour information, sans budget. */
 const deferred = [['Canevas React Flow', CANVAS, editor]];

@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./format": "./src/format.ts",
+    "./pipeline": "./src/pipeline.ts",
+    "./spec-model": "./src/spec-model.ts"
   },
   "dependencies": {
     "@kinetix/domain-kinematics": "workspace:*",

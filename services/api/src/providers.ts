@@ -1,10 +1,24 @@
+import type { SparkImage } from '@kinetix/spark-core';
 import type { ProviderConfig } from './config';
 
 export type Fetch = typeof fetch;
 
+export interface TextContent {
+  type: 'text';
+  text: string;
+}
+
+export interface ImageContent {
+  type: 'image';
+  data: string;
+  mime_type: SparkImage['mimeType'];
+}
+
+export type ProviderInput = string | (TextContent | ImageContent)[];
+
 export interface ProviderRequest {
   system: string;
-  input: string;
+  input: ProviderInput;
   schema: unknown;
   signal: AbortSignal;
 }
@@ -43,11 +57,24 @@ async function callGemini(config: ProviderConfig, request: ProviderRequest, fetc
     .join('');
 }
 
+type ChatContent = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
+
 async function callCompatible(
   config: ProviderConfig,
   request: ProviderRequest,
   fetcher: Fetch,
 ): Promise<string> {
+  const content: ChatContent[] =
+    typeof request.input === 'string'
+      ? [{ type: 'text', text: request.input }]
+      : request.input.map((block) =>
+          block.type === 'text'
+            ? { type: 'text', text: block.text }
+            : {
+                type: 'image_url',
+                image_url: { url: `data:${block.mime_type};base64,${block.data}` },
+              },
+        );
   const response = await fetcher(`${config.baseUrl}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.apiKey}` },
@@ -56,7 +83,7 @@ async function callCompatible(
       model: config.model,
       messages: [
         { role: 'system', content: `${request.system}\nSchéma JSON : ${JSON.stringify(request.schema)}` },
-        { role: 'user', content: request.input },
+        { role: 'user', content },
       ],
       response_format: { type: 'json_object' },
     }),

@@ -1,0 +1,123 @@
+/* Fichier généré par scripts/build-tokens.mjs. Ne pas modifier à la main. */
+@theme static {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --font-sans: "Archivo Kinetix", "Kinetix Math", "Kinetix Arabic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Kinetix Math", ui-monospace, monospace;
+  --radius-sm: 4px;
+  --radius-md: 7px;
+  --radius-lg: 11px;
+  --color-canvas: var(--k-canvas);
+  --color-sunken: var(--k-sunken);
+  --color-surface: var(--k-surface);
+  --color-elevated: var(--k-elevated);
+  --color-line: var(--k-line);
+  --color-line-strong: var(--k-line-strong);
+  --color-ink: var(--k-ink);
+  --color-ink-muted: var(--k-ink-muted);
+  --color-ink-faint: var(--k-ink-faint);
+  --color-accent: var(--k-accent);
+  --color-accent-fill: var(--k-accent-fill);
+  --color-accent-fill-hover: var(--k-accent-fill-hover);
+  --color-on-accent: var(--k-on-accent);
+  --color-accent-ink: var(--k-accent-ink);
+  --color-ok: var(--k-ok);
+  --color-warn: var(--k-warn);
+  --color-danger: var(--k-danger);
+  --color-spark: var(--k-spark);
+  --color-dot: var(--k-dot);
+  --color-solid-0: var(--k-solid-0);
+  --color-solid-1: var(--k-solid-1);
+  --color-solid-2: var(--k-solid-2);
+  --color-solid-3: var(--k-solid-3);
+  --color-solid-4: var(--k-solid-4);
+  --color-solid-5: var(--k-solid-5);
+  --color-solid-6: var(--k-solid-6);
+}
+
+:root,
+[data-theme="studio"] {
+  color-scheme: dark;
+  --k-canvas: #0b0e14;
+  --k-sunken: #07090d;
+  --k-surface: #12161f;
+  --k-elevated: #1a202c;
+  --k-line: #242b38;
+  --k-line-strong: #667389;
+  --k-ink: #e9edf5;
+  --k-ink-muted: #a6b0c3;
+  --k-ink-faint: #8994a8;
+  --k-accent: #3b82f6;
+  --k-accent-fill: #2563eb;
+  --k-accent-fill-hover: #1d4ed8;
+  --k-on-accent: #ffffff;
+  --k-accent-ink: #7db4fc;
+  --k-ok: #34d399;
+  --k-warn: #f5b041;
+  --k-danger: #f98b8b;
+  --k-spark: #b09afb;
+  --k-dot: #232a37;
+  --k-solid-0: #a6b0c3;
+  --k-solid-1: #60a5fa;
+  --k-solid-2: #f5b041;
+  --k-solid-3: #34d399;
+  --k-solid-4: #f27eb2;
+  --k-solid-5: #b09afb;
+  --k-solid-6: #4fd1e0;
+}
+
+[data-theme="cathedrale"] {
+  color-scheme: light;
+  --k-canvas: #efe9d9;
+  --k-sunken: #e4dcc6;
+  --k-surface: #faf7ee;
+  --k-elevated: #fffdf7;
+  --k-line: #d3c9ae;
+  --k-line-strong: #7e7553;
+  --k-ink: #20241a;
+  --k-ink-muted: #4b5140;
+  --k-ink-faint: #5a5f4c;
+  --k-accent: #5c7a36;
+  --k-accent-fill: #47622a;
+  --k-accent-fill-hover: #374d20;
+  --k-on-accent: #ffffff;
+  --k-accent-ink: #3d5723;
+  --k-ok: #1c6246;
+  --k-warn: #7a4e08;
+  --k-danger: #a02a22;
+  --k-spark: #5b3fa6;
+  --k-dot: #cfc5a9;
+  --k-solid-0: #5a5f4c;
+  --k-solid-1: #1f5fa8;
+  --k-solid-2: #9a5b00;
+  --k-solid-3: #1c7a50;
+  --k-solid-4: #a8326e;
+  --k-solid-5: #5b3fa6;
+  --k-solid-6: #0f6e7c;
+}
+
+@utility z-base {
+  z-index: 0;
+}
+@utility z-sticky {
+  z-index: 10;
+}
+@utility z-header {
+  z-index: 20;
+}
+@utility z-drawer {
+  z-index: 30;
+}
+@utility z-popover {
+  z-index: 40;
+}
+@utility z-modal {
+  z-index: 50;
+}
+@utility z-toast {
+  z-index: 60;
+}
+@utility z-intro {
+  z-index: 70;
+}

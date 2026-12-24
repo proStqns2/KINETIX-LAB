@@ -1,0 +1,45 @@
+# Audit des sources fournies
+
+Audit du 23 décembre 2026. Les métadonnées GitHub, les README, les licences et une extraction sélective
+de fichiers ciblés ont été consultés ; aucun code tiers n'a été exécuté pour cette analyse. Le dépôt
+KINETIX LAB ne contient pas de copie en bloc des dépôts ci-dessous. Le détail des fichiers et décisions
+est dans [references.md](references.md).
+
+| Source | Licence vérifiée | Décision pour KINETIX LAB |
+| --- | --- | --- |
+| [cursor/cursor](https://github.com/cursor/cursor) | Aucune licence détectée dans les métadonnées ou le README | **Non repris.** Une licence claire est nécessaire avant toute extraction. |
+| [voideditor/void](https://github.com/voideditor/void) | MIT | Référence pour les IDE et agents uniquement ; aucun fichier importé, le besoin ne justifie pas une dépendance supplémentaire. |
+| [godotengine/godot](https://github.com/godotengine/godot) | MIT | Non importé : moteur natif, incompatible avec le socle React/SVG du navigateur. |
+| [QwenLM/qwen-code](https://github.com/QwenLM/qwen-code) | Apache-2.0 | Non importé : harness d'agent, pas un solveur cinématique ni une analyse d'image clé en main. |
+| [QwenLM/Qwen](https://github.com/QwenLM/Qwen) | Apache-2.0 | Non importé : dépôt de modèle, pas du code d'interface réutilisable pour cette page. |
+| [mnfst/awesome-free-llm-apis](https://github.com/mnfst/awesome-free-llm-apis) | CC0-1.0 | Liste de référence seulement. Aucun compte, aucune clé et aucune promesse de tokens infinis ne sont utilisés. |
+| [xai-org/grok-1](https://github.com/xai-org/grok-1) | Apache-2.0 | Non importé : poids de modèle, pas une composante web légère. |
+| [xai-org/grok-build](https://github.com/xai-org/grok-build) | Apache-2.0 | Non importé : CLI Rust, pas un composant du navigateur. |
+| [Alishahryar1/free-claude-code](https://github.com/Alishahryar1/free-claude-code) | AGPL-3.0-only | **Non importé.** Copyleft et routage vers des providers/tokens tiers : aucune extraction sans revue juridique et technique explicite. |
+| [enescingoz/awesome-n8n-templates](https://github.com/enescingoz/awesome-n8n-templates) | CC BY 4.0 | Trois workflows déjà importés avec attribution ; paramètres, identifiants et notes retirés. Voir `docs/credits.md`. |
+| [TocharianOU/newflow](https://github.com/TocharianOU/newflow) | Sustainable Use License | Inspiration visuelle seulement, aucun code repris. Une utilisation commerciale ou une distribution du code exige une autorisation écrite ou un autre choix. |
+
+## Ce qui est réellement intégré
+
+- Le moteur local de cinématique, les contrats Zod, le graphe SVG et les exports SVG/PNG/TikZ sont du code KINETIX LAB.
+- Les classes d'équivalence sont maintenant explicites avec `classId` ; les assemblages internes sont exclus du calcul.
+- L'intro plein écran et la méthode d'analyse sont des composants KINETIX LAB, sans média tiers.
+- Les trois workflows n8n existants restent en lecture seule et ne s'exécutent pas comme des services tiers.
+- Les pages `/system-design/modeling-agents/n8n` et `/newflow` offrent la consultation, l'ouverture dans
+  l'éditeur et l'import local d'une structure compatible, sans appel à un runtime externe.
+
+## Limites à ne pas masquer
+
+- Aucun dépôt fourni ne réalise à lui seul « image → schéma cinématique validé » dans KINETIX LAB.
+- L'analyse automatique d'image n'est pas implémentée : badge « bientôt » dans SI-Spark et issue
+  [COR-139](https://linear.app/core-projects/issue/COR-139/analyser-une-image-de-mecanisme-dans-si-spark).
+  Elle nécessiterait un fournisseur réel, un contrat de topologie validé et une relecture humaine.
+- L'exécution des runtimes n8n et NewFlow n'est pas implémentée : suivi [COR-140](https://linear.app/core-projects/issue/COR-140/integrer-les-runtimes-n8n-et-newflow).
+  La page NewFlow est donc marquée « bientôt » et « Non vérifié ».
+- Une liste d'API gratuites ne donne pas le droit d'utiliser les comptes ou les tokens d'autrui.
+- Une clé collée dans une conversation ne doit jamais être copiée dans le code, les journaux, les captures ou les variables du client.
+
+## Logo
+
+Aucun nouveau fichier de logo n'est visible dans le message courant. L'intro réutilise donc la marque KINETIX LAB existante ;
+un nouveau fichier pourra être ajouté séparément avec sa licence ou sa confirmation de propriété.

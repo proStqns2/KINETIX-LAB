@@ -1,0 +1,101 @@
+{
+ "name": "AI Agent with Ollama for current weather and wiki",
+ "source": "OpenAI_and_LLMs/AI Agent with Ollama for current weather and wiki.json",
+ "nodes": [
+  {
+   "name": "On new manual Chat Message",
+   "type": "@n8n/n8n-nodes-langchain.manualChatTrigger",
+   "position": [
+    380,
+    240
+   ]
+  },
+  {
+   "name": "Wikipedia",
+   "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+   "position": [
+    1180,
+    640
+   ]
+  },
+  {
+   "name": "Window Buffer Memory",
+   "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+   "position": [
+    740,
+    600
+   ]
+  },
+  {
+   "name": "AI Agent",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "position": [
+    680,
+    240
+   ]
+  },
+  {
+   "name": "Weather HTTP Request",
+   "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+   "position": [
+    1020,
+    620
+   ]
+  },
+  {
+   "name": "Ollama Chat Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+   "position": [
+    520,
+    620
+   ]
+  }
+ ],
+ "connections": {
+  "Wikipedia": {
+   "ai_tool": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "Ollama Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "Weather HTTP Request": {
+   "ai_tool": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "Window Buffer Memory": {
+   "ai_memory": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  },
+  "On new manual Chat Message": {
+   "main": [
+    [
+     {
+      "node": "AI Agent"
+     }
+    ]
+   ]
+  }
+ }
+}

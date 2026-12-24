@@ -1,0 +1,32 @@
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke-selected: var(--k-accent);
+  --xy-controls-button-background-color: var(--k-surface);
+  --xy-controls-button-background-color-hover: var(--k-elevated);
+  --xy-controls-button-color: var(--k-ink);
+  --xy-controls-button-color-hover: var(--k-ink);
+  --xy-controls-button-border-color: var(--k-line);
+  --xy-attribution-background-color: transparent;
+  --xy-connectionline-stroke: var(--k-accent);
+  --xy-handle-background-color: var(--k-line-strong);
+  --xy-handle-border-color: var(--k-surface);
+}
+.react-flow__handle {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-width: 2px;
+}
+.react-flow__handle[data-missing] {
+  background-color: var(--k-danger);
+}
+.react-flow__attribution a {
+  color: var(--k-ink-faint);
+  font-size: 0.75rem;
+}
+.react-flow__controls-button {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke-width: 3;
+}

@@ -1,0 +1,88 @@
+@import "./generated.css";
+
+@font-face {
+  font-family: "Archivo Kinetix";
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+}
+/* `x`, `y` et `z` sont déclarés ici pour que « z⃗ » (z + U+20D7) vienne d'une seule police. */
+@font-face {
+  font-family: "Kinetix Math";
+  src: url("../fonts/math.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+58-5A, U+78-7A, U+20D7, U+370-3FF, U+2070-209F, U+2190-21FF, U+2200-22FF, U+2713, U+2717;
+}
+@font-face {
+  font-family: "Kinetix Arabic";
+  src: url("../fonts/arabic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+600-6FF;
+}
+
+@layer base {
+  html {
+    background-color: var(--k-canvas);
+    color: var(--k-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--k-line-strong) transparent;
+  }
+  body {
+    font-size: 0.9375rem;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background-color: var(--k-accent-fill);
+    color: var(--k-on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--k-accent-ink);
+    outline-offset: 2px;
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--k-line);
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* Titres : la largeur étendue d'Archivo porte l'identité, réservée aux grands corps. */
+@utility font-wide {
+  font-stretch: 125%;
+}
+/* Grille de points des ateliers. */
+@utility dot-grid {
+  background-image: radial-gradient(circle, var(--k-dot) 1.1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

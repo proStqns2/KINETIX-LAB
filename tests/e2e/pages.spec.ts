@@ -1,0 +1,115 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from './fixtures';
+
+const PAGES = [
+  '/',
+  '/spark',
+  '/agents',
+  '/system-design/modeling-agents',
+  '/system-design/modeling-agents/n8n',
+  '/system-design/modeling-agents/newflow',
+  '/status',
+  '/cinematique',
+];
+const WIDTHS = [1920, 1440, 1280, 768, 390];
+
+for (const path of PAGES) {
+  test(`${path} : aucun débordement horizontal, de 390 à 1920 px`, async ({ page }) => {
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await expect(page.locator('h1')).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  for (const theme of ['studio', 'cathedrale']) {
+    test(`${path} : aucune faute WCAG A ou AA, thème ${theme}`, async ({ page }) => {
+      await page.addInitScript((t) => {
+        localStorage.setItem('kinetix-lab', JSON.stringify({ version: 1, state: { theme: t } }));
+      }, theme);
+      await page.goto(path);
+      await expect(page.locator('h1')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      const found = violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+      expect(found).toEqual([]);
+    });
+  }
+}
+
+test('le pied de page et /api/version annoncent le même commit', async ({ page, request }) => {
+  const version = await (await request.get('/api/version')).json();
+  await page.goto('/');
+  await expect(page.getByText(`build ${version.shortSha}`)).toBeVisible();
+});
+
+test('la navigation, la palette et le thème fonctionnent', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'À venir' }).click();
+  await page
+    .getByRole('banner')
+    .getByRole('link', { name: /^Cinématique/ })
+    .click();
+  await expect(page).toHaveURL('/cinematique');
+  await expect(page.getByText('bientôt').first()).toBeVisible();
+
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox').fill('cardan');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/spark\?m=cardan/);
+
+  await page.getByRole('button', { name: /thème clair/ }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'cathedrale');
+});
+
+test('sur mobile, le menu mène à chaque module', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Agents', exact: true }).click();
+  await expect(page).toHaveURL('/agents');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('une adresse inconnue affiche une page dédiée', async ({ page }) => {
+  await page.goto('/nulle-part');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.getByRole('link', { name: /accueil/i }).first()).toBeVisible();
+});
+
+test("l'exemple de « Comment ça marche » annonce les mêmes dimensions que le modèle", async ({ page }) => {
+  await page.goto('/');
+  const steps = page.getByRole('region', { name: 'Comment ça marche' });
+  await expect(steps.getByText('« Une manivelle de 40 mm entraîne une bielle de 120 mm »')).toBeVisible();
+  await expect(steps.getByText(/r = 40 mm, l = 120 mm/)).toBeVisible();
+});
+
+test("les liens de l'en-tête sont alignés", async ({ page }) => {
+  await page.goto('/');
+  const header = page.getByRole('banner');
+  const centre = async (name: string, role: 'link' | 'button') => {
+    const box = await header.getByRole(role, { name, exact: true }).boundingBox();
+    return box ? box.y + box.height / 2 : 0;
+  };
+  expect(Math.abs((await centre('À venir', 'button')) - (await centre('Agents', 'link')))).toBeLessThan(2);
+});
+
+test("le schéma de l'accueil suit le thème Cathédrale", async ({ page }) => {
+  const labelColour = () =>
+    page
+      .locator('[data-label="A"]')
+      .first()
+      .evaluate((label) => getComputedStyle(label).fill);
+  await page.goto('/spark');
+  await page.getByRole('button', { name: /thème/i }).click();
+  const expected = await labelColour();
+  await page.goto('/');
+  expect(await labelColour()).toBe(expected);
+});

@@ -1,0 +1,39 @@
+import type { MechanismDef, Params } from '../scene';
+import { bielleManivelle } from './bielle-manivelle';
+import { bras2R } from './bras-2r';
+import { camePoussoir } from './came-poussoir';
+import { cardan } from './cardan';
+import { etau } from './etau';
+import { machineALaver } from './machine-a-laver';
+import { pantographe } from './pantographe';
+import { quatreBarres } from './quatre-barres';
+import { trainEpicycloidal } from './train-epicycloidal';
+import { verinChape } from './verin-chape';
+
+export const LIBRARY: readonly MechanismDef[] = [
+  bielleManivelle,
+  bras2R,
+  quatreBarres,
+  pantographe,
+  etau,
+  cardan,
+  verinChape,
+  camePoussoir,
+  trainEpicycloidal,
+  machineALaver,
+];
+
+export const findMechanism = (id: string): MechanismDef | undefined => LIBRARY.find((m) => m.id === id);
+
+export const defaultParams = (def: MechanismDef): Params =>
+  Object.fromEntries(def.params.map((p) => [p.id, p.default]));
+
+/** Borne et complète des paramètres venant d'une URL, d'un énoncé ou d'un stockage. */
+export const sanitizeParams = (def: MechanismDef, params: Params): Params =>
+  Object.fromEntries(
+    def.params.map((p) => {
+      const v = params[p.id];
+      const value = v === undefined || !Number.isFinite(v) ? p.default : v;
+      return [p.id, Math.min(p.max, Math.max(p.min, value))];
+    }),
+  );

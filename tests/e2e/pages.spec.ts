@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { SOON } from '../../packages/lab-registry/src/index';
 import { expect, test } from './fixtures';
 
 const PAGES = [
@@ -9,7 +10,7 @@ const PAGES = [
   '/system-design/modeling-agents/n8n',
   '/system-design/modeling-agents/newflow',
   '/status',
-  '/cinematique',
+  ...SOON.map((module) => module.path),
 ];
 const WIDTHS = [1920, 1440, 1280, 768, 390];
 
@@ -42,6 +43,15 @@ for (const path of PAGES) {
     });
   }
 }
+
+test('les pages à venir documentent leurs objectifs et un accès réel', async ({ page }) => {
+  for (const module of SOON) {
+    await page.goto(module.path);
+    await expect(page.getByRole('heading', { name: 'Objectifs du module' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Disponible dès maintenant' })).toBeVisible();
+    await expect(page.locator('aside').getByRole('link').first()).toBeVisible();
+  }
+});
 
 test('le pied de page et /api/version annoncent le même commit', async ({ page, request }) => {
   const version = await (await request.get('/api/version')).json();

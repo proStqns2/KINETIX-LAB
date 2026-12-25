@@ -4,6 +4,7 @@ import { JointGraph, KinematicSchematic } from '@kinetix/viz';
 import { Pause, Play } from 'lucide-react';
 import { type ReactNode, type RefObject, useRef } from 'react';
 import { formatValue } from '@/lib/format';
+import { useLab } from '@/store/lab';
 import { type Playback, usePlayback } from './use-playback';
 import { useSize } from './use-size';
 
@@ -21,6 +22,7 @@ interface StageProps {
 
 /** Schéma animé à l'échelle de son conteneur, avec sa commande de position. */
 export function MechanismStage({ def, params, view = 'schema', svgRef, className, children }: StageProps) {
+  const grid = useLab((state) => state.grid);
   const area = useRef<HTMLDivElement>(null);
   const size = useSize(area);
   const driver = def.driver(params);
@@ -30,7 +32,10 @@ export function MechanismStage({ def, params, view = 'schema', svgRef, className
 
   return (
     <div className="flex min-h-0 min-w-0 flex-col">
-      <div ref={area} className={`relative overflow-hidden bg-surface dot-grid ${className ?? 'h-[26rem]'}`}>
+      <div
+        ref={area}
+        className={`relative overflow-hidden bg-surface ${grid ? 'dot-grid' : ''} ${className ?? 'h-[26rem]'}`}
+      >
         {problem ? (
           <p
             role="alert"

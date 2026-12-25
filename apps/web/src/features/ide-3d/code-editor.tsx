@@ -1,0 +1,74 @@
+import * as monaco from 'monaco-editor/editor/editor.api.js';
+import 'monaco-editor/editor/browser/coreCommands.js';
+import 'monaco-editor/editor/contrib/clipboard/browser/clipboard.js';
+import 'monaco-editor/languages/features/json/register.js';
+import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
+import JsonWorker from 'monaco-editor/language/json/json.worker?worker';
+import { useEffect, useRef } from 'react';
+
+self.MonacoEnvironment = {
+  getWorker: (_workerId: string, label: string) => (label === 'json' ? new JsonWorker() : new EditorWorker()),
+};
+
+monaco.editor.defineTheme('kinetix-dark', {
+  base: 'vs-dark',
+  inherit: true,
+  rules: [],
+  colors: {
+    'editor.background': '#0b1220',
+    'editor.foreground': '#e2e8f0',
+    'editorLineNumber.foreground': '#94a3b8',
+    'editor.lineHighlightBackground': '#111c2e',
+  },
+});
+
+interface CodeEditorProps {
+  value: string;
+  onChange: (value: string) => void;
+}
+
+/** Monaco est chargé seulement avec la route IDE ; les workers ne passent pas par un CDN. */
+export function CodeEditor({ value, onChange }: CodeEditorProps) {
+  const container = useRef<HTMLDivElement>(null);
+  const editor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
+  const initialValue = useRef(value);
+  const change = useRef(onChange);
+  change.current = onChange;
+
+  useEffect(() => {
+    if (!container.current) return;
+    const instance = monaco.editor.create(container.current, {
+      value: initialValue.current,
+      language: 'json',
+      theme: 'kinetix-dark',
+      automaticLayout: true,
+      ariaLabel: 'Code JSON du modèle 3D',
+      fontSize: 13,
+      minimap: { enabled: false },
+      scrollBeyondLastLine: false,
+      tabSize: 2,
+      insertSpaces: true,
+      wordWrap: 'on',
+    });
+    editor.current = instance;
+    const subscription = instance.onDidChangeModelContent(() => change.current(instance.getValue()));
+    return () => {
+      subscription.dispose();
+      instance.dispose();
+      editor.current = null;
+    };
+    // L’instance est créée une seule fois ; les valeurs suivantes sont synchronisées ci-dessous.
+  }, []);
+
+  useEffect(() => {
+    const instance = editor.current;
+    if (instance && instance.getValue() !== value) instance.setValue(value);
+  }, [value]);
+
+  return (
+    <div
+      ref={container}
+      className="h-full min-h-96 w-full overflow-hidden rounded-lg border border-line-strong"
+    />
+  );
+}

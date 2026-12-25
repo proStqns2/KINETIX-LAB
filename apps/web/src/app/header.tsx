@@ -25,7 +25,7 @@ export function Header({ onSearch }: { onSearch: () => void }) {
             <Link
               key={m.path}
               to={m.path}
-              className="flex h-full items-center border-transparent border-b-2 px-3 text-ink-muted text-sm hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
+              className="flex h-full items-center border-transparent border-b-2 px-2 text-ink-muted text-sm hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
             >
               {m.title}
             </Link>
@@ -75,7 +75,7 @@ function SoonMenu() {
     >
       <NavigationMenu.List className="h-full">
         <NavigationMenu.Item className="h-full">
-          <NavigationMenu.Trigger className="flex h-full items-center gap-1 border-transparent border-b-2 px-3 text-ink-muted text-sm hover:text-ink data-[state=open]:text-ink">
+          <NavigationMenu.Trigger className="flex h-full items-center gap-1 border-transparent border-b-2 px-2 text-ink-muted text-sm hover:text-ink data-[state=open]:text-ink">
             À venir
             <ChevronDown size={14} aria-hidden="true" />
           </NavigationMenu.Trigger>

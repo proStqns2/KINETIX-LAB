@@ -1,5 +1,3 @@
-import { Slider as Radix } from 'radix-ui';
-
 interface SliderProps {
   value: number;
   min: number;
@@ -8,27 +6,26 @@ interface SliderProps {
   label: string;
   /** Valeur lue par les lecteurs d'écran, unité comprise. */
   valueText?: string;
+  id?: string;
+  disabled?: boolean;
   onChange: (value: number) => void;
 }
 
-export function Slider({ value, min, max, step, label, valueText, onChange }: SliderProps) {
+/** Curseur natif : accessible au clavier et sans dépendance Radix dans les routes 3D. */
+export function Slider({ value, min, max, step, label, valueText, id, disabled, onChange }: SliderProps) {
   return (
-    <Radix.Root
-      className="relative flex h-8 w-full touch-none select-none items-center"
-      value={[value]}
+    <input
+      id={id}
+      type="range"
+      aria-label={label}
+      disabled={disabled}
+      aria-valuetext={valueText}
+      value={value}
       min={min}
       max={max}
       step={step}
-      onValueChange={([v]) => v !== undefined && onChange(v)}
-    >
-      <Radix.Track className="relative h-1 grow rounded-full bg-line-strong">
-        <Radix.Range className="absolute h-full rounded-full bg-accent" />
-      </Radix.Track>
-      <Radix.Thumb
-        aria-label={label}
-        aria-valuetext={valueText}
-        className="block size-4 cursor-grab rounded-full border-2 border-accent bg-ink active:cursor-grabbing"
-      />
-    </Radix.Root>
+      className="block h-2 w-full cursor-pointer accent-accent"
+      onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
+    />
   );
 }

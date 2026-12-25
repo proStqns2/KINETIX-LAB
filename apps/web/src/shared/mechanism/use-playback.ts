@@ -1,7 +1,6 @@
 import type { Driver } from '@kinetix/domain-kinematics';
 import { type RefObject, useEffect, useRef, useState } from 'react';
-
-const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { useReducedMotion } from '@/shared/use-reduced-motion';
 
 export interface Playback {
   q: number;
@@ -17,9 +16,14 @@ export interface Playback {
 export function usePlayback(driver: Driver, area: RefObject<HTMLElement | null>): Playback {
   const { min, max, periodic, speed } = driver;
   const canPlay = max > min;
+  const reducedMotion = useReducedMotion();
   const [q, setQ] = useState(min + (max - min) * 0.14);
-  const [playing, setPlaying] = useState(() => !reducedMotion());
+  const [playing, setPlaying] = useState(() => !reducedMotion);
   const direction = useRef(1);
+
+  useEffect(() => {
+    if (reducedMotion) setPlaying(false);
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (!playing || !canPlay) return;

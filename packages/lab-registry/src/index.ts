@@ -43,27 +43,17 @@ export const MODULES: readonly LabModule[] = [
     'Laboratoire de diagrammes, TP et traçabilité reliés au modèle cinématique.',
     'M2',
   ),
-  soon('/cinematique', 'Cinématique', 'M2', "L'étude d'un mécanisme en sept étapes, du modèle au bilan.", {
-    text: 'SI-Spark calcule déjà la mobilité et l’hyperstatisme de dix mécanismes.',
-    path: SPARK,
-  }),
-  soon(
+  ready('/cinematique', 'Cinématique', "L'étude d'un mécanisme en sept étapes, du modèle au bilan.", 'M2'),
+  ready(
     '/liaisons',
     'Liaisons',
-    'M2',
     'Les liaisons normalisées ISO 3952, leurs torseurs et leurs conditions géométriques.',
-    {
-      text: 'Le graphe des liaisons de chaque mécanisme se lit dans SI-Spark.',
-      path: SPARK,
-    },
+    'M2',
   ),
   soon('/sysml-advanced', 'SysML avancé', 'M2', 'Exigences, paramétrique et traçabilité.', undefined),
-  soon('/cad-3d', 'CAO 3D', 'M3', 'La modélisation 3D des solides du mécanisme.', undefined),
-  soon('/ide-3d', 'IDE 3D', 'M3', 'Un modèle 3D piloté par du code.', undefined),
-  soon('/simlab', 'SimLab', 'M3', 'La simulation du mouvement et le tracé des grandeurs.', {
-    text: 'SI-Spark anime déjà le mécanisme et affiche ses grandeurs à chaque position.',
-    path: SPARK,
-  }),
+  ready('/cad-3d', 'CAO 3D', 'La modélisation 3D des solides du mécanisme.', 'M3'),
+  ready('/ide-3d', 'IDE 3D', 'Un modèle 3D piloté par du code.', 'M3'),
+  ready('/simlab', 'SimLab', 'La simulation du mouvement et le tracé des grandeurs.', 'M3'),
   soon('/system-design', 'Conception système', 'M4', "La vue d'ensemble des architectures.", {
     text: "L'éditeur de workflows d'agents est disponible.",
     path: CANVAS,
@@ -75,14 +65,8 @@ export const MODULES: readonly LabModule[] = [
     'Plusieurs ateliers côte à côte sur le même modèle.',
     undefined,
   ),
-  soon('/exports', 'Exports', 'M2', 'Tous les exports réunis en un seul endroit.', {
-    text: 'SI-Spark exporte déjà en SVG, PNG et TikZ.',
-    path: SPARK,
-  }),
-  soon('/settings', 'Réglages', 'M1', 'Vos préférences, réunies sur une page.', {
-    text: 'Le thème se change avec le bouton en haut de page.',
-    path: SPARK,
-  }),
+  ready('/exports', 'Exports', 'Tous les exports réunis en un seul endroit.', 'M2'),
+  ready('/settings', 'Réglages', 'Vos préférences, réunies sur une page.', 'M1'),
 ];
 
 export const READY = MODULES.filter((m) => m.status === 'ready');

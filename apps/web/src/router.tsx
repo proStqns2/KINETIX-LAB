@@ -75,6 +75,41 @@ const modeling = createRoute({
   },
   component: lazyRouteComponent(() => import('./features/modeling/page')),
 });
+const cad3d = createRoute({
+  getParentRoute: () => root,
+  path: '/cad-3d',
+  component: lazyRouteComponent(() => import('./features/cad-3d/page')),
+});
+const ide3d = createRoute({
+  getParentRoute: () => root,
+  path: '/ide-3d',
+  component: lazyRouteComponent(() => import('./features/ide-3d/page')),
+});
+const simlab = createRoute({
+  getParentRoute: () => root,
+  path: '/simlab',
+  component: lazyRouteComponent(() => import('./features/simlab/page')),
+});
+const cinematique = createRoute({
+  getParentRoute: () => root,
+  path: '/cinematique',
+  component: lazyRouteComponent(() => import('./features/cinematique/page')),
+});
+const liaisons = createRoute({
+  getParentRoute: () => root,
+  path: '/liaisons',
+  component: lazyRouteComponent(() => import('./features/liaisons/page')),
+});
+const exports = createRoute({
+  getParentRoute: () => root,
+  path: '/exports',
+  component: lazyRouteComponent(() => import('./features/exports/page')),
+});
+const settings = createRoute({
+  getParentRoute: () => root,
+  path: '/settings',
+  component: lazyRouteComponent(() => import('./features/settings/page')),
+});
 const SoonPage = lazyRouteComponent(() => import('./features/soon/page'));
 const upcoming = SOON.map((m) =>
   createRoute({ getParentRoute: () => root, path: m.path, component: SoonPage }),
@@ -90,6 +125,13 @@ export const router = createRouter({
     workflowNewflow,
     status,
     modeling,
+    cad3d,
+    ide3d,
+    simlab,
+    cinematique,
+    liaisons,
+    exports,
+    settings,
     ...upcoming,
   ]),
   defaultPreload: 'intent',

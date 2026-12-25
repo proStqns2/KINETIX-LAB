@@ -13,6 +13,7 @@ import type { ThemeId } from '@kinetix/tokens';
 import { temporal } from 'zundo';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { DEFAULT_PREFERENCES, type MotionPreference } from '@/shared/preferences';
 
 export type ModelRef = { id: string; params: Params } | { spec: MechanismSpec; provenance: string };
 
@@ -29,11 +30,16 @@ export interface Notice {
 
 interface LabState {
   theme: ThemeId;
+  motion: MotionPreference;
+  grid: boolean;
   model: ModelRef;
   outcome: Outcome | null;
   workflow: Workflow | null;
   notice: Notice | null;
   setTheme: (theme: ThemeId) => void;
+  setMotion: (motion: MotionPreference) => void;
+  setGrid: (grid: boolean) => void;
+  resetPreferences: () => void;
   /** Moteur local d'abord pour le texte ; une image passe par le fournisseur serveur puis est recalculée. */
   submit: (input: string, options?: { allowAi?: boolean; image?: SparkImage }) => Promise<void>;
   open: (id: string, params?: Params) => boolean;
@@ -65,13 +71,21 @@ export const useLab = create<LabState>()(
     persist(
       (set, get) => ({
         theme: 'studio',
+        motion: DEFAULT_PREFERENCES.motion,
+        grid: DEFAULT_PREFERENCES.grid,
         model: firstModel,
         outcome: null,
         workflow: null,
         notice: null,
         setTheme: (theme) => {
-          document.documentElement.dataset.theme = theme;
+          if (typeof document !== 'undefined') document.documentElement.dataset.theme = theme;
           set({ theme });
+        },
+        setMotion: (motion) => set({ motion }),
+        setGrid: (grid) => set({ grid }),
+        resetPreferences: () => {
+          if (typeof document !== 'undefined') document.documentElement.dataset.theme = 'studio';
+          set({ theme: 'studio', ...DEFAULT_PREFERENCES });
         },
         submit: async (input, { allowAi = true, image } = {}) => {
           const requestAi = async (reason: string, mode: 'text' | 'image') => {
@@ -128,7 +142,7 @@ export const useLab = create<LabState>()(
       {
         name: 'kinetix-lab',
         version: 1,
-        partialize: ({ theme, model, workflow }) => ({ theme, model, workflow }),
+        partialize: ({ theme, motion, grid, model, workflow }) => ({ theme, motion, grid, model, workflow }),
       },
     ),
     {

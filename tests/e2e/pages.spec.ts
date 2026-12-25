@@ -2,6 +2,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { SOON } from '../../packages/lab-registry/src/index';
 import { expect, test } from './fixtures';
 
+const ATELIERS = ['/cad-3d', '/ide-3d', '/simlab'];
+const NEW_MODULES = ['/cinematique', '/liaisons', '/exports', '/settings'];
+const LONG_PAGES = [...ATELIERS, ...NEW_MODULES];
 const PAGES = [
   '/',
   '/spark',
@@ -11,16 +14,24 @@ const PAGES = [
   '/system-design/modeling-agents/n8n',
   '/system-design/modeling-agents/newflow',
   '/status',
+  ...ATELIERS,
+  ...NEW_MODULES,
   ...SOON.map((module) => module.path),
 ];
 const WIDTHS = [1920, 1440, 1280, 768, 390];
 
 for (const path of PAGES) {
   test(`${path} : aucun débordement horizontal, de 390 à 1920 px`, async ({ page }) => {
+    if (LONG_PAGES.includes(path)) {
+      test.setTimeout(180_000);
+      page.setDefaultTimeout(30_000);
+    }
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
-      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('h1')).toBeVisible({
+        timeout: LONG_PAGES.includes(path) ? 30_000 : 5_000,
+      });
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
@@ -30,11 +41,17 @@ for (const path of PAGES) {
 
   for (const theme of ['studio', 'cathedrale']) {
     test(`${path} : aucune faute WCAG A ou AA, thème ${theme}`, async ({ page }) => {
+      if (LONG_PAGES.includes(path)) {
+        test.setTimeout(180_000);
+        page.setDefaultTimeout(30_000);
+      }
       await page.addInitScript((t) => {
         localStorage.setItem('kinetix-lab', JSON.stringify({ version: 1, state: { theme: t } }));
       }, theme);
       await page.goto(path);
-      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('h1')).toBeVisible({
+        timeout: LONG_PAGES.includes(path) ? 30_000 : 5_000,
+      });
       await page.waitForLoadState('networkidle');
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -62,17 +79,15 @@ test('le pied de page et /api/version annoncent le même commit', async ({ page,
 
 test('la navigation, la palette et le thème fonctionnent', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'À venir' }).click();
-  await page
-    .getByRole('banner')
-    .getByRole('link', { name: /^Cinématique/ })
-    .click();
+  await page.getByRole('banner').getByRole('link', { name: 'Cinématique', exact: true }).click();
   await expect(page).toHaveURL('/cinematique');
-  await expect(page.getByText('bientôt').first()).toBeVisible();
+  await expect(page.locator('h1')).toHaveText('Cinématique · étude guidée');
 
   await page.keyboard.press('Control+k');
-  await page.getByRole('combobox').fill('cardan');
-  await page.keyboard.press('Enter');
+  const paletteSearch = page.getByPlaceholder('Un module, un mécanisme…');
+  await paletteSearch.waitFor({ state: 'visible', timeout: 30_000 });
+  await paletteSearch.fill('cardan');
+  await paletteSearch.press('Enter');
   await expect(page).toHaveURL(/\/spark\?m=cardan/);
 
   await page.getByRole('button', { name: /thème clair/ }).click();

@@ -8,12 +8,14 @@ import {
 } from '@kinetix/agents-core';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { askSpark } from '@/lib/api';
+import { useReducedMotion } from '@/shared/use-reduced-motion';
 import type { NodeStatus } from './graph';
 
 const PACE_MS = 260;
 
 /** Exécute le workflow dans le navigateur et suit chaque nœud. */
 export function useRun(workflow: Workflow) {
+  const reducedMotion = useReducedMotion();
   const [steps, setSteps] = useState<StepResult[]>([]);
   const [running, setRunning] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,7 +43,7 @@ export function useRun(workflow: Workflow) {
   const start = async (input: string) => {
     reset();
     setBusy(true);
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const calm = reducedMotion;
     try {
       const result = await executeWorkflow(workflow, input, {
         memory: memory.current,

@@ -1,0 +1,97 @@
+import * as z from 'zod/mini';
+
+export type PrimitiveKind = 'box' | 'cylinder' | 'sphere';
+export type Vec3 = [number, number, number];
+
+const vector = z.tuple([z.number(), z.number(), z.number()]);
+const identifier = z.string().check(z.regex(/^[A-Za-z0-9_-]{1,48}$/));
+const color = z.string().check(z.regex(/^#[0-9A-Fa-f]{6}$/));
+
+export const CadPartSchema = z.object({
+  id: identifier,
+  name: z.string().check(z.trim(), z.minLength(1), z.maxLength(60)),
+  kind: z.enum(['box', 'cylinder', 'sphere']),
+  position: vector,
+  rotation: vector,
+  scale: vector,
+  color,
+});
+
+export const CadModelSchema = z.object({
+  name: z.string().check(z.trim(), z.minLength(1), z.maxLength(80)),
+  parts: z.array(CadPartSchema).check(z.maxLength(60)),
+});
+
+export type CadPart = z.infer<typeof CadPartSchema>;
+export type CadModel = z.infer<typeof CadModelSchema>;
+
+const part = (
+  id: string,
+  name: string,
+  kind: PrimitiveKind,
+  position: Vec3,
+  rotation: Vec3,
+  scale: Vec3,
+  color: string,
+): CadPart => ({ id, name, kind, position, rotation, scale, color });
+
+/** Un mécanisme de démonstration réel : bâti, manivelle, bielle et piston. */
+export const DEFAULT_MODEL: CadModel = {
+  name: 'Bielle-manivelle 3D',
+  parts: [
+    part('bati', 'Bâti', 'box', [0, -1.35, 0], [0, 0, 0], [5.8, 0.35, 3.2], '#64748b'),
+    part('arbre', 'Arbre fixe', 'cylinder', [0, 0, 0], [Math.PI / 2, 0, 0], [1.15, 1.15, 0.7], '#94a3b8'),
+    part('manivelle', 'Manivelle', 'box', [0.85, 0.45, 0], [0, 0, -0.55], [2.1, 0.28, 0.42], '#f59e0b'),
+    part('bielle', 'Bielle', 'box', [2.25, 1.05, 0], [0, 0, -0.28], [3.25, 0.3, 0.38], '#38bdf8'),
+    part('piston', 'Piston', 'cylinder', [4.15, 1.55, 0], [0, 0, Math.PI / 2], [1.15, 1.15, 1.5], '#a78bfa'),
+    part(
+      'axe',
+      'Axe de piston',
+      'cylinder',
+      [4.15, 1.55, 0],
+      [Math.PI / 2, 0, 0],
+      [0.35, 0.35, 2.1],
+      '#e2e8f0',
+    ),
+  ],
+};
+
+export function parseCadModel(input: unknown): CadModel {
+  const result = CadModelSchema.safeParse(input);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    throw new Error(issue?.message ?? 'Le modèle 3D est invalide.');
+  }
+  return result.data;
+}
+
+export function modelCode(model: CadModel): string {
+  return JSON.stringify(model, null, 2);
+}
+
+export function createPart(kind: PrimitiveKind, parts: readonly CadPart[]): CadPart {
+  const number = parts.length + 1;
+  const id = `piece-${number}-${Date.now().toString(36)}`;
+  const labels: Record<PrimitiveKind, string> = {
+    box: 'Cube',
+    cylinder: 'Cylindre',
+    sphere: 'Sphère',
+  };
+  const colors: Record<PrimitiveKind, string> = {
+    box: '#38bdf8',
+    cylinder: '#f59e0b',
+    sphere: '#a78bfa',
+  };
+  return part(id, `${labels[kind]} ${number}`, kind, [0, 0.5, 0], [0, 0, 0], [1, 1, 1], colors[kind]);
+}
+
+export function modelStats(model: CadModel): { parts: number; vertices: number } {
+  return {
+    parts: model.parts.length,
+    // Nombre de positions Three.js : BoxGeometry(1), CylinderGeometry(32), SphereGeometry(32, 16).
+    vertices: model.parts.reduce(
+      (total, item) => total + (item.kind === 'sphere' ? 561 : item.kind === 'cylinder' ? 196 : 24),
+      0,
+    ),
+  };
+}

@@ -7,6 +7,7 @@ import { PromptForm } from '@/shared/mechanism/prompt';
 import { MechanismStage, type StageView } from '@/shared/mechanism/stage';
 import { useModel } from '@/shared/mechanism/use-model';
 import { useLab } from '@/store/lab';
+import { Analysis } from './analysis';
 import { Dimensions } from './dimensions';
 import {
   type JointOverrides,
@@ -14,9 +15,10 @@ import {
   withJointOverrides,
   writeJointOverrides,
 } from './editor-model';
-import { ExportBar } from './export-bar';
 import { markIntroSeen, shouldShowIntro } from './intro-state';
+import { Isostatic } from './isostatic';
 import { LayerControls } from './layer-controls';
+import { Results } from './results';
 import { Stages } from './stages';
 
 const VIEWS = [
@@ -30,9 +32,7 @@ const Verdict = lazy(() =>
   import('@/shared/mechanism/verdict').then((module) => ({ default: module.Verdict })),
 );
 const IsoEditor = lazy(() => import('./iso-editor').then((module) => ({ default: module.IsoEditor })));
-const Results = lazy(() => import('./results').then((module) => ({ default: module.Results })));
-const Analysis = lazy(() => import('./analysis').then((module) => ({ default: module.Analysis })));
-const Isostatic = lazy(() => import('./isostatic').then((module) => ({ default: module.Isostatic })));
+const ExportBar = lazy(() => import('./export-bar').then((module) => ({ default: module.ExportBar })));
 
 const addressKey = (search: { m?: string; [key: string]: string | number | undefined }) => {
   const { m, space: _space, ...params } = search;
@@ -181,7 +181,11 @@ export default function SparkPage() {
             svgRef={svg}
             className="h-[20rem] sm:h-[28rem] xl:h-[calc(100dvh-21rem)] xl:min-h-[26rem]"
           >
-            {(q) => <ExportBar def={editedDef} params={params} q={q} svg={svg} space={space} />}
+            {(q) => (
+              <Suspense fallback={null}>
+                <ExportBar def={editedDef} params={params} q={q} svg={svg} space={space} />
+              </Suspense>
+            )}
           </MechanismStage>
         </section>
 
@@ -189,22 +193,12 @@ export default function SparkPage() {
           aria-label="Résultats"
           className="divide-y divide-line border-line border-t xl:border-t-0 xl:border-l"
         >
-          <Suspense
-            fallback={
-              <p role="status" className="p-4 text-ink-muted text-sm">
-                Chargement des résultats…
-              </p>
-            }
-          >
-            <Results def={editedDef} params={params} space={space} onSpace={setSpace} />
-          </Suspense>
+          <Results def={editedDef} params={params} space={space} onSpace={setSpace} />
           <div className="p-4 lg:hidden">
             <Dimensions def={editedDef} params={params} />
           </div>
-          <Suspense fallback={null}>
-            <Isostatic def={editedDef} params={params} />
-            <Analysis def={editedDef} params={params} space={space} />
-          </Suspense>
+          <Isostatic def={editedDef} params={params} />
+          <Analysis def={editedDef} params={params} space={space} />
           <Stages />
         </section>
       </div>

@@ -18,7 +18,9 @@ export function Header({ onSearch }: { onSearch: () => void }) {
       <div className="flex h-14 items-center gap-1 px-4 sm:px-6">
         <Link to="/" className="mr-4 flex items-center gap-2.5" aria-label="KINETIX LAB, accueil">
           <BrandMark />
-          <span className="font-extrabold font-wide text-[0.9375rem] tracking-tight">KINETIX LAB</span>
+          <span className="whitespace-nowrap font-extrabold font-wide text-[0.9375rem] tracking-tight">
+            KINETIX LAB
+          </span>
         </Link>
         <nav aria-label="Modules" className="hidden h-full items-center xl:flex">
           {NAV.map((m) => (

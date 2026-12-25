@@ -1,0 +1,25 @@
+/* Scrollbars fines et contraste du filigrane, pour les deux thèmes. */
+.modeling-scroll {
+  scrollbar-color: var(--k-line-strong) transparent;
+  scrollbar-width: thin;
+}
+.modeling-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.modeling-scroll::-webkit-scrollbar-thumb {
+  background: var(--k-line-strong);
+  border-radius: 7px;
+}
+.page-watermark {
+  position: absolute;
+  inset: 0;
+  background: var(--k-dot);
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-watermark {
+    opacity: 0.16;
+  }
+}

@@ -24,7 +24,7 @@ export default function AgentsPage() {
           <h1 id="agents" className="font-bold font-wide text-2xl">
             Agents
           </h1>
-          <ul className="mt-4 flex gap-1 max-lg:-mx-1 max-lg:overflow-x-auto max-lg:pb-1 lg:flex-col">
+          <ul className="modeling-scroll mt-4 flex gap-1 max-lg:-mx-1 max-lg:overflow-x-auto max-lg:pb-1 lg:flex-col lg:overflow-y-auto">
             {TEMPLATES.map((t) => (
               <li key={t.id} className="max-lg:shrink-0">
                 <Link

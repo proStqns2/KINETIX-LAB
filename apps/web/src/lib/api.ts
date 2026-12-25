@@ -12,25 +12,60 @@ async function getJson<T>(path: string, schema: z.ZodMiniType<T>): Promise<T> {
   return parsed.data;
 }
 
-export const fetchHealth = (): Promise<AiHealth> => getJson('/api/ai/health', AiHealth);
+let healthSnapshot: { value: AiHealth; at: number } | null = null;
+let healthRequest: Promise<AiHealth> | null = null;
+let healthGeneration = 0;
+
+/** Invalide le cache et ignore les réponses d’une lecture commencée avant l’appel IA. */
+export const invalidateHealth = (): void => {
+  healthGeneration += 1;
+  healthSnapshot = null;
+  healthRequest = null;
+};
+
+/** Une seule lecture en vol, partagée par le header, /status et les pré-vérifications IA. */
+export const fetchHealth = (): Promise<AiHealth> => {
+  if (healthRequest) return healthRequest;
+  const generation = healthGeneration;
+  const request = getJson('/api/ai/health', AiHealth)
+    .then((value) => {
+      if (generation === healthGeneration) healthSnapshot = { value, at: Date.now() };
+      return value;
+    })
+    .finally(() => {
+      if (healthRequest === request) healthRequest = null;
+    });
+  healthRequest = request;
+  return request;
+};
+
 export const fetchVersion = (): Promise<VersionInfo> => getJson('/api/version', VersionInfo);
 
-/** États où le serveur refuserait l'appel : inutile de l'envoyer. */
 const UNAVAILABLE: Partial<Record<AiHealth['state'], string>> = {
   not_configured: "l'IA serveur n'est pas configurée (aucune clé côté serveur).",
   circuit_open: 'appels suspendus après plusieurs échecs consécutifs.',
 };
 
-/** Ne lève jamais : tout échec devient un résultat affichable, avec son code HTTP s'il existe. */
+/** Le cache court évite un preflight à chaque interaction sans garder un état obsolète. */
+const healthForRequest = async (): Promise<AiHealth> => {
+  if (healthSnapshot && Date.now() - healthSnapshot.at < 1000) return healthSnapshot.value;
+  return fetchHealth();
+};
+
+/**
+ * Ne lève jamais : tout échec devient un résultat affichable, avec son code HTTP s'il existe.
+ * Les états déjà connus qui empêchent l'appel sont résolus sans requête 503 inutile.
+ */
 export async function askSpark(prompt: string, image?: SparkImage): Promise<SparkResponse> {
-  // Sans réponse de l'état, on tente l'appel : c'est lui qui dira ce qui ne va pas.
-  const state = await fetchHealth().then(
+  const state = await healthForRequest().then(
     (health) => health.state,
     () => null,
   );
   const unavailable = state && UNAVAILABLE[state];
-  if (unavailable && (state === 'not_configured' || state === 'circuit_open'))
+  if (unavailable && (state === 'not_configured' || state === 'circuit_open')) {
+    invalidateHealth();
     return { ok: false, reason: state, upstreamStatus: null, message: unavailable };
+  }
   try {
     const response = await fetch(image ? '/api/ai/spark/image' : '/api/ai/spark', {
       method: 'POST',
@@ -56,5 +91,8 @@ export async function askSpark(prompt: string, image?: SparkImage): Promise<Spar
         ? 'aucune réponse dans le délai imparti.'
         : 'serveur injoignable depuis votre navigateur.',
     };
+  } finally {
+    // Le prochain préflight doit lire l'état réellement mis à jour par le serveur.
+    invalidateHealth();
   }
 }

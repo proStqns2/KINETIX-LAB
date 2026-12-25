@@ -18,14 +18,16 @@ export function Header({ onSearch }: { onSearch: () => void }) {
       <div className="flex h-14 items-center gap-1 px-4 sm:px-6">
         <Link to="/" className="mr-4 flex items-center gap-2.5" aria-label="KINETIX LAB, accueil">
           <BrandMark />
-          <span className="font-extrabold font-wide text-[0.9375rem] tracking-tight">KINETIX LAB</span>
+          <span className="whitespace-nowrap font-extrabold font-wide text-[0.9375rem] tracking-tight">
+            KINETIX LAB
+          </span>
         </Link>
         <nav aria-label="Modules" className="hidden h-full items-center xl:flex">
           {NAV.map((m) => (
             <Link
               key={m.path}
               to={m.path}
-              className="flex h-full items-center border-transparent border-b-2 px-3 text-ink-muted text-sm hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
+              className="flex h-full items-center border-transparent border-b-2 px-2 text-ink-muted text-sm hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
             >
               {m.title}
             </Link>
@@ -75,7 +77,7 @@ function SoonMenu() {
     >
       <NavigationMenu.List className="h-full">
         <NavigationMenu.Item className="h-full">
-          <NavigationMenu.Trigger className="flex h-full items-center gap-1 border-transparent border-b-2 px-3 text-ink-muted text-sm hover:text-ink data-[state=open]:text-ink">
+          <NavigationMenu.Trigger className="flex h-full items-center gap-1 border-transparent border-b-2 px-2 text-ink-muted text-sm hover:text-ink data-[state=open]:text-ink">
             À venir
             <ChevronDown size={14} aria-hidden="true" />
           </NavigationMenu.Trigger>

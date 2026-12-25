@@ -19,20 +19,6 @@ export const DEFAULT_SOON_AVAILABLE: SoonAvailable = {
 
 /** Contenu éditorial chargé avec le chunk lazy des pages « bientôt ». */
 export const SOON_CONTENT: Readonly<Record<string, SoonContent>> = {
-  '/cinematique': {
-    features: [
-      'Un parcours guidé en sept étapes, du modèle cinématique au bilan.',
-      'Une animation et des exports relus avec les grandeurs calculées.',
-      'Une synthèse des vérifications à faire avant de partager le modèle.',
-    ],
-  },
-  '/liaisons': {
-    features: [
-      'Les torseurs et les conditions géométriques normalisés ISO 3952.',
-      'Un graphe lisible des contacts entre les solides.',
-      'Une analyse des assemblages internes et des liaisons équivalentes.',
-    ],
-  },
   '/sysml-advanced': {
     features: [
       'Des exigences paramétriques et leurs contraintes.',
@@ -44,37 +30,6 @@ export const SOON_CONTENT: Readonly<Record<string, SoonContent>> = {
       path: '/system-design/modeling-agents',
       label: 'Ouvrir l’éditeur de workflows',
     },
-  },
-  '/cad-3d': {
-    features: [
-      'La modélisation des solides à partir du modèle cinématique.',
-      'Des repères, des dimensions et des contraintes éditables.',
-      'Une validation des grandeurs avant tout export CAO.',
-    ],
-    available: {
-      text: 'SI-Spark calcule et dessine déjà les mécanismes en 2D ; la CAO 3D reste à construire.',
-      path: '/spark',
-      label: 'Ouvrir SI-Spark',
-    },
-  },
-  '/ide-3d': {
-    features: [
-      'L’édition du modèle 3D par du code lisible.',
-      'Une prévisualisation et une relecture avant validation.',
-      'Le recalcul des grandeurs après chaque modification.',
-    ],
-    available: {
-      text: 'L’éditeur de workflows est disponible ; il ne génère pas encore de modèle 3D.',
-      path: '/system-design/modeling-agents',
-      label: 'Ouvrir l’éditeur',
-    },
-  },
-  '/simlab': {
-    features: [
-      'Une simulation au-delà de l’animation actuellement disponible.',
-      'Des tracés des grandeurs au fil du temps.',
-      'La comparaison de différentes configurations.',
-    ],
   },
   '/system-design': {
     features: [
@@ -94,20 +49,6 @@ export const SOON_CONTENT: Readonly<Record<string, SoonContent>> = {
       path: '/system-design/modeling-agents',
       label: 'Ouvrir l’éditeur',
     },
-  },
-  '/exports': {
-    features: [
-      'Un espace unique pour retrouver les exports du laboratoire.',
-      'Une prévisualisation et un nommage avant le téléchargement.',
-      'Le rattachement des fichiers aux configurations partagées.',
-    ],
-  },
-  '/settings': {
-    features: [
-      'Des préférences centralisées au même endroit.',
-      'Le choix du thème et des options d’affichage.',
-      'La sauvegarde et la restauration de vos réglages.',
-    ],
   },
 };
 

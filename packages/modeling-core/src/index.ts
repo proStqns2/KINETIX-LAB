@@ -4,5 +4,7 @@ export * from './bridge';
 export * from './exercises';
 export * from './mechanics';
 export * from './schema';
+export * from './synchronization';
 export * from './traceability';
 export * from './validator';
+export * from './views';

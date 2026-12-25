@@ -1,6 +1,7 @@
 import type { AiHealth } from '@kinetix/spark-core';
 import type { Tone } from '@kinetix/ui';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { create } from 'zustand';
 import { useLab } from './lab';
 
 export type HealthState =
@@ -20,20 +21,49 @@ export const describeHealth = (s: HealthState): [string, Tone] => {
   return LABELS[s.health.state];
 };
 
-/** Lit `/api/ai/health`, seule source de l'état de l'IA, et la relit après chaque appel. */
+interface HealthStore {
+  state: HealthState;
+  refresh: () => Promise<void>;
+}
+
+let generation = 0;
+
+/** Source unique de l'état IA, partagée par le header, les ateliers et /status. */
+export const useHealthStore = create<HealthStore>((set) => ({
+  state: { kind: 'loading' },
+  refresh: () => {
+    const requested = ++generation;
+    return (async () => {
+      try {
+        const { fetchHealth } = await import('@/lib/api');
+        const health = await fetchHealth();
+        if (requested === generation) set({ state: { kind: 'ready', health } });
+      } catch (cause) {
+        if (requested === generation)
+          set({
+            state: {
+              kind: 'error',
+              message: cause instanceof Error ? cause.message : String(cause),
+            },
+          });
+      }
+    })();
+  },
+}));
+
+/**
+ * Les composants se abonnent au même état. Les requêtes simultanées sont dédupliquées et une
+ * relecture est déclenchée après un résultat IA ou sur demande explicite dans /status.
+ */
 export function useHealth(refresh = 0): HealthState {
-  const [state, setState] = useState<HealthState>({ kind: 'loading' });
-  const answered = useLab((s) => (s.outcome?.kind === 'ai' ? s.outcome : null));
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `answered` et `refresh` déclenchent la relecture
+  const state = useHealthStore((store) => store.state);
+  const refreshHealth = useHealthStore((store) => store.refresh);
+  const answered = useLab((store) => (store.outcome?.kind === 'ai' ? store.outcome : null));
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `answered` et `refresh` déclenchent volontairement la relecture.
   useEffect(() => {
-    let live = true;
-    void import('@/lib/api')
-      .then(({ fetchHealth }) => fetchHealth())
-      .then((health) => live && setState({ kind: 'ready', health }))
-      .catch((e: Error) => live && setState({ kind: 'error', message: e.message }));
-    return () => {
-      live = false;
-    };
-  }, [answered, refresh]);
+    void refreshHealth();
+  }, [answered, refresh, refreshHealth]);
+
   return state;
 }

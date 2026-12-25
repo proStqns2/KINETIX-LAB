@@ -1,4 +1,10 @@
-import type { Diagnostic, LabEdgeKind, LabProject } from '@kinetix/modeling-core';
+import {
+  type Diagnostic,
+  type LabEdgeKind,
+  type LabProject,
+  type LabView,
+  projectForView,
+} from '@kinetix/modeling-core';
 import {
   Background,
   BackgroundVariant,
@@ -16,6 +22,7 @@ import { NODE_TYPES } from './nodes';
 
 export interface ModelingCanvasProps {
   project: LabProject;
+  view: LabView;
   diagnostics: readonly Diagnostic[];
   selectedNodeId: string | null;
   selectedEdgeId: string | null;
@@ -38,6 +45,7 @@ export const ModelingCanvas = memo(function ModelingCanvas(props: ModelingCanvas
 
 function Graph({
   project,
+  view,
   diagnostics,
   selectedNodeId,
   selectedEdgeId,
@@ -48,16 +56,17 @@ function Graph({
   onConnect,
   onRejected,
 }: ModelingCanvasProps) {
+  const displayed = useMemo(() => projectForView(project, view), [project, view]);
   const initial = useMemo(
-    () => toFlowNodes(project, diagnostics, selectedNodeId),
-    [project, diagnostics, selectedNodeId],
+    () => toFlowNodes(displayed, diagnostics, selectedNodeId),
+    [displayed, diagnostics, selectedNodeId],
   );
   const [nodes, setNodes, onNodesChange] = useNodesState<ModelingFlowNode>(initial);
   useEffect(
-    () => setNodes(toFlowNodes(project, diagnostics, selectedNodeId)),
-    [project, diagnostics, selectedNodeId, setNodes],
+    () => setNodes(toFlowNodes(displayed, diagnostics, selectedNodeId)),
+    [displayed, diagnostics, selectedNodeId, setNodes],
   );
-  const edges = useMemo(() => toFlowEdges(project, selectedEdgeId), [project, selectedEdgeId]);
+  const edges = useMemo(() => toFlowEdges(displayed, selectedEdgeId), [displayed, selectedEdgeId]);
 
   const commitPositions = (_: unknown, __: unknown, moved: ModelingFlowNode[]) => {
     const positions = new Map(moved.map((node) => [node.id, node.position]));
@@ -93,6 +102,7 @@ function Graph({
     <ReactFlow
       nodes={nodes}
       edges={edges}
+      onlyRenderVisibleElements
       nodeTypes={NODE_TYPES}
       onNodesChange={onNodesChange}
       onNodeDragStop={commitPositions}

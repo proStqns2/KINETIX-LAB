@@ -1,4 +1,4 @@
-import { findMechanism, type Params } from '@kinetix/domain-kinematics';
+import { findMechanism, type Params, type Space } from '@kinetix/domain-kinematics';
 import { SOON } from '@kinetix/lab-registry';
 import { parseLabSearch } from '@kinetix/modeling-core/bridge';
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from '@tanstack/react-router';
@@ -11,6 +11,8 @@ const root = createRootRoute({ component: Shell, notFoundComponent: NotFound });
 export interface SparkSearch {
   /** Identifiant du mécanisme ; ses dimensions suivent, une par clé. */
   m?: string;
+  /** Hypothèse non défaut conservée dans le lien partagé. */
+  space?: Space;
   [param: string]: string | number | undefined;
 }
 
@@ -23,7 +25,15 @@ const sparkSearch = (raw: Record<string, unknown>): SparkSearch => {
     const value = Number(raw[id]);
     if (raw[id] !== undefined && Number.isFinite(value)) params[id] = value;
   }
-  return { m: def.id, ...params };
+  const requestedSpace = raw.space === 'plan' || raw.space === 'spatial' ? raw.space : undefined;
+  const space = requestedSpace && requestedSpace !== def.space ? requestedSpace : undefined;
+  return { m: def.id, ...params, ...(space ? { space } : {}) };
+};
+const cadSearch = (raw: Record<string, unknown>): SparkSearch => {
+  const base = sparkSearch(raw);
+  if (!base.m) return {};
+  const theta = Number(raw.theta);
+  return { ...base, ...(raw.theta !== undefined && Number.isFinite(theta) ? { theta } : {}) };
 };
 const idSearch = (raw: Record<string, unknown>): { id?: string } =>
   typeof raw.id === 'string' ? { id: raw.id } : {};
@@ -75,6 +85,42 @@ const modeling = createRoute({
   },
   component: lazyRouteComponent(() => import('./features/modeling/page')),
 });
+const cad3d = createRoute({
+  getParentRoute: () => root,
+  path: '/cad-3d',
+  validateSearch: cadSearch,
+  component: lazyRouteComponent(() => import('./features/cad-3d/page')),
+});
+const ide3d = createRoute({
+  getParentRoute: () => root,
+  path: '/ide-3d',
+  component: lazyRouteComponent(() => import('./features/ide-3d/page')),
+});
+const simlab = createRoute({
+  getParentRoute: () => root,
+  path: '/simlab',
+  component: lazyRouteComponent(() => import('./features/simlab/page')),
+});
+const cinematique = createRoute({
+  getParentRoute: () => root,
+  path: '/cinematique',
+  component: lazyRouteComponent(() => import('./features/cinematique/page')),
+});
+const liaisons = createRoute({
+  getParentRoute: () => root,
+  path: '/liaisons',
+  component: lazyRouteComponent(() => import('./features/liaisons/page')),
+});
+const exports = createRoute({
+  getParentRoute: () => root,
+  path: '/exports',
+  component: lazyRouteComponent(() => import('./features/exports/page')),
+});
+const settings = createRoute({
+  getParentRoute: () => root,
+  path: '/settings',
+  component: lazyRouteComponent(() => import('./features/settings/page')),
+});
 const SoonPage = lazyRouteComponent(() => import('./features/soon/page'));
 const upcoming = SOON.map((m) =>
   createRoute({ getParentRoute: () => root, path: m.path, component: SoonPage }),
@@ -90,6 +136,13 @@ export const router = createRouter({
     workflowNewflow,
     status,
     modeling,
+    cad3d,
+    ide3d,
+    simlab,
+    cinematique,
+    liaisons,
+    exports,
+    settings,
     ...upcoming,
   ]),
   defaultPreload: 'intent',

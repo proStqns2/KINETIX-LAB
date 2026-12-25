@@ -6,8 +6,7 @@ import './styles.css';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Élément #root introuvable.');
-createRoot(container).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
-);
+const app = <RouterProvider router={router} />;
+
+// Le double rendu de StrictMode est réservé au développement : il perturbe les imports lazy en production.
+createRoot(container).render(import.meta.env.DEV ? <StrictMode>{app}</StrictMode> : app);

@@ -1,65 +1,116 @@
-import type { Space } from '@kinetix/domain-kinematics';
+import type { MechanismDef, Space } from '@kinetix/domain-kinematics';
 import { Button, Segmented } from '@kinetix/ui';
+import { DEFAULT_LAYERS, type LayerVisibility, type ProjectionKind } from '@kinetix/viz';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { PromptForm } from '@/shared/mechanism/prompt';
 import { MechanismStage, type StageView } from '@/shared/mechanism/stage';
 import { useModel } from '@/shared/mechanism/use-model';
-import { Verdict } from '@/shared/mechanism/verdict';
 import { useLab } from '@/store/lab';
 import { Analysis } from './analysis';
 import { Dimensions } from './dimensions';
-import { ExportBar } from './export-bar';
+import {
+  type JointOverrides,
+  readJointOverrides,
+  withJointOverrides,
+  writeJointOverrides,
+} from './editor-model';
 import { markIntroSeen, shouldShowIntro } from './intro-state';
 import { Isostatic } from './isostatic';
+import { LayerControls } from './layer-controls';
 import { Results } from './results';
 import { Stages } from './stages';
 
 const VIEWS = [
   { value: 'schema', label: 'Schéma' },
   { value: 'graphe', label: 'Graphe des liaisons' },
+  { value: 'projection', label: 'Projections' },
 ] as const;
 
 const SparkIntro = lazy(() => import('./intro'));
+const Verdict = lazy(() =>
+  import('@/shared/mechanism/verdict').then((module) => ({ default: module.Verdict })),
+);
+const IsoEditor = lazy(() => import('./iso-editor').then((module) => ({ default: module.IsoEditor })));
+const ExportBar = lazy(() => import('./export-bar').then((module) => ({ default: module.ExportBar })));
+
+const addressKey = (search: { m?: string; [key: string]: string | number | undefined }) => {
+  const { m, space: _space, ...params } = search;
+  return JSON.stringify({ m, ...params });
+};
 
 /** L'adresse ouvre un modèle à l'arrivée, puis suit les modifications avec un léger retard. */
-function useAddress() {
+function useAddress(def: MechanismDef) {
   const search = useSearch({ from: '/spark' });
   const navigate = useNavigate({ from: '/spark' });
   const open = useLab((s) => s.open);
   const model = useLab((s) => s.model);
   const opened = useRef<string | null>(null);
+  const space = search.space ?? def.space;
+  const spaceRef = useRef(space);
+  spaceRef.current = space;
 
   useEffect(() => {
-    const key = JSON.stringify(search);
+    // Changer uniquement l'hypothèse ne doit pas rouvrir ni réinitialiser le modèle.
+    const key = addressKey(search);
     if (!search.m || opened.current === key) return;
     opened.current = key;
-    const { m, ...params } = search;
+    const { m, space: _space, ...params } = search;
     open(m, params as Record<string, number>);
   }, [search, open]);
 
   useEffect(() => {
-    const next = 'spec' in model ? {} : { m: model.id, ...model.params };
     const timer = setTimeout(() => {
-      opened.current = JSON.stringify(next);
+      // Lire la référence au moment du timer évite d'écraser un choix fait pendant ce délai.
+      const next: typeof search = 'spec' in model ? {} : { m: model.id, ...model.params };
+      if (!('spec' in model) && def.space === 'plan' && spaceRef.current === 'spatial') {
+        next.space = 'spatial';
+      }
+      opened.current = addressKey(next);
       void navigate({ search: next, replace: true, resetScroll: false });
     }, 250);
     return () => clearTimeout(timer);
-  }, [model, navigate]);
+  }, [model, navigate, def]);
+
+  const setSpace = (nextSpace: Space) => {
+    spaceRef.current = nextSpace;
+    const next = { ...search };
+    if (nextSpace === def.space) delete next.space;
+    else next.space = nextSpace;
+    void navigate({ search: next, replace: true, resetScroll: false });
+  };
+
+  return { space, setSpace };
 }
 
 export default function SparkPage() {
-  useAddress();
   const { def, params } = useModel();
+  const open = useLab((state) => state.open);
+  const notify = useLab((state) => state.notify);
+  const [overrides, setOverrides] = useState<JointOverrides>(() => readJointOverrides(def.id));
+  const editedDef = useMemo(() => withJointOverrides(def, overrides), [def, overrides]);
+  useEffect(() => setOverrides(readJointOverrides(def.id)), [def.id]);
+  const updateOverrides = (next: JointOverrides) => {
+    setOverrides(next);
+    try {
+      writeJointOverrides(def.id, next);
+    } catch (error) {
+      notify(
+        `Édition ISO non persistée : ${error instanceof Error ? error.message : String(error)}`,
+        'danger',
+      );
+    }
+  };
+  const { space, setSpace } = useAddress(def);
   const [view, setView] = useState<StageView>('schema');
+  const [projection, setProjection] = useState<ProjectionKind>('face');
+  const [layers, setLayers] = useState<LayerVisibility>({ ...DEFAULT_LAYERS });
   const [introOpen, setIntroOpen] = useState(shouldShowIntro);
   const closeIntro = () => {
     markIntroSeen();
     setIntroOpen(false);
   };
-  const [spaces, setSpaces] = useState<Record<string, Space>>({});
   const svg = useRef<SVGSVGElement>(null);
-  const space = spaces[def.id] ?? def.space;
 
   return (
     <>
@@ -70,9 +121,30 @@ export default function SparkPage() {
         >
           <h1 className="font-bold font-wide text-2xl">SI-Spark</h1>
           <PromptForm label="Décrivez un mécanisme, ou modifiez celui affiché" />
-          <Verdict />
+          <Suspense
+            fallback={
+              <p role="status" className="text-ink-muted text-sm">
+                Chargement de l’éditeur ISO…
+              </p>
+            }
+          >
+            <IsoEditor
+              def={editedDef}
+              params={params}
+              overrides={overrides}
+              onOverrides={updateOverrides}
+              onOpenMechanism={(id) => {
+                setOverrides({});
+                if (!open(id)) notify(`Mécanisme inconnu : ${id}.`, 'danger');
+              }}
+              onNotice={notify}
+            />
+          </Suspense>
+          <Suspense fallback={null}>
+            <Verdict />
+          </Suspense>
           <div className="max-lg:hidden">
-            <Dimensions def={def} params={params} />
+            <Dimensions def={editedDef} params={params} />
           </div>
         </section>
 
@@ -80,16 +152,40 @@ export default function SparkPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-line border-b px-4 py-2.5">
             <h2 className="font-semibold text-lg">{def.name}</h2>
             <Segmented label="Vue" value={view} options={VIEWS} onChange={setView} />
+            {view === 'projection' && (
+              <label className="text-ink-muted text-sm" htmlFor="spark-projection">
+                Projection
+                <select
+                  id="spark-projection"
+                  value={projection}
+                  className="ml-2 h-9 rounded-md border border-line-strong bg-sunken px-2 text-ink"
+                  onChange={(event) => setProjection(event.currentTarget.value as ProjectionKind)}
+                >
+                  <option value="face">Face</option>
+                  <option value="dessus">Dessus</option>
+                  <option value="droite">Droite</option>
+                  <option value="iso">Iso 3D</option>
+                </select>
+              </label>
+            )}
+            <LayerControls value={layers} onChange={setLayers} />
           </div>
           <MechanismStage
             key={def.id}
-            def={def}
+            def={editedDef}
             params={params}
             view={view}
+            projection={projection}
+            layers={layers}
+            analysisSpace={space}
             svgRef={svg}
             className="h-[20rem] sm:h-[28rem] xl:h-[calc(100dvh-21rem)] xl:min-h-[26rem]"
           >
-            {(q) => <ExportBar def={def} params={params} q={q} svg={svg} />}
+            {(q) => (
+              <Suspense fallback={null}>
+                <ExportBar def={editedDef} params={params} q={q} svg={svg} space={space} />
+              </Suspense>
+            )}
           </MechanismStage>
         </section>
 
@@ -97,17 +193,12 @@ export default function SparkPage() {
           aria-label="Résultats"
           className="divide-y divide-line border-line border-t xl:border-t-0 xl:border-l"
         >
-          <Results
-            def={def}
-            params={params}
-            space={space}
-            onSpace={(s) => setSpaces({ ...spaces, [def.id]: s })}
-          />
+          <Results def={editedDef} params={params} space={space} onSpace={setSpace} />
           <div className="p-4 lg:hidden">
-            <Dimensions def={def} params={params} />
+            <Dimensions def={editedDef} params={params} />
           </div>
-          <Isostatic def={def} params={params} />
-          <Analysis def={def} params={params} />
+          <Isostatic def={editedDef} params={params} />
+          <Analysis def={editedDef} params={params} space={space} />
           <Stages />
         </section>
       </div>

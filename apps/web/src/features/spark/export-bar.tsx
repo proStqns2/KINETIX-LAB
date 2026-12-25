@@ -1,18 +1,21 @@
-import type { MechanismDef, Params } from '@kinetix/domain-kinematics';
+import type { MechanismDef, Params, Space } from '@kinetix/domain-kinematics';
 import { Button } from '@kinetix/ui';
+import { Link } from '@tanstack/react-router';
 import type { RefObject } from 'react';
 import { copyText, download } from '@/lib/download';
 import { formatValue } from '@/lib/format';
 import { useLab } from '@/store/lab';
+import { sparkReport, sparkReportCsv } from './report';
 
 interface ExportBarProps {
   def: MechanismDef;
   params: Params;
   q: number;
   svg: RefObject<SVGSVGElement | null>;
+  space: Space;
 }
 
-export function ExportBar({ def, params, q, svg }: ExportBarProps) {
+export function ExportBar({ def, params, q, svg, space }: ExportBarProps) {
   const notify = useLab((s) => s.notify);
   const shareable = useLab((s) => !('spec' in s.model));
   if (def.check(params)) return null;
@@ -36,6 +39,7 @@ export function ExportBar({ def, params, q, svg }: ExportBarProps) {
   const share = async () => {
     const query = new URLSearchParams({ m: def.id });
     for (const [key, value] of Object.entries(params)) query.set(key, String(value));
+    if (space !== def.space) query.set('space', space);
     const ok = await copyText(`${location.origin}/spark?${query}`);
     notify(
       ok ? 'Lien copié.' : "Copie refusée : prenez le lien dans la barre d'adresse.",
@@ -96,6 +100,38 @@ export function ExportBar({ def, params, q, svg }: ExportBarProps) {
         >
           Copier le lien
         </Button>
+        <Button
+          size="sm"
+          onClick={() =>
+            guard('Rapport JSON', () => {
+              const report = sparkReport(def, params, q, { space });
+              download(`${JSON.stringify(report, null, 2)}\n`, `${def.id}-rapport.json`, 'application/json');
+            })
+          }
+        >
+          Rapport JSON
+        </Button>
+        <Button
+          size="sm"
+          onClick={() =>
+            guard('Rapport CSV', () => {
+              download(
+                sparkReportCsv(sparkReport(def, params, q, { space })),
+                `${def.id}-rapport.csv`,
+                'text/csv',
+              );
+            })
+          }
+        >
+          Rapport CSV
+        </Button>
+        {shareable && (
+          <Button size="sm" variant="ghost" asChild>
+            <Link to="/cad-3d" search={{ m: def.id, ...params, theta: q }}>
+              CAO à cette pose
+            </Link>
+          </Button>
+        )}
       </div>
     </div>
   );

@@ -1,7 +1,9 @@
 /** En-têtes de sécurité, communs à Vercel et au serveur local. */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  // Rapier compile son WebAssembly embarqué ; aucun eval JavaScript n’est autorisé.
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "worker-src 'self' blob:",
   // React pose des styles en attribut (positions, couleurs des solides).
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",

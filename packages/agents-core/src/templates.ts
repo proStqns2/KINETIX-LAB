@@ -106,7 +106,7 @@ const audit: Workflow = {
   id: 'auditeur',
   name: 'Auditeur de référence',
   description:
-    'Recalcule les dix mécanismes de référence et compare S, L, m et h aux valeurs établies à la main.',
+    'Recalcule les douze mécanismes de référence et compare S, L, m et h aux valeurs établies à la main.',
   nodes: [
     start,
     node('auditeur', 'agent.auditor', 204, 80),

@@ -3,6 +3,7 @@ import {
   ModelingAiResponse,
   type ModelingAiResponse as ModelingAiResponseData,
 } from '@kinetix/modeling-core';
+import { invalidateHealth } from './api';
 
 const TIMEOUT_MS = 5000;
 
@@ -39,5 +40,8 @@ export async function askModeling(input: ModelingAiRequest): Promise<ModelingAiR
       : 'Serveur IA injoignable ; repli local sans modification.';
     if (!timedOut) console.error('Appel IA du laboratoire impossible.', error);
     return failure(timedOut ? 'timeout' : 'network_error', message, started);
+  } finally {
+    // La santé du fournisseur doit être relue après chaque essai Modeling.
+    invalidateHealth();
   }
 }

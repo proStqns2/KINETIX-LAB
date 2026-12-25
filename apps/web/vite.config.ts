@@ -46,12 +46,5 @@ export default defineConfig({
     target: 'es2022',
     manifest: true,
     assetsInlineLimit: 0,
-    rollupOptions: {
-      output: {
-        // Ces bibliothèques restent hors du socle, même lorsqu'un atelier les importe.
-        // Le test sur le chemin évite de résoudre des packages facultatifs absents du monorepo.
-        manualChunks: heavyChunk,
-      },
-    },
   },
 });

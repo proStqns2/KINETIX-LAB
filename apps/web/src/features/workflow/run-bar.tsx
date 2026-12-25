@@ -22,7 +22,7 @@ export function RunBar({ busy, problems, run, failure, onRun }: RunBarProps) {
     onRun(input.trim());
   };
   return (
-    <div className="max-h-[45dvh] overflow-y-auto border-line border-t bg-surface">
+    <div className="modeling-scroll max-h-[45dvh] overflow-y-auto border-line border-t bg-surface">
       <form onSubmit={submit} className="flex flex-wrap items-center gap-2 p-3">
         <label htmlFor="workflow-input" className="sr-only">
           Énoncé envoyé au déclencheur

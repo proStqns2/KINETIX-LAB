@@ -3,6 +3,7 @@
 | Élément | Source | Licence | État |
 | --- | --- | --- | --- |
 | `apps/web/src/media/home-background.webp` | Image fournie par Ryad Yazidi. Elle semble tirée du matériel promotionnel d'un film Marvel. | Aucune licence connue | **Droits non confirmés : fichier ignoré par Git et non importé dans le build** |
+| `apps/web/public/brand/logo.svg`, `apps/web/public/favicon.svg` | Logo fourni dans la conversation (`Capture d'écran 2026-11-29 141636.png`), vectorisé pour ce chantier | Fichier fourni pour ce chantier ; aucune licence tierce revendiquée | Intégré au header, à l’intro et au favicon, avec une couleur héritée du thème |
 | `apps/web/src/media/spark-intro.webp` | Première image affichée dans la demande, fournie comme `fond_2.jpg` | Fichier fourni pour ce chantier | Utilisée comme fond de l’intro plein écran SI-Spark, avec voile de lisibilité |
 | `apps/web/src/media/agents-background.webp` | Deuxième image affichée dans la demande, fournie comme `fond_3.jpg` | Fichier fourni pour ce chantier | Fond décoratif de la page Agents |
 | `apps/web/src/media/workflow-background.webp` | Troisième image affichée dans la demande, fournie comme `fond_1.jpg` | Fichier fourni pour ce chantier | Fond décoratif de Modélisation par agents |
@@ -13,7 +14,8 @@ L'éditeur s'inspire visuellement de `newflow` (Sustainable Use License). Aucun 
 n'est repris. La page NewFlow n'accepte que des structures JSON n8n compatibles et les supprime de leurs
 paramètres ; elle ne prétend pas exécuter NewFlow. Le tri détaillé des autres dépôts fournis, avec leurs
 licences et les décisions d'import, est dans [`docs/sources.md`](sources.md) et
-[`docs/references.md`](references.md). L'intro et la marque KINETIX LAB sont du code original du projet.
+[`docs/references.md`](references.md). L'intro et l'intégration de la marque sont du code original du projet ;
+le dessin du logo provient de l'asset fourni par l'utilisateur.
 
 ## Publier le fond d'accueil
 

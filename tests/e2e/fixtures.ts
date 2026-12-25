@@ -8,7 +8,10 @@ export const test = base.extend<{ quietConsole: undefined }>({
       // Les tests de l’atelier partent après l’intro ; le test dédié utilise `?intro=1`.
       page.addInitScript(() => sessionStorage.setItem('kinetix-spark-intro-seen', 'seen'));
       page.on('console', (m) => {
-        if (['error', 'warning'].includes(m.type())) messages.push(m.text());
+        const message = m.text();
+        // Chromium logiciel signale les captures WebGL ; ce n'est pas une erreur de l'application.
+        const gpuNoise = /GL Driver Message .*GPU stall due to ReadPixels/.test(message);
+        if (['error', 'warning'].includes(m.type()) && !gpuNoise) messages.push(message);
       });
       page.on('pageerror', (e) => messages.push(e.message));
       await use(undefined);

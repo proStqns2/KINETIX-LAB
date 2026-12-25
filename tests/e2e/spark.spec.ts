@@ -28,6 +28,27 @@ test('les dimensions de la phrase arrivent dans les réglages et dans l’adress
   await expect(page).toHaveURL(/r=45.*l=140/);
 });
 
+test('l’hypothèse de calcul reste dans l’adresse et dans le lien partagé', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/spark?m=bielle-manivelle&r=45&l=140');
+  await page.getByText("Dans l'espace", { exact: true }).click();
+  await expect(page).toHaveURL(/space=spatial/);
+  await page.reload();
+  await expect(page).toHaveURL(/space=spatial/);
+  await expect(page.getByText("Dans l'espace", { exact: true })).toHaveAttribute('data-state', 'on');
+
+  const analysis = page.locator('details').filter({ hasText: 'Méthode d’analyse' });
+  await analysis.locator('summary').click();
+  await expect(analysis).toContainText('Repère : espace (x, y, z)');
+
+  await page.getByRole('button', { name: 'Copier le lien', exact: true }).click();
+  const shared = await page.evaluate(() => navigator.clipboard.readText());
+  expect(shared).toContain('space=spatial');
+
+  await page.getByText('Dans le plan', { exact: true }).click();
+  await page.waitForURL((url) => !url.searchParams.has('space'));
+});
+
 test('l’intro plein écran se ferme et se rejoue', async ({ page }) => {
   await page.goto('/spark?intro=1');
   const dialog = page.getByRole('dialog');
@@ -68,6 +89,55 @@ test('SVG, PNG et TikZ produisent de vrais fichiers', async ({ page }) => {
 
   const tikz = await saved(page, 'TikZ');
   expect(tikz.bytes.toString('utf8')).toMatch(/\\begin\{tikzpicture\}[\s\S]+\\end\{tikzpicture\}/);
+});
+
+test('le dossier d’étude JSON et CSV contient les valeurs recalculées', async ({ page }) => {
+  await page.goto('/spark?m=bielle-manivelle&r=45&l=140');
+  const json = await saved(page, 'Rapport JSON');
+  const report = JSON.parse(json.bytes.toString('utf8'));
+  expect(report.format).toBe('kinetix-spark-report');
+  expect(report.parameters).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ id: 'r', value: 45, unit: 'mm' }),
+      expect.objectContaining({ id: 'l', value: 140, unit: 'mm' }),
+    ]),
+  );
+  expect(report.mobility).toMatchObject({ m: 1, h: 0 });
+  expect(report.pose.outputs.length).toBeGreaterThanOrEqual(2);
+
+  const csv = await saved(page, 'Rapport CSV');
+  expect(csv.bytes.toString('utf8')).toContain('Rayon de manivelle');
+  expect(csv.bytes.toString('utf8')).toContain('Contacts cinématiques');
+
+  await page.getByText("Dans l'espace", { exact: true }).click();
+  const spatial = await saved(page, 'Rapport JSON');
+  expect(JSON.parse(spatial.bytes.toString('utf8')).analysisSpace).toBe('spatial');
+});
+
+test('cinq mécanismes représentatifs dessinent et calculent sans erreur navigateur', async ({ page }) => {
+  const mechanisms = [
+    ['bielle-manivelle', 'Bielle-manivelle'],
+    ['quatre-barres', 'Quatre barres'],
+    ['bras-3r', 'Bras robot 3R'],
+    ['train-epicycloidal', 'Train épicycloïdal'],
+    ['plateforme-guillesee', 'Plateforme à double glissière'],
+  ] as const;
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  for (const [id, name] of mechanisms) {
+    await page.goto(`/spark?m=${id}`);
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    await expect(page.locator('section[aria-label="Schéma"] svg').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Rapport JSON', exact: true })).toBeEnabled();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('la recherche isostatique retourne un résultat calculé dans le worker', async ({ page }) => {
+  await page.goto('/spark?m=bielle-manivelle');
+  await page.getByRole('button', { name: 'Chercher', exact: true }).click();
+  await expect(page.getByText(/Dans l’espace, h =/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/combinaison/)).toBeVisible();
 });
 
 test("l'image importée reste explicite quand le fournisseur serveur n'est pas configuré", async ({

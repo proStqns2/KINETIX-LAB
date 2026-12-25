@@ -35,6 +35,10 @@ export function Results({ def, params, space, onSpace }: ResultsProps) {
     ['Inconnues Ic', `${result.Ic}`],
     [`Équations Ec = ${space === 'plan' ? 3 : 6} γ`, `${result.Ec}`],
     ['Rang du système', `${result.rc}`],
+    [
+      space === 'plan' ? 'Grübler sans rang' : 'Kutzbach sans rang',
+      `Ic − Ec = ${result.Ic} − ${result.Ec} = ${result.grubler}`,
+    ],
   ] as const;
 
   return (

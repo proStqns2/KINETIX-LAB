@@ -15,8 +15,9 @@ export function PageBackdrop({ image, className }: PageBackdropProps) {
       aria-hidden="true"
       className={cn('pointer-events-none absolute inset-0 -z-10 overflow-hidden', className)}
     >
-      <img src={source} alt="" loading="lazy" className="size-full object-cover object-center opacity-75" />
-      <div className="absolute inset-0 bg-canvas/55" />
+      <img src={source} alt="" loading="lazy" className="size-full object-cover object-center opacity-35" />
+      <div className="page-watermark" aria-hidden="true" />
+      <div className="absolute inset-0 bg-canvas/60" />
       <div className="absolute inset-0 bg-linear-to-b from-canvas/20 via-canvas/45 to-canvas/80" />
     </div>
   );

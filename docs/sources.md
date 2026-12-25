@@ -46,6 +46,7 @@ est dans [references.md](references.md).
 
 ## Logo
 
-Les trois images du message sont des fonds cinématographiques, pas un fichier de logo distinct. L'intro
-réutilise donc la marque KINETIX LAB existante ; un nouveau logo pourra être ajouté séparément avec sa
-licence ou sa confirmation de propriété.
+Le PNG fourni dans la conversation a été nettoyé puis vectorisé en `apps/web/public/brand/logo.svg` ;
+le favicon utilise le même dessin. L'utilisateur a explicitement demandé son intégration. L'asset est
+réutilisé dans le header, l'intro et le favicon, sans affirmer de licence tierce. Le PNG source reste hors
+du dépôt.

@@ -1,4 +1,5 @@
 import { executeWorkflow, findTemplate, TEMPLATES, usesServer, webhookPath } from '@kinetix/agents-core';
+import { MODULES } from '@kinetix/lab-registry';
 import { ModelingAiRequest, type ModelingAiResponse } from '@kinetix/modeling-core';
 import {
   type AiFailure,
@@ -66,6 +67,7 @@ export function createApp(config: ApiConfig, deps: Partial<RouterDeps> = {}): Ho
 
   app.get('/version', (c) => c.json<VersionInfo>({ ...BUILD_INFO, environment: config.environment }));
   app.get('/health', (c) => c.json({ status: 'ok', time: new Date(now()).toISOString() }));
+  app.get('/modules', (c) => c.json({ modules: MODULES }));
   app.get('/ai/health', (c) => c.json(router.health()));
 
   app.post('/ai/spark', async (c) => {

@@ -1,13 +1,6 @@
-export interface LabModule {
-  /** Une seule URL par module. */
-  path: string;
-  title: string;
-  summary: string;
-  status: 'ready' | 'soon';
-  milestone: string;
-  /** Pour un module à venir : ce que l'on peut déjà faire aujourd'hui. */
-  meanwhile?: { text: string; path: string };
-}
+import type { LabModule } from './contracts';
+
+export type { LabModule } from './contracts';
 
 const ready = (path: string, title: string, summary: string, milestone = 'M0'): LabModule => ({
   path,

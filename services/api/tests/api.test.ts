@@ -1,3 +1,5 @@
+import { MODULES } from '@kinetix/lab-registry';
+import { ModuleCatalogSchema } from '@kinetix/lab-registry/contracts';
 import { ModelingAiResponse } from '@kinetix/modeling-core';
 import { AiHealth, SparkResponse, VersionInfo } from '@kinetix/spark-core';
 import { describe, expect, it } from 'vitest';
@@ -63,6 +65,13 @@ describe('routes de base', () => {
     const res = await app.request('/api/nexiste-pas');
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: 'not_found', path: '/api/nexiste-pas' });
+  });
+  it('/api/modules expose le catalogue public avec son contrat', async () => {
+    const res = await app.request('/api/modules');
+    expect(res.status).toBe(200);
+    const catalog = ModuleCatalogSchema.parse(await res.json());
+    expect(catalog.modules).toEqual(MODULES);
+    expect(res.headers.get('cache-control')).toBe('no-store');
   });
   it('sans clé : état « non configuré » et 503 explicite', async () => {
     expect((await (await app.request('/api/ai/health')).json()).state).toBe('not_configured');

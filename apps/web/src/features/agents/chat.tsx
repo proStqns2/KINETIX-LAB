@@ -11,6 +11,7 @@ import { ArrowRight } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { askSpark } from '@/lib/api';
 import { formatMs } from '@/lib/format';
+import { useHealthStore } from '@/store/health';
 
 const SUGGESTIONS: Record<string, string[]> = {
   mobilite: ['Bielle-manivelle avec une bielle de 140 mm', 'Passe la bielle à 200 mm'],
@@ -43,8 +44,12 @@ export function Chat({ agent }: { agent: Workflow }) {
     setText('');
     const id = turns.length;
     setTurns((t) => [...t, { id, input, run: null }]);
-    const run = await executeWorkflow(agent, input, { memory: memory.current, askServer: askSpark });
-    setTurns((t) => t.map((turn) => (turn.id === id ? { ...turn, run } : turn)));
+    try {
+      const run = await executeWorkflow(agent, input, { memory: memory.current, askServer: askSpark });
+      setTurns((t) => t.map((turn) => (turn.id === id ? { ...turn, run } : turn)));
+    } finally {
+      void useHealthStore.getState().refresh();
+    }
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();

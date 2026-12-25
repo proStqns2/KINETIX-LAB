@@ -9,6 +9,7 @@ import {
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { askSpark } from '@/lib/api';
 import { useReducedMotion } from '@/shared/use-reduced-motion';
+import { useHealthStore } from '@/store/health';
 import type { NodeStatus } from './graph';
 
 const PACE_MS = 260;
@@ -58,6 +59,7 @@ export function useRun(workflow: Workflow) {
     } finally {
       setRunning(null);
       setBusy(false);
+      void useHealthStore.getState().refresh();
     }
   };
   return { steps, status, busy, run, failure, problems, start, reset };

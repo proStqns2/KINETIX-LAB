@@ -1,5 +1,7 @@
-import type { RigidBody } from '@dimforge/rapier3d-compat';
-import * as RAPIER from '@dimforge/rapier3d-compat';
+import type { RigidBody, World } from '@dimforge/rapier3d-compat';
+
+type RapierModule = typeof import('@dimforge/rapier3d-compat');
+
 import { Button, Slider } from '@kinetix/ui';
 import { RotateCcw, Zap } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -18,16 +20,52 @@ interface BodyState {
   color: string;
 }
 
-let rapierReady: Promise<void> | undefined;
+function drawScene(canvas: HTMLCanvasElement | null, bodies: BodyState[]) {
+  const context = canvas?.getContext('2d');
+  if (!canvas || !context) return;
+  const { width, height } = canvas;
+  context.clearRect(0, 0, width, height);
+  context.fillStyle = '#0b1220';
+  context.fillRect(0, 0, width, height);
+  context.strokeStyle = '#334155';
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(0, height - 20);
+  context.lineTo(width, height - 20);
+  context.stroke();
+  const scale = Math.min(width / 12, height / 12);
+  for (const { body, color } of bodies) {
+    const position = body.translation();
+    const x = width / 2 + position.x * scale;
+    const y = height - 20 - (position.y + 0.2) * scale;
+    context.beginPath();
+    context.arc(x, y, Math.max(4, 0.42 * scale), 0, Math.PI * 2);
+    context.fillStyle = color;
+    context.fill();
+    context.strokeStyle = '#e2e8f0';
+    context.stroke();
+  }
+}
+
+let rapierReady: Promise<RapierModule> | undefined;
 const loadRapier = () => {
-  rapierReady ??= RAPIER.init();
+  rapierReady ??= import('@dimforge/rapier3d-compat')
+    .then(async (module) => {
+      await module.init();
+      return module;
+    })
+    .catch((cause) => {
+      rapierReady = undefined;
+      throw cause;
+    });
   return rapierReady;
 };
 
 /** Petit bac à sable physique : les corps sont de vrais corps Rapier/WASM. */
 export function PhysicsSandbox() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const world = useRef<RAPIER.World | null>(null);
+  const world = useRef<World | null>(null);
+  const rapier = useRef<RapierModule | null>(null);
   const bodies = useRef<BodyState[]>([]);
   const initialGravity = useRef(-9.81);
   const [ready, setReady] = useState(false);
@@ -36,10 +74,23 @@ export function PhysicsSandbox() {
   const [count, setCount] = useState(5);
   const [error, setError] = useState<string | null>(null);
   const [time, setTime] = useState(0);
+  const section = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const element = section.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? true), {
+      rootMargin: '100px',
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const resetBodies = useCallback((amount: number) => {
     const simulation = world.current;
-    if (!simulation) return;
+    const RAPIER = rapier.current;
+    if (!simulation || !RAPIER) return;
     for (const item of bodies.current) simulation.removeRigidBody(item.body);
     bodies.current = [];
     for (let index = 0; index < amount; index += 1) {
@@ -58,15 +109,17 @@ export function PhysicsSandbox() {
       bodies.current.push({ body, color: COLORS[index % COLORS.length] ?? '#38bdf8' });
     }
     setTime(0);
+    drawScene(canvas.current, bodies.current);
   }, []);
 
   useEffect(() => {
     let disposed = false;
-    let simulation: RAPIER.World | null = null;
+    let simulation: World | null = null;
     void (async () => {
       try {
-        await loadRapier();
+        const RAPIER = await loadRapier();
         if (disposed) return;
+        rapier.current = RAPIER;
         simulation = new RAPIER.World({ x: 0, y: initialGravity.current, z: 0 });
         simulation.integrationParameters.dt = 1 / 60;
         world.current = simulation;
@@ -87,6 +140,7 @@ export function PhysicsSandbox() {
       disposed = true;
       if (simulation) simulation.free();
       world.current = null;
+      rapier.current = null;
       bodies.current = [];
     };
   }, []);
@@ -100,7 +154,7 @@ export function PhysicsSandbox() {
   }, [count, ready, resetBodies]);
 
   useEffect(() => {
-    if (!ready || !running) return;
+    if (!ready || !running || !visible) return;
     let animation = 0;
     let last = performance.now();
     let accumulator = 0;
@@ -115,56 +169,23 @@ export function PhysicsSandbox() {
         accumulator -= 1 / 60;
       }
       setTime((value) => value + elapsed);
+
+      drawScene(canvas.current, bodies.current);
       animation = requestAnimationFrame(tick);
     };
     animation = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animation);
-  }, [ready, running]);
-
-  useEffect(() => {
-    if (!ready) return;
-    let animation = 0;
-    const render = () => {
-      const element = canvas.current;
-      const context = element?.getContext('2d');
-      if (element && context) {
-        const { width, height } = element;
-        context.clearRect(0, 0, width, height);
-        context.fillStyle = '#0b1220';
-        context.fillRect(0, 0, width, height);
-        context.strokeStyle = '#334155';
-        context.lineWidth = 2;
-        context.beginPath();
-        context.moveTo(0, height - 20);
-        context.lineTo(width, height - 20);
-        context.stroke();
-        const scale = Math.min(width / 12, height / 12);
-        for (const { body, color } of bodies.current) {
-          const position = body.translation();
-          const x = width / 2 + position.x * scale;
-          const y = height - 20 - (position.y + 0.2) * scale;
-          context.beginPath();
-          context.arc(x, y, Math.max(4, 0.42 * scale), 0, Math.PI * 2);
-          context.fillStyle = color;
-          context.fill();
-          context.strokeStyle = '#e2e8f0';
-          context.stroke();
-        }
-      }
-      animation = requestAnimationFrame(render);
-    };
-    animation = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animation);
-  }, [ready]);
+  }, [ready, running, visible]);
 
   const impulse = () => {
     for (const [index, item] of bodies.current.entries()) {
       item.body.applyImpulse({ x: (index % 2 ? -1 : 1) * 1.5, y: 5.5, z: 0.5 }, true);
     }
+    drawScene(canvas.current, bodies.current);
   };
 
   return (
-    <section aria-labelledby="physics-title" className="border-line border-t p-4">
+    <section ref={section} aria-labelledby="physics-title" className="border-line border-t p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="physics-title" className="font-semibold text-lg">

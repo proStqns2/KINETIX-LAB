@@ -1,12 +1,14 @@
 import { Badge, Button } from '@kinetix/ui';
 import { Link } from '@tanstack/react-router';
 import { Play, RotateCcw } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { download } from '@/lib/download';
 import { DEFAULT_MODEL, modelCode, modelStats, parseCadModel } from '@/shared/cad/model';
 import { useCad } from '@/shared/cad/store';
-import { CadViewer } from '@/shared/cad/viewer';
-import { CodeEditor } from './code-editor';
+import { useReducedMotion } from '@/shared/use-reduced-motion';
+
+const CadViewer = lazy(() => import('@/shared/cad/viewer').then((module) => ({ default: module.CadViewer })));
+const CodeEditor = lazy(() => import('./code-editor').then((module) => ({ default: module.CodeEditor })));
 
 export default function IdePage() {
   const model = useCad((state) => state.model);
@@ -17,7 +19,7 @@ export default function IdePage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [wireframe, setWireframe] = useState(false);
-  const reducedMotion = false;
+  const reducedMotion = useReducedMotion();
 
   const run = () => {
     try {
@@ -98,7 +100,15 @@ export default function IdePage() {
             </Button>
           </div>
           <div className="h-[32rem] min-h-96 flex-1">
-            <CodeEditor value={code} onChange={setCode} />
+            <Suspense
+              fallback={
+                <p role="status" className="grid h-full min-h-96 place-items-center text-ink-muted text-sm">
+                  Chargement de l’éditeur Monaco…
+                </p>
+              }
+            >
+              <CodeEditor value={code} onChange={setCode} />
+            </Suspense>
           </div>
           <div className="mt-3" aria-live="polite">
             {error ? (
@@ -133,15 +143,23 @@ export default function IdePage() {
             </Button>
           </div>
           <div className="h-[28rem] min-h-80 flex-1 lg:h-[32rem]">
-            <CadViewer
-              model={model}
-              selectedId={selectedId}
-              onSelect={select}
-              wireframe={wireframe}
-              autoRotate={false}
-              reducedMotion={reducedMotion}
-              resetKey={0}
-            />
+            <Suspense
+              fallback={
+                <p role="status" className="grid h-full min-h-80 place-items-center text-ink-muted text-sm">
+                  Chargement de la vue 3D…
+                </p>
+              }
+            >
+              <CadViewer
+                model={model}
+                selectedId={selectedId}
+                onSelect={select}
+                wireframe={wireframe}
+                autoRotate={false}
+                reducedMotion={reducedMotion}
+                resetKey={0}
+              />
+            </Suspense>
           </div>
           <p className="mt-3 text-ink-muted text-sm">
             La scène est locale et persistée avec votre modèle CAO.

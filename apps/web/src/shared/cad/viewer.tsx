@@ -1,6 +1,6 @@
 import { ContactShadows, Grid, OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CadModel, CadPart } from './model';
 
 interface ViewerProps {
@@ -72,8 +72,22 @@ export function CadViewer({
   reducedMotion,
   resetKey,
 }: ViewerProps) {
+  const section = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const element = section.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? true), {
+      rootMargin: '100px',
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
+      ref={section}
       className="h-full min-h-80 w-full overflow-hidden rounded-lg border border-line-strong bg-[#0b1220]"
       aria-label={`Vue 3D de ${model.name}, ${model.parts.length} pièces`}
     >
@@ -81,7 +95,7 @@ export function CadViewer({
         shadows
         dpr={[1, 2]}
         camera={{ position: [7, 5, 8], fov: 45, near: 0.1, far: 100 }}
-        frameloop={reducedMotion ? 'demand' : 'always'}
+        frameloop={!visible ? 'never' : reducedMotion ? 'demand' : 'always'}
         onPointerMissed={() => onSelect(null)}
       >
         <color attach="background" args={['#0b1220']} />

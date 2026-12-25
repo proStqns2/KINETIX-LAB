@@ -37,6 +37,15 @@ test('Liaisons filtre les contacts et affiche leur torseur', async ({ page }) =>
   ).toBeVisible(WAIT);
 });
 
+test('le catalogue distingue les 11 contacts élémentaires et les 9 usages', async ({ page }) => {
+  await page.goto('/liaisons');
+  const catalog = page.locator('details').filter({ hasText: 'Catalogue des 20' });
+  await catalog.locator('summary').click();
+  await expect(catalog.locator('li')).toHaveCount(20);
+  await expect(catalog).toContainText('11 contacts élémentaires ISO 3952 et 9 usages de transmission');
+  await expect(catalog).toContainText('Les usages n’ont pas de DDL');
+});
+
 test('Exports télécharge les cinq formats et le JSON CAO', async ({ page }) => {
   prepare(page);
   await page.goto('/exports');

@@ -3,6 +3,7 @@ import { Badge, Button } from '@kinetix/ui';
 import { useState } from 'react';
 import { copyText } from '@/lib/download';
 import { formatMs } from '@/lib/format';
+import { useHealthStore } from '@/store/health';
 import { useLab } from '@/store/lab';
 
 const BODY = { input: 'Bielle-manivelle avec une bielle de 140 mm' };
@@ -39,6 +40,7 @@ export function Webhook({ agent }: { agent: Workflow }) {
       done(null, (error as Error).message);
     } finally {
       setBusy(false);
+      void useHealthStore.getState().refresh();
     }
   };
 

@@ -220,15 +220,25 @@ function LiaisonsWorkspace({ def, params }: { def: MechanismDef; params: Params 
       </div>
       <details className="border-line border-t p-4">
         <summary className="cursor-pointer font-semibold">
-          Catalogue des {JOINT_CATALOG.length} liaisons normalisées
+          Catalogue des {JOINT_CATALOG.length} liaisons et usages
         </summary>
+        <p className="mt-2 text-ink-muted text-sm">
+          11 contacts élémentaires ISO 3952 et 9 usages de transmission. Les usages n’ont pas de DDL ni de
+          torseur implicite et ne sont pas exécutés par le solveur.
+        </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {JOINT_CATALOG.map(([type, info]) => (
-            <li key={type} className="rounded-md border border-line p-3 text-sm">
-              <strong>{info.label}</strong>
+          {JOINT_CATALOG.map((entry) => (
+            <li key={entry.id} className="rounded-md border border-line p-3 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <strong>{entry.label}</strong>
+                <Badge tone={entry.category === 'elementaire' ? 'accent' : 'neutral'}>
+                  {entry.category === 'elementaire' ? 'ISO 3952' : 'Transmission'}
+                </Badge>
+              </div>
               <span className="mt-1 block text-ink-muted">
-                DDL {info.dof} · {info.axisRole}
+                {entry.dof === null ? 'Usage de transmission' : `DDL ${entry.dof}`} · {entry.axisRole}
               </span>
+              <span className="mt-1 block text-ink-muted text-xs">{entry.note}</span>
             </li>
           ))}
         </ul>

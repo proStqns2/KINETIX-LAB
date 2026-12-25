@@ -6,3 +6,4 @@ export * from './mechanics';
 export * from './schema';
 export * from './traceability';
 export * from './validator';
+export * from './views';

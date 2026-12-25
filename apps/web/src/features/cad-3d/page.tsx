@@ -1,13 +1,14 @@
 import { Badge, Button } from '@kinetix/ui';
 import { Link } from '@tanstack/react-router';
 import { Box, RotateCcw, Upload } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { download } from '@/lib/download';
 import { type CadPart, modelCode, modelStats, type PrimitiveKind, parseCadModel } from '@/shared/cad/model';
 import { useCad } from '@/shared/cad/store';
-import { CadViewer } from '@/shared/cad/viewer';
 import { useReducedMotion } from '@/shared/use-reduced-motion';
 import { PartInspector } from './part-inspector';
+
+const CadViewer = lazy(() => import('@/shared/cad/viewer').then((module) => ({ default: module.CadViewer })));
 
 const KINDS: readonly { kind: PrimitiveKind; label: string }[] = [
   { kind: 'box', label: 'Cube' },
@@ -176,15 +177,23 @@ export default function CadPage() {
             <span className="ml-auto text-ink-muted text-xs">Glissez pour orbiter · molette pour zoomer</span>
           </div>
           <div className="h-[28rem] min-h-80 flex-1 sm:h-[34rem] xl:h-auto">
-            <CadViewer
-              model={model}
-              selectedId={selectedId}
-              onSelect={select}
-              wireframe={wireframe}
-              autoRotate={autoRotate}
-              reducedMotion={reducedMotion}
-              resetKey={resetKey}
-            />
+            <Suspense
+              fallback={
+                <p role="status" className="grid h-full min-h-80 place-items-center text-ink-muted text-sm">
+                  Chargement de la vue 3D…
+                </p>
+              }
+            >
+              <CadViewer
+                model={model}
+                selectedId={selectedId}
+                onSelect={select}
+                wireframe={wireframe}
+                autoRotate={autoRotate}
+                reducedMotion={reducedMotion}
+                resetKey={resetKey}
+              />
+            </Suspense>
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-ink-muted text-sm" aria-live="polite">

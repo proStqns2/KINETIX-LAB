@@ -33,4 +33,4 @@ lieu d'être corrigé silencieusement.
 ## Vérification
 
 Les tests unitaires couvrent le regroupement d'une pièce fixe, l'exclusion de son assemblage interne et
-le refus de deux classes de bâti. Les 10 mécanismes de référence conservent leurs valeurs S/L/m/h.
+le refus de deux classes de bâti. Les 12 mécanismes de référence conservent leurs valeurs S/L/m/h.

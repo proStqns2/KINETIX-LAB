@@ -130,6 +130,7 @@ function Graph({ ref, workflow, selected, status, onChange, onSelect, onRejected
       ref={frame}
       nodes={nodes}
       edges={edges}
+      onlyRenderVisibleElements
       nodeTypes={NODE_TYPES}
       onNodesChange={onNodesChange}
       onNodeDragStop={commitPositions}

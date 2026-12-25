@@ -3,18 +3,20 @@ import { defaultParams, LIBRARY } from '@kinetix/domain-kinematics';
 import { Badge, Button, Slider } from '@kinetix/ui';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import uPlot from 'uplot';
+import type uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
 import { download } from '@/lib/download';
 import { formatValue } from '@/lib/format';
+import { useCourseSamples } from '@/shared/mechanism/use-course-samples';
 import { useReducedMotion } from '@/shared/use-reduced-motion';
-import { csvFor, DEFAULT_MECHANISM, getMechanism, initialParams, type Sample, samplesFor } from './mechanism';
+import { csvFor, DEFAULT_MECHANISM, getMechanism, initialParams, type Sample } from './mechanism';
 import { PhysicsSandbox } from './physics';
 
 function CurveChart({ def, params, samples }: { def: MechanismDef; params: Params; samples: Sample[] }) {
   const host = useRef<HTMLDivElement>(null);
   const chart = useRef<uPlot | null>(null);
   const reducedMotion = useReducedMotion();
+  const [loadError, setLoadError] = useState<string | null>(null);
   const outputs = useMemo(() => def.at(params, def.driver(params).min).outputs, [def, params]);
   const data = useMemo(() => {
     const x = samples.map((sample) => sample.angle);
@@ -25,42 +27,59 @@ function CurveChart({ def, params, samples }: { def: MechanismDef; params: Param
   useEffect(() => {
     const element = host.current;
     if (!element) return;
+    let disposed = false;
+    let plot: uPlot | null = null;
+    let observer: ResizeObserver | null = null;
     chart.current?.destroy();
-    const series: uPlot.Series[] = [
-      { label: 'Angle (°)' },
-      ...outputs.map((output, index) => ({
-        label: `${output.label} (${output.unit})`,
-        stroke: ['#38bdf8', '#f59e0b', '#a78bfa'][index % 3] ?? '#38bdf8',
-        width: 2,
-        points: { show: false },
-      })),
-    ];
-    const firstAngle = samples[0]?.angle ?? 0;
-    const lastAngle = samples[samples.length - 1]?.angle ?? 360;
-    const plot = new uPlot(
-      {
-        title: `${def.name} · course complète`,
-        width: Math.max(element.clientWidth, 280),
-        height: 280,
-        padding: [12, 12, 0, 0],
-        scales: { x: { range: [firstAngle, lastAngle] } },
-        axes: [{ label: 'Angle d’entrée (°)' }, { label: 'Grandeur', side: 1 }],
-        series,
-        cursor: { show: !reducedMotion, drag: { x: true, y: false } },
-        legend: { show: true, live: false },
-      },
-      data,
-      element,
-    );
-    chart.current = plot;
-    const observer = new ResizeObserver(() =>
-      plot.setSize({ width: Math.max(element.clientWidth, 280), height: 280 }),
-    );
-    observer.observe(element);
+    chart.current = null;
+    setLoadError(null);
+
+    const createChart = async () => {
+      try {
+        const { default: UPlot } = await import('uplot');
+        if (disposed) return;
+        const series: uPlot.Series[] = [
+          { label: 'Angle (°)' },
+          ...outputs.map((output, index) => ({
+            label: `${output.label} (${output.unit})`,
+            stroke: ['#38bdf8', '#f59e0b', '#a78bfa'][index % 3] ?? '#38bdf8',
+            width: 2,
+            points: { show: false },
+          })),
+        ];
+        const firstAngle = samples[0]?.angle ?? 0;
+        const lastAngle = samples[samples.length - 1]?.angle ?? 360;
+        plot = new UPlot(
+          {
+            title: `${def.name} · course complète`,
+            width: Math.max(element.clientWidth, 280),
+            height: 280,
+            padding: [12, 12, 0, 0],
+            scales: { x: { range: [firstAngle, lastAngle] } },
+            axes: [{ label: 'Angle d’entrée (°)' }, { label: 'Grandeur', side: 1 }],
+            series,
+            cursor: { show: !reducedMotion, drag: { x: true, y: false } },
+            legend: { show: true, live: false },
+          },
+          data,
+          element,
+        );
+        chart.current = plot;
+        observer = new ResizeObserver(() =>
+          plot?.setSize({ width: Math.max(element.clientWidth, 280), height: 280 }),
+        );
+        observer.observe(element);
+      } catch (cause) {
+        if (!disposed)
+          setLoadError(cause instanceof Error ? cause.message : 'Le graphique est indisponible.');
+      }
+    };
+    void createChart();
     return () => {
-      observer.disconnect();
-      plot.destroy();
-      chart.current = null;
+      disposed = true;
+      observer?.disconnect();
+      plot?.destroy();
+      if (chart.current === plot) chart.current = null;
     };
   }, [data, def.name, outputs, reducedMotion, samples]);
 
@@ -72,6 +91,11 @@ function CurveChart({ def, params, samples }: { def: MechanismDef; params: Param
         role="img"
         aria-label={`Graphique de ${def.name} sur une course complète`}
       />
+      {loadError && (
+        <p role="alert" className="mt-3 text-danger text-sm">
+          Graphique indisponible : {loadError}
+        </p>
+      )}
       <details className="mt-3">
         <summary className="cursor-pointer font-medium text-sm">
           Voir les valeurs du graphique en tableau
@@ -123,9 +147,23 @@ export default function SimLabPage() {
   const [error, setError] = useState<string | null>(null);
   const angleRef = useRef(angle);
   angleRef.current = angle;
+  const animationArea = useRef<HTMLElement>(null);
+  const [animationVisible, setAnimationVisible] = useState(true);
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const element = animationArea.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setAnimationVisible(entry?.isIntersecting ?? true),
+      { rootMargin: '100px' },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const driver = useMemo(() => def.driver(params), [def, params]);
-  const samples = useMemo(() => samplesFor(def, params), [def, params]);
+  const course = useCourseSamples(def, params);
+  const samples = course.samples;
   const stateResult = useMemo<{ state: MechanismState | null; error: string | null }>(() => {
     try {
       return { state: def.at(params, angle), error: null };
@@ -137,7 +175,7 @@ export default function SimLabPage() {
   const assemblyError = def.check(params);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !animationVisible) return;
     let animation = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -163,7 +201,7 @@ export default function SimLabPage() {
     };
     animation = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animation);
-  }, [def, params, playing, speed]);
+  }, [def, params, playing, speed, animationVisible]);
 
   const choose = (id: string) => {
     const next = getMechanism(id);
@@ -201,8 +239,11 @@ export default function SimLabPage() {
   };
   const exportCsv = () => {
     try {
-      download(csvFor(def, params), `${def.id}-course.csv`, 'text/csv');
-      setNotice('CSV de la course exporté.');
+      const reusable = samples.length === 181 ? samples : undefined;
+      download(csvFor(def, params, reusable), `${def.id}-course.csv`, 'text/csv');
+      setNotice(
+        reusable ? 'CSV de la course exporté depuis les poses déjà calculées.' : 'CSV de la course exporté.',
+      );
       setError(null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -216,7 +257,7 @@ export default function SimLabPage() {
         <Badge tone="ok">Calculs réels · export CSV</Badge>
         <h1 className="mt-3 font-bold font-wide text-3xl">SimLab · console de mécanique</h1>
         <p className="mt-2 max-w-3xl text-ink-muted">
-          Explorez dix mécanismes avec leurs paramètres, leur animation et leurs grandeurs sorties. Les
+          Explorez douze mécanismes avec leurs paramètres, leur animation et leurs grandeurs sorties. Les
           courbes sont calculées sur toute la course.
         </p>
       </header>
@@ -293,7 +334,7 @@ export default function SimLabPage() {
         </aside>
 
         <div className="min-w-0">
-          <section aria-labelledby="animation-title" className="border-line border-b p-4">
+          <section ref={animationArea} aria-labelledby="animation-title" className="border-line border-b p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 id="animation-title" className="font-semibold text-lg">
@@ -386,7 +427,22 @@ export default function SimLabPage() {
             <h2 id="curves-title" className="mb-4 font-semibold text-lg">
               Courbes de sortie
             </h2>
-            <CurveChart def={def} params={params} samples={samples} />
+            {course.status === 'loading' ? (
+              <p role="status" className="text-ink-muted text-sm">
+                Calcul des 181 poses dans un worker…
+              </p>
+            ) : samples.length > 0 ? (
+              <CurveChart def={def} params={params} samples={samples} />
+            ) : (
+              <p role="alert" className="text-danger text-sm">
+                {course.error ?? 'Les courbes ne peuvent pas être calculées.'}
+              </p>
+            )}
+            {course.error && samples.length > 0 && (
+              <p role="status" className="mt-3 text-warn text-sm">
+                {course.error} Les courbes affichées utilisent le repli local.
+              </p>
+            )}
           </section>
           <PhysicsSandbox />
         </div>

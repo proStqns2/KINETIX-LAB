@@ -25,7 +25,7 @@ export function AiPanel({ busy, suggestion, error, onSuggest, onApply }: AiPanel
         <h2 id="ai-title" className="font-semibold">
           Assistance IA
         </h2>
-        <Badge tone={unavailable ? 'neutral' : tone}>{unavailable ? 'bientôt' : label}</Badge>
+        <Badge tone={unavailable ? 'neutral' : tone}>{label}</Badge>
       </div>
       <p className="mt-2 text-ink-muted text-sm">
         Facultative et serveur uniquement. La suggestion ne contient ni coordonnées, ni SVG, ni validation.

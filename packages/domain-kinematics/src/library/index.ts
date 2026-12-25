@@ -1,11 +1,13 @@
 import type { MechanismDef, Params } from '../scene';
 import { bielleManivelle } from './bielle-manivelle';
 import { bras2R } from './bras-2r';
+import { bras3R } from './bras-3r';
 import { camePoussoir } from './came-poussoir';
 import { cardan } from './cardan';
 import { etau } from './etau';
 import { machineALaver } from './machine-a-laver';
 import { pantographe } from './pantographe';
+import { plateformeGuillesee } from './plateforme-guillesee';
 import { quatreBarres } from './quatre-barres';
 import { trainEpicycloidal } from './train-epicycloidal';
 import { verinChape } from './verin-chape';
@@ -13,6 +15,7 @@ import { verinChape } from './verin-chape';
 export const LIBRARY: readonly MechanismDef[] = [
   bielleManivelle,
   bras2R,
+  bras3R,
   quatreBarres,
   pantographe,
   etau,
@@ -21,6 +24,7 @@ export const LIBRARY: readonly MechanismDef[] = [
   camePoussoir,
   trainEpicycloidal,
   machineALaver,
+  plateformeGuillesee,
 ];
 
 export const findMechanism = (id: string): MechanismDef | undefined => LIBRARY.find((m) => m.id === id);

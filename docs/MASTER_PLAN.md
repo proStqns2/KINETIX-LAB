@@ -9,7 +9,7 @@ KINETIX LAB remplace SI-STUDIO par une création neuve : cinématique ISO 3952, 
 | --- | --- | --- |
 | M0 Socle & Vercel | Monorepo, `/`, `/spark`, `/agents`, éditeur de workflows, `/status`, API | Code prêt, pas déployé |
 | M1 Design System | Composants, thèmes, profil complet | À faire |
-| M2 Spark, Cinématique, SysML | `/cinematique`, `/liaisons`, `/sysml`, 12 mécanismes (10 aujourd'hui) | À faire |
+| M2 Spark, Cinématique, SysML | `/cinematique`, `/liaisons`, `/sysml`, 12 mécanismes (12 aujourd'hui) | À faire |
 | M3 CAO 3D & IDE Pro | `/cad-3d`, `/ide-3d`, `/simlab` | À faire |
 | M4 Agents & Terminal Bridge | Pont terminal, guidage du copilote | À faire |
 | M5 Médias & Perf/Prod | Intro vidéo, mesures en production | À faire |

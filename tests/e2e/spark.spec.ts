@@ -70,6 +70,13 @@ test('SVG, PNG et TikZ produisent de vrais fichiers', async ({ page }) => {
   expect(tikz.bytes.toString('utf8')).toMatch(/\\begin\{tikzpicture\}[\s\S]+\\end\{tikzpicture\}/);
 });
 
+test('la recherche isostatique retourne un résultat calculé dans le worker', async ({ page }) => {
+  await page.goto('/spark?m=bielle-manivelle');
+  await page.getByRole('button', { name: 'Chercher', exact: true }).click();
+  await expect(page.getByText(/Dans l’espace, h =/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/combinaison/)).toBeVisible();
+});
+
 test("l'image importée reste explicite quand le fournisseur serveur n'est pas configuré", async ({
   page,
 }) => {

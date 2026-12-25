@@ -1,6 +1,6 @@
 import type { Joint } from '@kinetix/domain-kinematics';
 import { describe, expect, it } from 'vitest';
-import { JOINT_CATALOG, jointMatches, torsorRows } from './profile';
+import { ELEMENTARY_JOINT_CATALOG, JOINT_CATALOG, jointMatches, torsorRows } from './profile';
 
 const pivot: Joint = {
   id: 'A',
@@ -27,7 +27,13 @@ describe('lexique des liaisons', () => {
     expect(jointMatches(pivot, 'introuvable')).toBe(false);
   });
 
-  it('expose le catalogue complet des liaisons', () => {
-    expect(JOINT_CATALOG).toHaveLength(11);
+  it('expose 11 contacts élémentaires et 9 usages sans inventer leurs DDL', () => {
+    expect(ELEMENTARY_JOINT_CATALOG).toHaveLength(11);
+    expect(JOINT_CATALOG).toHaveLength(20);
+    expect(new Set(JOINT_CATALOG.map((entry) => entry.id)).size).toBe(20);
+    expect(JOINT_CATALOG.filter((entry) => entry.category === 'transmission')).toHaveLength(9);
+    expect(
+      JOINT_CATALOG.filter((entry) => entry.category === 'transmission').every((entry) => entry.dof === null),
+    ).toBe(true);
   });
 });

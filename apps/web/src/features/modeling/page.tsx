@@ -1,16 +1,21 @@
 import { defaultParams, findMechanism, type Params } from '@kinetix/domain-kinematics';
 import {
   findExercise,
+  LAB_VIEWS,
   type LabEdge,
   type LabEdgeKind,
   type LabNode,
   type LabNodeKind,
   type LabProject,
+  type LabView,
   type ModelingAiSuggestion,
   mechanicalSnapshot,
   mergeAiSuggestion,
+  projectForView,
   sparkSearchFor,
   validateProject,
+  viewHasEdge,
+  viewHasNode,
 } from '@kinetix/modeling-core';
 import { Button, Segmented } from '@kinetix/ui';
 import { Link } from '@tanstack/react-router';
@@ -18,6 +23,7 @@ import { Redo2, Undo2 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import { askModeling } from '@/lib/modeling-api';
+import { useHealthStore } from '@/store/health';
 import { useModeling } from '@/store/modeling';
 import { DiagnosticsPanel } from './diagnostics';
 import { ExportsPanel } from './exports';
@@ -64,6 +70,12 @@ export default function ModelingPage() {
   const { undo, redo, pastStates, futureStates } = useStore(useModeling.temporal);
   const [connectionKind, setConnectionKind] = useState<LabEdgeKind>('satisfy');
   const [rightTab, setRightTab] = useState<RightTab>('inspecteur');
+  const [view, setView] = useState<LabView>('bdd');
+  const changeView = (next: LabView) => {
+    setView(next);
+    selectNode(null);
+    selectEdge(null);
+  };
   const [notice, setNotice] = useState<{ text: string; tone: 'ok' | 'danger' } | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiSuggestion, setAiSuggestion] = useState<ModelingAiSuggestion | null>(null);
@@ -78,6 +90,7 @@ export default function ModelingPage() {
   const exercise = activeExerciseId ? (findExercise(activeExerciseId) ?? null) : null;
   const def = findMechanism(project.projectMeta.mechanismId ?? 'bielle-manivelle');
   const validation = useMemo(() => validateProject(project, exercise), [project, exercise]);
+  const displayedProject = useMemo(() => projectForView(project, view), [project, view]);
   const snapshot = useMemo(
     () => (def ? mechanicalSnapshot(def, project.projectMeta.params) : null),
     [def, project.projectMeta.params],
@@ -93,7 +106,7 @@ export default function ModelingPage() {
     },
     [updateProject],
   );
-  const layout = useElkLayout(project, applyPositions);
+  const layout = useElkLayout(displayedProject, applyPositions);
   const selectedNode = project.nodes.find((node) => node.id === selectedNodeId) ?? null;
   const selectedEdge = project.edges.find((edge) => edge.id === selectedEdgeId) ?? null;
   const canUndo = pastStates.length > 0;
@@ -133,9 +146,35 @@ export default function ModelingPage() {
   const add = (kind: LabNodeKind) => {
     const index = project.nodes.length;
     const id = addNode(kind, { x: 60 + (index % 4) * 230, y: 60 + Math.floor(index / 4) * 140 });
-    if (!id) announce('Le nœud n’a pas pu être ajouté.', 'danger');
+    if (!id) {
+      announce('Le nœud n’a pas pu être ajouté.', 'danger');
+      return;
+    }
+    const destination =
+      LAB_VIEWS.find((item) => item.id === view && viewHasNode(item, kind)) ??
+      LAB_VIEWS.find((item) => viewHasNode(item, kind));
+    if (destination && destination.id !== view) setView(destination.id);
   };
   const connect = (kind: LabEdgeKind, source: string, target: string) => {
+    const sourceNode = project.nodes.find((node) => node.id === source);
+    const targetNode = project.nodes.find((node) => node.id === target);
+    const destination =
+      sourceNode && targetNode
+        ? LAB_VIEWS.find(
+            (item) =>
+              viewHasEdge(item, kind) &&
+              viewHasNode(item, sourceNode.kind) &&
+              viewHasNode(item, targetNode.kind),
+          )
+        : undefined;
+    if (!destination) {
+      announce(
+        'Cette relation n’appartient à aucune des sept vues ; choisissez des extrémités compatibles.',
+        'danger',
+      );
+      return;
+    }
+    if (destination.id !== view) setView(destination.id);
     if (!addEdge(kind, source, target))
       announce('Relation refusée : vérifiez les extrémités et les doublons.', 'danger');
   };
@@ -186,6 +225,7 @@ export default function ModelingPage() {
       announce(`Repli local : ${text}`, 'danger');
     } finally {
       setAiBusy(false);
+      void useHealthStore.getState().refresh();
     }
   };
   const applyAi = () => {
@@ -242,6 +282,21 @@ export default function ModelingPage() {
             options={MODE_OPTIONS}
             onChange={changeMode}
           />
+          <label htmlFor="diagram-view" className="text-ink-muted text-sm">
+            Vue
+          </label>
+          <select
+            id="diagram-view"
+            value={view}
+            onChange={(event) => changeView(event.currentTarget.value as LabView)}
+            className="h-9 max-w-44 rounded-md border border-line-strong bg-sunken px-2 text-sm text-ink"
+          >
+            {LAB_VIEWS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
           <Button
             variant="ghost"
             size="icon"
@@ -286,6 +341,7 @@ export default function ModelingPage() {
                   ? 'Repli local appliqué'
                   : 'Layout initial'}
           </span>
+          <span className="text-ink-muted">{LAB_VIEWS.find((item) => item.id === view)?.description}</span>
           <span className="text-ink-muted">
             {project.nodes.length} nœud(s) · {project.edges.length} arête(s)
           </span>
@@ -308,6 +364,7 @@ export default function ModelingPage() {
           <Suspense fallback={<p className="p-4 text-ink-muted text-sm">Chargement du canevas…</p>}>
             <Canvas
               project={project}
+              view={view}
               diagnostics={validation.diagnostics}
               selectedNodeId={selectedNodeId}
               selectedEdgeId={selectedEdgeId}

@@ -28,6 +28,27 @@ test('les dimensions de la phrase arrivent dans les réglages et dans l’adress
   await expect(page).toHaveURL(/r=45.*l=140/);
 });
 
+test('l’hypothèse de calcul reste dans l’adresse et dans le lien partagé', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/spark?m=bielle-manivelle&r=45&l=140');
+  await page.getByText("Dans l'espace", { exact: true }).click();
+  await expect(page).toHaveURL(/space=spatial/);
+  await page.reload();
+  await expect(page).toHaveURL(/space=spatial/);
+  await expect(page.getByText("Dans l'espace", { exact: true })).toHaveAttribute('data-state', 'on');
+
+  const analysis = page.locator('details').filter({ hasText: 'Méthode d’analyse' });
+  await analysis.locator('summary').click();
+  await expect(analysis).toContainText('Repère : espace (x, y, z)');
+
+  await page.getByRole('button', { name: 'Copier le lien', exact: true }).click();
+  const shared = await page.evaluate(() => navigator.clipboard.readText());
+  expect(shared).toContain('space=spatial');
+
+  await page.getByText('Dans le plan', { exact: true }).click();
+  await page.waitForURL((url) => !url.searchParams.has('space'));
+});
+
 test('l’intro plein écran se ferme et se rejoue', async ({ page }) => {
   await page.goto('/spark?intro=1');
   const dialog = page.getByRole('dialog');

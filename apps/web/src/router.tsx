@@ -1,4 +1,4 @@
-import { findMechanism, type Params } from '@kinetix/domain-kinematics';
+import { findMechanism, type Params, type Space } from '@kinetix/domain-kinematics';
 import { SOON } from '@kinetix/lab-registry';
 import { parseLabSearch } from '@kinetix/modeling-core/bridge';
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from '@tanstack/react-router';
@@ -11,6 +11,8 @@ const root = createRootRoute({ component: Shell, notFoundComponent: NotFound });
 export interface SparkSearch {
   /** Identifiant du mécanisme ; ses dimensions suivent, une par clé. */
   m?: string;
+  /** Hypothèse non défaut conservée dans le lien partagé. */
+  space?: Space;
   [param: string]: string | number | undefined;
 }
 
@@ -23,7 +25,9 @@ const sparkSearch = (raw: Record<string, unknown>): SparkSearch => {
     const value = Number(raw[id]);
     if (raw[id] !== undefined && Number.isFinite(value)) params[id] = value;
   }
-  return { m: def.id, ...params };
+  const requestedSpace = raw.space === 'plan' || raw.space === 'spatial' ? raw.space : undefined;
+  const space = requestedSpace && requestedSpace !== def.space ? requestedSpace : undefined;
+  return { m: def.id, ...params, ...(space ? { space } : {}) };
 };
 const idSearch = (raw: Record<string, unknown>): { id?: string } =>
   typeof raw.id === 'string' ? { id: raw.id } : {};

@@ -38,6 +38,7 @@ export function ExportBar({ def, params, q, svg, space }: ExportBarProps) {
   const share = async () => {
     const query = new URLSearchParams({ m: def.id });
     for (const [key, value] of Object.entries(params)) query.set(key, String(value));
+    if (space !== def.space) query.set('space', space);
     const ok = await copyText(`${location.origin}/spark?${query}`);
     notify(
       ok ? 'Lien copié.' : "Copie refusée : prenez le lien dans la barre d'adresse.",

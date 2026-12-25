@@ -4,6 +4,7 @@ import {
   type MechanismDef,
   normalizeMechanism,
   type Params,
+  type Space,
 } from '@kinetix/domain-kinematics';
 import { solidColor } from '@kinetix/tokens';
 import { Badge } from '@kinetix/ui';
@@ -22,6 +23,7 @@ const STEPS = [
 interface AnalysisProps {
   def: MechanismDef;
   params: Params;
+  space: Space;
 }
 
 function ImageSoon() {
@@ -42,8 +44,8 @@ function ImageSoon() {
 }
 
 /** Lecture pédagogique du modèle, sans aucune interprétation d'image implicite. */
-export function Analysis({ def, params }: AnalysisProps) {
-  const mobility = useMobility(def, params, def.space);
+export function Analysis({ def, params, space }: AnalysisProps) {
+  const mobility = useMobility(def, params, space);
   const problem = def.check(params);
   if (problem) {
     return (
@@ -72,7 +74,7 @@ export function Analysis({ def, params }: AnalysisProps) {
       </summary>
       <div className="mt-3 text-sm">
         <p className="text-ink-muted">
-          Repère : {def.space === 'plan' ? 'plan (x, y), pivots selon z' : 'espace (x, y, z)'}.
+          Repère : {space === 'plan' ? 'plan (x, y), pivots selon z' : 'espace (x, y, z)'}.
         </p>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-ink-muted">
           {STEPS.map((step) => (

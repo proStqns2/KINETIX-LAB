@@ -1,4 +1,4 @@
-import type { Space } from '@kinetix/domain-kinematics';
+import type { MechanismDef, Space } from '@kinetix/domain-kinematics';
 import { Button, Segmented } from '@kinetix/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -22,44 +22,65 @@ const VIEWS = [
 
 const SparkIntro = lazy(() => import('./intro'));
 
+const addressKey = (search: { m?: string; [key: string]: string | number | undefined }) => {
+  const { m, space: _space, ...params } = search;
+  return JSON.stringify({ m, ...params });
+};
+
 /** L'adresse ouvre un modèle à l'arrivée, puis suit les modifications avec un léger retard. */
-function useAddress() {
+function useAddress(def: MechanismDef) {
   const search = useSearch({ from: '/spark' });
   const navigate = useNavigate({ from: '/spark' });
   const open = useLab((s) => s.open);
   const model = useLab((s) => s.model);
   const opened = useRef<string | null>(null);
+  const space = search.space ?? def.space;
+  const spaceRef = useRef(space);
+  spaceRef.current = space;
 
   useEffect(() => {
-    const key = JSON.stringify(search);
+    // Changer uniquement l'hypothèse ne doit pas rouvrir ni réinitialiser le modèle.
+    const key = addressKey(search);
     if (!search.m || opened.current === key) return;
     opened.current = key;
-    const { m, ...params } = search;
+    const { m, space: _space, ...params } = search;
     open(m, params as Record<string, number>);
   }, [search, open]);
 
   useEffect(() => {
-    const next = 'spec' in model ? {} : { m: model.id, ...model.params };
     const timer = setTimeout(() => {
-      opened.current = JSON.stringify(next);
+      // Lire la référence au moment du timer évite d'écraser un choix fait pendant ce délai.
+      const next: typeof search = 'spec' in model ? {} : { m: model.id, ...model.params };
+      if (!('spec' in model) && def.space === 'plan' && spaceRef.current === 'spatial') {
+        next.space = 'spatial';
+      }
+      opened.current = addressKey(next);
       void navigate({ search: next, replace: true, resetScroll: false });
     }, 250);
     return () => clearTimeout(timer);
-  }, [model, navigate]);
+  }, [model, navigate, def]);
+
+  const setSpace = (nextSpace: Space) => {
+    spaceRef.current = nextSpace;
+    const next = { ...search };
+    if (nextSpace === def.space) delete next.space;
+    else next.space = nextSpace;
+    void navigate({ search: next, replace: true, resetScroll: false });
+  };
+
+  return { space, setSpace };
 }
 
 export default function SparkPage() {
-  useAddress();
   const { def, params } = useModel();
+  const { space, setSpace } = useAddress(def);
   const [view, setView] = useState<StageView>('schema');
   const [introOpen, setIntroOpen] = useState(shouldShowIntro);
   const closeIntro = () => {
     markIntroSeen();
     setIntroOpen(false);
   };
-  const [spaces, setSpaces] = useState<Record<string, Space>>({});
   const svg = useRef<SVGSVGElement>(null);
-  const space = spaces[def.id] ?? def.space;
 
   return (
     <>
@@ -97,17 +118,12 @@ export default function SparkPage() {
           aria-label="Résultats"
           className="divide-y divide-line border-line border-t xl:border-t-0 xl:border-l"
         >
-          <Results
-            def={def}
-            params={params}
-            space={space}
-            onSpace={(s) => setSpaces({ ...spaces, [def.id]: s })}
-          />
+          <Results def={def} params={params} space={space} onSpace={setSpace} />
           <div className="p-4 lg:hidden">
             <Dimensions def={def} params={params} />
           </div>
           <Isostatic def={def} params={params} />
-          <Analysis def={def} params={params} />
+          <Analysis def={def} params={params} space={space} />
           <Stages />
         </section>
       </div>

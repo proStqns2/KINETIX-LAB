@@ -8,6 +8,7 @@ interface ViewerProps {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   wireframe: boolean;
+  exploded?: boolean;
   autoRotate: boolean;
   reducedMotion: boolean;
   resetKey: number;
@@ -17,18 +18,24 @@ function PartMesh({
   part,
   selected,
   wireframe,
+  exploded,
+  index,
   onSelect,
 }: {
   part: CadPart;
   selected: boolean;
   wireframe: boolean;
+  exploded: boolean;
+  index: number;
   onSelect: (id: string) => void;
 }) {
+  const offset: [number, number, number] = exploded ? [part.explode || index * 0.75, 0, 0] : [0, 0, 0];
+  const dimensions = part.dimensions;
   return (
     // Les pièces restent sélectionnables au clavier depuis la bibliothèque de la CAO.
     // biome-ignore lint/a11y/noStaticElementInteractions: interaction dans le canvas Three.js
     <mesh
-      position={part.position}
+      position={[part.position[0] + offset[0], part.position[1] + offset[1], part.position[2] + offset[2]]}
       rotation={part.rotation}
       scale={part.scale}
       castShadow
@@ -38,9 +45,15 @@ function PartMesh({
         onSelect(part.id);
       }}
     >
-      {part.kind === 'box' && <boxGeometry args={[1, 1, 1]} />}
-      {part.kind === 'cylinder' && <cylinderGeometry args={[0.5, 0.5, 1, 32]} />}
-      {part.kind === 'sphere' && <sphereGeometry args={[0.5, 32, 16]} />}
+      {part.kind === 'box' && (
+        <boxGeometry args={[dimensions?.width ?? 1, dimensions?.height ?? 1, dimensions?.depth ?? 1]} />
+      )}
+      {part.kind === 'cylinder' && (
+        <cylinderGeometry
+          args={[dimensions?.radius ?? 0.5, dimensions?.radius ?? 0.5, dimensions?.height ?? 1, 32]}
+        />
+      )}
+      {part.kind === 'sphere' && <sphereGeometry args={[dimensions?.radius ?? 0.5, 32, 16]} />}
       <meshStandardMaterial
         color={part.color}
         roughness={0.32}
@@ -68,6 +81,7 @@ export function CadViewer({
   selectedId,
   onSelect,
   wireframe,
+  exploded = false,
   autoRotate,
   reducedMotion,
   resetKey,
@@ -110,15 +124,21 @@ export function CadViewer({
         />
         <directionalLight position={[-5, 3, -4]} intensity={0.7} color="#7dd3fc" />
         <CameraRig key={`camera-${resetKey}`} />
-        {model.parts.map((part) => (
-          <PartMesh
-            key={part.id}
-            part={part}
-            selected={part.id === selectedId}
-            wireframe={wireframe}
-            onSelect={onSelect}
-          />
-        ))}
+        {model.parts.flatMap((part, index) =>
+          part.visible === false || part.suppressed === true
+            ? []
+            : [
+                <PartMesh
+                  key={part.id}
+                  part={part}
+                  selected={part.id === selectedId}
+                  wireframe={wireframe}
+                  exploded={exploded}
+                  index={index}
+                  onSelect={onSelect}
+                />,
+              ],
+        )}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.58, 0]} receiveShadow>
           <planeGeometry args={[30, 30]} />
           <meshStandardMaterial color="#111c2e" roughness={0.9} />

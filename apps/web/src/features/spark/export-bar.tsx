@@ -1,5 +1,6 @@
 import type { MechanismDef, Params, Space } from '@kinetix/domain-kinematics';
 import { Button } from '@kinetix/ui';
+import { Link } from '@tanstack/react-router';
 import type { RefObject } from 'react';
 import { copyText, download } from '@/lib/download';
 import { formatValue } from '@/lib/format';
@@ -124,6 +125,13 @@ export function ExportBar({ def, params, q, svg, space }: ExportBarProps) {
         >
           Rapport CSV
         </Button>
+        {shareable && (
+          <Button size="sm" variant="ghost" asChild>
+            <Link to="/cad-3d" search={{ m: def.id, ...params, theta: q }}>
+              CAO à cette pose
+            </Link>
+          </Button>
+        )}
       </div>
     </div>
   );

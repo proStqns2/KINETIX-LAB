@@ -61,7 +61,7 @@ test('le canevas relie les nœuds et les exports sont relus', async ({ page }) =
 test('les sept vues filtrent l’affichage sans effacer le projet', async ({ page }) => {
   await page.goto('/sysml');
   const view = page.locator('#diagram-view');
-  await expect(view.locator('option')).toHaveCount(7);
+  await expect(view.locator('option')).toHaveCount(8);
   await page.getByRole('button', { name: 'Exigence', exact: true }).click();
   await page.getByRole('button', { name: 'Bloc', exact: true }).click();
   await view.selectOption('bdd');

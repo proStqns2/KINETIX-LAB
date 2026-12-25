@@ -10,6 +10,7 @@ import {
 import { Badge, Button } from '@kinetix/ui';
 import { AiPanel } from './ai-panel';
 import { EDGE_LABELS, NODE_LABELS } from './graph';
+import { SynchronizationPanel } from './synchronization';
 
 const SYSML_NODES: readonly LabNodeKind[] = [
   'requirement',
@@ -38,6 +39,8 @@ interface SidePanelProps {
   aiError: string | null;
   onSuggest: (prompt: string) => void;
   onApplyAi: () => void;
+  onSyncProject: (project: LabProject) => void;
+  onNotice: (text: string, tone?: 'ok' | 'danger') => void;
 }
 
 export function SidePanel({
@@ -55,6 +58,8 @@ export function SidePanel({
   aiError,
   onSuggest,
   onApplyAi,
+  onSyncProject,
+  onNotice,
 }: SidePanelProps) {
   const mode = project.projectMeta.mode;
   const kinds = mode === 'sysml' ? SYSML_NODES : mode === 'uml' ? UML_NODES : [...SYSML_NODES, ...UML_NODES];
@@ -114,6 +119,8 @@ export function SidePanel({
           </p>
         )}
       </section>
+
+      <SynchronizationPanel project={project} onProject={onSyncProject} onNotice={onNotice} />
 
       <section className="p-4" aria-labelledby="palette-title">
         <h2 id="palette-title" className="font-semibold text-lg">

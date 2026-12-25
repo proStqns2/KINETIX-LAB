@@ -17,9 +17,9 @@ const edge = (id: string, kind: LabEdge['kind'], source: string, target: string)
 });
 
 describe('vues du laboratoire', () => {
-  it('expose sept vues distinctes', () => {
-    expect(LAB_VIEWS).toHaveLength(7);
-    expect(new Set(LAB_VIEWS.map((view) => view.id)).size).toBe(7);
+  it('expose huit vues distinctes', () => {
+    expect(LAB_VIEWS).toHaveLength(8);
+    expect(new Set(LAB_VIEWS.map((view) => view.id)).size).toBe(8);
   });
 
   it('filtre la lecture sans modifier le projet complet', () => {

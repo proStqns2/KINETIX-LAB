@@ -1,4 +1,5 @@
 import { Button, Slider } from '@kinetix/ui';
+import { MATERIAL_DENSITIES } from '@/shared/cad/geometry';
 import type { CadPart, Vec3 } from '@/shared/cad/model';
 
 interface InspectorProps {
@@ -52,6 +53,12 @@ function VectorControls({
 }
 
 export function PartInspector({ part, onChange, onDuplicate, onRemove }: InspectorProps) {
+  const dimensions = part.dimensions ?? { width: 1, height: 1, depth: 1, radius: 0.5 };
+  const materialId = part.materialId ?? 'aluminium-6061';
+  const density = part.densityKgM3 ?? MATERIAL_DENSITIES[materialId] ?? 2700;
+  const changeDimension = (key: keyof typeof dimensions, value: number) => {
+    if (Number.isFinite(value) && value > 0) onChange({ dimensions: { ...dimensions, [key]: value } });
+  };
   return (
     <section aria-labelledby="piece-inspector" className="p-4">
       <h2 id="piece-inspector" className="font-semibold text-lg">
@@ -82,6 +89,51 @@ export function PartInspector({ part, onChange, onDuplicate, onRemove }: Inspect
           onChange={(event) => onChange({ color: event.currentTarget.value })}
         />
       </label>
+      <label className="mt-4 block text-sm" htmlFor="piece-material">
+        Matériau
+      </label>
+      <select
+        id="piece-material"
+        value={materialId}
+        className="mt-1 h-10 w-full rounded-md border border-line-strong bg-sunken px-2 text-ink"
+        onChange={(event) => {
+          const next = event.currentTarget.value;
+          onChange({ materialId: next, densityKgM3: MATERIAL_DENSITIES[next] ?? density });
+        }}
+      >
+        {Object.entries(MATERIAL_DENSITIES).map(([id, value]) => (
+          <option key={id} value={id}>
+            {id} · {value} kg/m³
+          </option>
+        ))}
+      </select>
+      <p className="mt-1 text-ink-muted text-xs">Densité utilisée : {density} kg/m³</p>
+      <fieldset className="mt-4">
+        <legend className="font-medium text-sm">Dimensions paramétriques (mm)</legend>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {(['width', 'height', 'depth', 'radius'] as const).map((key) => (
+            <label key={key} className="text-ink-muted text-xs">
+              {key === 'width'
+                ? 'Largeur'
+                : key === 'height'
+                  ? 'Hauteur'
+                  : key === 'depth'
+                    ? 'Profondeur'
+                    : 'Rayon'}
+              <input
+                type="number"
+                min="0.001"
+                step="0.1"
+                required
+                aria-label={`Dimension ${key}`}
+                value={dimensions[key]}
+                className="mt-1 h-9 w-full rounded-md border border-line-strong bg-sunken px-2 text-ink"
+                onChange={(event) => changeDimension(key, event.currentTarget.valueAsNumber)}
+              />
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <VectorControls
         label="Position"
         value={part.position}

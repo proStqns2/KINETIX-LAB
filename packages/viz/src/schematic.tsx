@@ -8,7 +8,9 @@ import {
 } from '@kinetix/domain-kinematics';
 import { solidColor } from '@kinetix/tokens';
 import { type Ref, useMemo } from 'react';
+import { Cartouche, type CartoucheData } from './cartouche';
 import { type LabelSpec, offsetAt, placeLabels } from './labels';
+import { DEFAULT_LAYERS, type LayerVisibility } from './layers';
 import { fitView, type Size, samplePoses } from './layout';
 import { SceneShape } from './symbols';
 
@@ -23,6 +25,8 @@ export interface SchematicProps extends Size {
   labels?: LabelMode;
   padding?: number;
   svgRef?: Ref<SVGSVGElement>;
+  layers?: LayerVisibility;
+  cartouche?: CartoucheData;
   /** Description lue par les lecteurs d'écran. */
   title: string;
 }
@@ -37,15 +41,20 @@ export function KinematicSchematic({
   labels = 'full',
   padding = 64,
   svgRef,
+  layers = DEFAULT_LAYERS,
+  cartouche,
   title,
 }: SchematicProps) {
   const poses = useMemo(() => samplePoses(def, params), [def, params]);
-  const view = useMemo(() => fitView(poses, { width, height }, padding), [poses, width, height, padding]);
+  const view = useMemo(
+    () => fitView(poses, { width, height }, padding + (cartouche && layers.cartouche ? 48 : 0)),
+    [poses, width, height, padding, cartouche, layers.cartouche],
+  );
   const specs = useMemo<LabelSpec[]>(() => {
-    if (labels === 'none') return [];
+    if (labels === 'none' || !layers.cotes) return [];
     const joints = poses[0]?.joints ?? [];
     return joints.map((j) => ({ joint: j.id, text: labels === 'full' ? `${j.id} ${jointLabel(j)}` : j.id }));
-  }, [poses, labels]);
+  }, [poses, labels, layers.cotes]);
   const driver = def.driver(params);
   const tracks = useMemo(
     () => placeLabels(poses, view, specs, driver.periodic),
@@ -54,13 +63,21 @@ export function KinematicSchematic({
   const progress = driver.max > driver.min ? (q - driver.min) / (driver.max - driver.min) : 0;
 
   const state = def.at(params, q);
-  const classColors = new Map(equivalenceClasses(state).map((group, i) => [group.id, solidColor(i)]));
+  const classColors = layers.classes
+    ? new Map(equivalenceClasses(state).map((group, i) => [group.id, solidColor(i)]))
+    : new Map<string, string>();
   const colors = new Map(
     state.bodies.map((body) => [body.id, classColors.get(body.classId ?? body.id) ?? solidColor(0)]),
   );
   const types = new Map(state.joints.map((j) => [j.id, j.type]));
   const anchors = new Map<string, P2>();
   for (const e of state.scene) if ('joint' in e) anchors.set(e.joint, view.project(e.at));
+  const visibleScene = state.scene.filter((element) => {
+    if (element.kind === 'trace') return layers.traces;
+    if ('joint' in element)
+      return element.kind === 'shaft' || element.kind === 'screw' ? layers.axes : layers.liaisons;
+    return layers.solides;
+  });
 
   return (
     <svg
@@ -71,7 +88,7 @@ export function KinematicSchematic({
       role="img"
       aria-label={title}
     >
-      {state.scene.map((element, i) => (
+      {visibleScene.map((element, i) => (
         <SceneShape
           // biome-ignore lint/suspicious/noArrayIndexKey: la scène garde le même ordre à chaque pose
           key={i}
@@ -109,6 +126,9 @@ export function KinematicSchematic({
           </text>
         );
       })}
+      {cartouche && layers.cartouche && (
+        <Cartouche data={cartouche} x={8} y={height - 74} width={width - 16} />
+      )}
     </svg>
   );
 }

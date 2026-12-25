@@ -29,6 +29,12 @@ const sparkSearch = (raw: Record<string, unknown>): SparkSearch => {
   const space = requestedSpace && requestedSpace !== def.space ? requestedSpace : undefined;
   return { m: def.id, ...params, ...(space ? { space } : {}) };
 };
+const cadSearch = (raw: Record<string, unknown>): SparkSearch => {
+  const base = sparkSearch(raw);
+  if (!base.m) return {};
+  const theta = Number(raw.theta);
+  return { ...base, ...(raw.theta !== undefined && Number.isFinite(theta) ? { theta } : {}) };
+};
 const idSearch = (raw: Record<string, unknown>): { id?: string } =>
   typeof raw.id === 'string' ? { id: raw.id } : {};
 
@@ -82,6 +88,7 @@ const modeling = createRoute({
 const cad3d = createRoute({
   getParentRoute: () => root,
   path: '/cad-3d',
+  validateSearch: cadSearch,
   component: lazyRouteComponent(() => import('./features/cad-3d/page')),
 });
 const ide3d = createRoute({

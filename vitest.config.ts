@@ -6,6 +6,7 @@ export default defineConfig({
       'packages/**/*.test.ts',
       'services/**/*.test.ts',
       'apps/**/*.test.ts',
+      'apps/**/*.test.tsx',
       'tests/unit/**/*.test.ts',
     ],
     environment: 'node',

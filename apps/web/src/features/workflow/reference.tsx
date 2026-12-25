@@ -20,7 +20,11 @@ export function ReferenceNav() {
         <Link
           key={link.to}
           to={link.to}
-          aria-current={path === link.to ? 'page' : undefined}
+          aria-current={
+            path === '/system-design/modeling-agents' && link.to === '/system-design/modeling-agents'
+              ? 'page'
+              : undefined
+          }
           className="rounded-md px-3 py-2 text-ink-muted text-sm hover:bg-elevated hover:text-ink aria-[current=page]:bg-elevated aria-[current=page]:text-ink"
         >
           {link.label}

@@ -49,7 +49,7 @@ export function Webhook({ agent }: { agent: Workflow }) {
       <p className="text-ink-muted">
         Le même workflow, exécuté par le serveur. Accès public, limité à 10 appels par minute et par adresse.
       </p>
-      <pre className="mt-4 overflow-x-auto rounded-md bg-sunken p-4 font-mono text-sm leading-relaxed">
+      <pre className="modeling-scroll mt-4 overflow-auto rounded-md bg-sunken p-4 font-mono text-sm leading-relaxed">
         {command}
       </pre>
       <div className="mt-3 flex flex-wrap gap-2">

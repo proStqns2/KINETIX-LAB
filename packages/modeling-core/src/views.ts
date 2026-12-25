@@ -59,6 +59,13 @@ export const LAB_VIEWS = [
     nodeKinds: ['umlState', 'state'],
     edgeKinds: ['transition', 'generalization'],
   },
+  {
+    id: 'parametres',
+    label: 'Paramètres',
+    description: 'Exigences, blocs, contraintes et relations paramétriques.',
+    nodeKinds: ['requirement', 'block', 'interfaceBlock', 'valueType', 'constraintBlock'],
+    edgeKinds: ['satisfy', 'verify', 'deriveReqt', 'refine', 'trace', 'binding', 'association', 'flow'],
+  },
 ] as const satisfies readonly LabViewDefinition[];
 
 export type LabView = (typeof LAB_VIEWS)[number]['id'];

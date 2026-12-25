@@ -4,9 +4,9 @@ const INTRO_KEY = 'kinetix-spark-intro-seen';
 export function shouldShowIntro(): boolean {
   if (typeof window === 'undefined') return false;
   if (new URLSearchParams(window.location.search).get('intro') === '1') return true;
-  return sessionStorage.getItem(INTRO_KEY) !== 'seen';
+  return localStorage.getItem(INTRO_KEY) !== 'seen' && sessionStorage.getItem(INTRO_KEY) !== 'seen';
 }
 
 export function markIntroSeen(): void {
-  sessionStorage.setItem(INTRO_KEY, 'seen');
+  localStorage.setItem(INTRO_KEY, 'seen');
 }

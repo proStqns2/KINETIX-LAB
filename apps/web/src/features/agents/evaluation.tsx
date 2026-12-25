@@ -55,7 +55,9 @@ export function Evaluation({ agent }: { agent: Workflow }) {
                     <td className="py-2.5 pr-4">
                       <Badge tone={r.ok ? 'ok' : 'danger'}>{r.ok ? 'Conforme' : 'Écart'}</Badge>
                     </td>
-                    <td className="py-2.5 text-right font-mono tnum">{formatMs(r.ms)}</td>
+                    <td className="py-2.5 text-right font-mono tnum whitespace-nowrap tabular-nums">
+                      {formatMs(r.ms)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

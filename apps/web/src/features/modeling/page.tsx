@@ -267,6 +267,8 @@ export default function ModelingPage() {
           aiError={aiError}
           onSuggest={requestAi}
           onApplyAi={applyAi}
+          onSyncProject={setProject}
+          onNotice={announce}
         />
       </aside>
 

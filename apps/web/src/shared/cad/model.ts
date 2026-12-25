@@ -7,6 +7,13 @@ const vector = z.tuple([z.number(), z.number(), z.number()]);
 const identifier = z.string().check(z.regex(/^[A-Za-z0-9_-]{1,48}$/));
 const color = z.string().check(z.regex(/^#[0-9A-Fa-f]{6}$/));
 
+export const CadDimensionsSchema = z.object({
+  width: z.number().check(z.positive()),
+  height: z.number().check(z.positive()),
+  depth: z.number().check(z.positive()),
+  radius: z.number().check(z.positive()),
+});
+
 export const CadPartSchema = z.object({
   id: identifier,
   name: z.string().check(z.trim(), z.minLength(1), z.maxLength(60)),
@@ -15,6 +22,13 @@ export const CadPartSchema = z.object({
   rotation: vector,
   scale: vector,
   color,
+  /** Propriétés optionnelles pour lire aussi les modèles CAO antérieurs. */
+  dimensions: z.optional(CadDimensionsSchema),
+  materialId: z.optional(z.string().check(z.minLength(1), z.maxLength(60))),
+  densityKgM3: z.optional(z.number().check(z.positive())),
+  visible: z.optional(z.boolean()),
+  suppressed: z.optional(z.boolean()),
+  explode: z.optional(z.number()),
 });
 
 export const CadModelSchema = z.object({
@@ -82,7 +96,21 @@ export function createPart(kind: PrimitiveKind, parts: readonly CadPart[]): CadP
     cylinder: '#f59e0b',
     sphere: '#a78bfa',
   };
-  return part(id, `${labels[kind]} ${number}`, kind, [0, 0.5, 0], [0, 0, 0], [1, 1, 1], colors[kind]);
+  const dimensions =
+    kind === 'box'
+      ? { width: 40, height: 24, depth: 30, radius: 16 }
+      : kind === 'cylinder'
+        ? { width: 32, height: 24, depth: 32, radius: 16 }
+        : { width: 32, height: 32, depth: 32, radius: 16 };
+  return {
+    ...part(id, `${labels[kind]} ${number}`, kind, [0, 0.5, 0], [0, 0, 0], [1, 1, 1], colors[kind]),
+    dimensions,
+    materialId: 'aluminium-6061',
+    densityKgM3: 2700,
+    visible: true,
+    suppressed: false,
+    explode: 0,
+  };
 }
 
 export function modelStats(model: CadModel): { parts: number; vertices: number } {

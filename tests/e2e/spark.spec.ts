@@ -70,6 +70,48 @@ test('SVG, PNG et TikZ produisent de vrais fichiers', async ({ page }) => {
   expect(tikz.bytes.toString('utf8')).toMatch(/\\begin\{tikzpicture\}[\s\S]+\\end\{tikzpicture\}/);
 });
 
+test('le dossier d’étude JSON et CSV contient les valeurs recalculées', async ({ page }) => {
+  await page.goto('/spark?m=bielle-manivelle&r=45&l=140');
+  const json = await saved(page, 'Rapport JSON');
+  const report = JSON.parse(json.bytes.toString('utf8'));
+  expect(report.format).toBe('kinetix-spark-report');
+  expect(report.parameters).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ id: 'r', value: 45, unit: 'mm' }),
+      expect.objectContaining({ id: 'l', value: 140, unit: 'mm' }),
+    ]),
+  );
+  expect(report.mobility).toMatchObject({ m: 1, h: 0 });
+  expect(report.pose.outputs.length).toBeGreaterThanOrEqual(2);
+
+  const csv = await saved(page, 'Rapport CSV');
+  expect(csv.bytes.toString('utf8')).toContain('Rayon de manivelle');
+  expect(csv.bytes.toString('utf8')).toContain('Contacts cinématiques');
+
+  await page.getByText("Dans l'espace", { exact: true }).click();
+  const spatial = await saved(page, 'Rapport JSON');
+  expect(JSON.parse(spatial.bytes.toString('utf8')).analysisSpace).toBe('spatial');
+});
+
+test('cinq mécanismes représentatifs dessinent et calculent sans erreur navigateur', async ({ page }) => {
+  const mechanisms = [
+    ['bielle-manivelle', 'Bielle-manivelle'],
+    ['quatre-barres', 'Quatre barres'],
+    ['bras-3r', 'Bras robot 3R'],
+    ['train-epicycloidal', 'Train épicycloïdal'],
+    ['plateforme-guillesee', 'Plateforme à double glissière'],
+  ] as const;
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  for (const [id, name] of mechanisms) {
+    await page.goto(`/spark?m=${id}`);
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    await expect(page.locator('section[aria-label="Schéma"] svg').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Rapport JSON', exact: true })).toBeEnabled();
+  }
+  expect(errors).toEqual([]);
+});
+
 test('la recherche isostatique retourne un résultat calculé dans le worker', async ({ page }) => {
   await page.goto('/spark?m=bielle-manivelle');
   await page.getByRole('button', { name: 'Chercher', exact: true }).click();

@@ -89,7 +89,7 @@ export default function SparkPage() {
             svgRef={svg}
             className="h-[20rem] sm:h-[28rem] xl:h-[calc(100dvh-21rem)] xl:min-h-[26rem]"
           >
-            {(q) => <ExportBar def={def} params={params} q={q} svg={svg} />}
+            {(q) => <ExportBar def={def} params={params} q={q} svg={svg} space={space} />}
           </MechanismStage>
         </section>
 

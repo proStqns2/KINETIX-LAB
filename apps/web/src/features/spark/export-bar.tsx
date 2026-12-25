@@ -1,18 +1,20 @@
-import type { MechanismDef, Params } from '@kinetix/domain-kinematics';
+import type { MechanismDef, Params, Space } from '@kinetix/domain-kinematics';
 import { Button } from '@kinetix/ui';
 import type { RefObject } from 'react';
 import { copyText, download } from '@/lib/download';
 import { formatValue } from '@/lib/format';
 import { useLab } from '@/store/lab';
+import { sparkReport, sparkReportCsv } from './report';
 
 interface ExportBarProps {
   def: MechanismDef;
   params: Params;
   q: number;
   svg: RefObject<SVGSVGElement | null>;
+  space: Space;
 }
 
-export function ExportBar({ def, params, q, svg }: ExportBarProps) {
+export function ExportBar({ def, params, q, svg, space }: ExportBarProps) {
   const notify = useLab((s) => s.notify);
   const shareable = useLab((s) => !('spec' in s.model));
   if (def.check(params)) return null;
@@ -95,6 +97,31 @@ export function ExportBar({ def, params, q, svg }: ExportBarProps) {
           onClick={share}
         >
           Copier le lien
+        </Button>
+        <Button
+          size="sm"
+          onClick={() =>
+            guard('Rapport JSON', () => {
+              const report = sparkReport(def, params, q, { space });
+              download(`${JSON.stringify(report, null, 2)}\n`, `${def.id}-rapport.json`, 'application/json');
+            })
+          }
+        >
+          Rapport JSON
+        </Button>
+        <Button
+          size="sm"
+          onClick={() =>
+            guard('Rapport CSV', () => {
+              download(
+                sparkReportCsv(sparkReport(def, params, q, { space })),
+                `${def.id}-rapport.csv`,
+                'text/csv',
+              );
+            })
+          }
+        >
+          Rapport CSV
         </Button>
       </div>
     </div>

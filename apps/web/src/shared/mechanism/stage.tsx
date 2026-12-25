@@ -165,7 +165,7 @@ function Transport({ def, params, playback }: { def: MechanismDef; params: Param
         {playback.playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
       </Button>
       <Button size="sm" variant="ghost" aria-label="Réinitialiser la simulation" onClick={playback.reset}>
-        Reset
+        Réinitialiser
       </Button>
       <Button size="sm" variant="ghost" onClick={() => playback.step(-delta)}>
         {stepLabel('−')}

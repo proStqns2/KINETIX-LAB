@@ -181,17 +181,22 @@ export function IsoEditor({
             variant="ghost"
             disabled={entry.available === 'soon'}
             title={entry.note}
-            aria-label={`Choisir ${entry.label}`}
+            aria-label={`Choisir ${entry.label} ${entry.code}${entry.available === 'soon' ? ' bientôt' : ''}`}
             className="h-auto min-h-16 flex-col items-start gap-1 whitespace-normal px-2 py-2 text-left"
             onClick={() => choose(entry)}
           >
             <span className="flex w-full items-center gap-2">
               <Glyph entry={entry} />
               <span>{entry.label}</span>
-            </span>
+            </span>{' '}
             <span className="flex items-center gap-1 text-xs text-ink-muted">
               {entry.code}
-              {entry.available === 'soon' && <Badge tone="neutral">bientôt</Badge>}
+              {entry.available === 'soon' && (
+                <>
+                  {' '}
+                  <Badge tone="neutral">bientôt</Badge>
+                </>
+              )}
             </span>
           </Button>
         ))}

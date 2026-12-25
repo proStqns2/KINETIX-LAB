@@ -290,10 +290,7 @@ export function validateProject(project: LabProject, exercise?: LabExercise | nu
     const passed = rule ? (objective.expectation === 'absent' ? observed === 0 : observed > 0) : false;
     return { ...objective, passed, observed };
   });
-  const score =
-    project.nodes.length === 0 && project.edges.length === 0
-      ? { ...complianceScore(objectives), label: 'N/A — modèle vide' }
-      : complianceScore(objectives);
+  const score = complianceScore(objectives);
   const valid =
     diagnostics.every((item) => item.severity !== 'error') && objectives.every((item) => item.passed);
   return {

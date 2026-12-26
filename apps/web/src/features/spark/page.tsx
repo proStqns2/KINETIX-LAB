@@ -8,6 +8,7 @@ import { useModel } from '@/shared/mechanism/use-model';
 import { useLab } from '@/store/lab';
 import { Analysis } from './analysis';
 import { SparkAssistant } from './assistant';
+import { SparkLogo } from './brand';
 import { Dimensions } from './dimensions';
 import {
   type JointOverrides,
@@ -116,7 +117,10 @@ export default function SparkPage() {
           aria-label="Énoncé"
           className="flex flex-col gap-4 p-4 sm:p-5 lg:row-span-2 lg:border-line lg:border-r xl:row-span-1"
         >
-          <h1 className="font-bold font-wide text-2xl">SI-Spark</h1>
+          <div className="flex items-center gap-3">
+            <SparkLogo />
+            <h1 className="font-bold font-wide text-2xl">SI-Spark</h1>
+          </div>
           <SparkAssistant />
           <Suspense
             fallback={

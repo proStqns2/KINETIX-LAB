@@ -59,6 +59,7 @@ test('l’intro plein écran se ferme et se rejoue', async ({ page }) => {
   const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
   const introBox = await dialog.boundingBox();
   expect(introBox).toMatchObject({ x: 0, y: 0, ...viewport });
+  await expect(dialog.locator('img[src="/brand/si-spark-logo.png"]')).toBeVisible();
   await expect(dialog.getByRole('heading', { name: /SI-Spark/ })).toBeVisible();
   await dialog.getByRole('button', { name: /Entrer dans SI-Spark/ }).click();
   await expect(dialog).toHaveCount(0);

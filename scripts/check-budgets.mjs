@@ -8,11 +8,26 @@ const manifest = JSON.parse(readFileSync(`${DIST}/.vite/manifest.json`, 'utf8'))
 const KB = 1024;
 const size = (file) => gzipSync(readFileSync(`${DIST}/${file}`), { level: 9 }).length;
 
+/** Retrouve aussi les entrées lazy nommées `_page-…` quand Vite omet leur façade source. */
+const resolveEntry = (key) => {
+  if (manifest[key]) return key;
+  if (!key.startsWith('src/') || !key.includes('/')) return key;
+  const directory = key.slice(0, key.lastIndexOf('/'));
+  const candidates = Object.keys(manifest).filter(
+    (candidate) =>
+      !manifest[candidate].isEntry &&
+      (manifest[candidate].dynamicImports ?? []).some((next) => next.startsWith(`${directory}/`)),
+  );
+  return candidates.length === 1 ? candidates[0] : key;
+};
+
 /** Fichiers chargés par une entrée : ses imports statiques, pas ses imports à la demande. */
 function closure(key, seen = new Set()) {
-  if (seen.has(key)) return seen;
-  seen.add(key);
-  for (const next of manifest[key]?.imports ?? []) closure(next, seen);
+  const resolved = resolveEntry(key);
+  if (!manifest[resolved]) throw new Error(`Entrée Vite introuvable : ${key}`);
+  if (seen.has(resolved)) return seen;
+  seen.add(resolved);
+  for (const next of manifest[resolved]?.imports ?? []) closure(next, seen);
   return seen;
 }
 const weigh = (...keys) => {

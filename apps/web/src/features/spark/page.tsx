@@ -3,11 +3,12 @@ import { Button, Segmented } from '@kinetix/ui';
 import { DEFAULT_LAYERS, type LayerVisibility, type ProjectionKind } from '@kinetix/viz';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { PromptForm } from '@/shared/mechanism/prompt';
 import { MechanismStage, type StageView } from '@/shared/mechanism/stage';
 import { useModel } from '@/shared/mechanism/use-model';
 import { useLab } from '@/store/lab';
 import { Analysis } from './analysis';
+import { SparkAssistant } from './assistant';
+import { SparkLogo } from './brand';
 import { Dimensions } from './dimensions';
 import {
   type JointOverrides,
@@ -28,9 +29,6 @@ const VIEWS = [
 ] as const;
 
 const SparkIntro = lazy(() => import('./intro'));
-const Verdict = lazy(() =>
-  import('@/shared/mechanism/verdict').then((module) => ({ default: module.Verdict })),
-);
 const IsoEditor = lazy(() => import('./iso-editor').then((module) => ({ default: module.IsoEditor })));
 const ExportBar = lazy(() => import('./export-bar').then((module) => ({ default: module.ExportBar })));
 
@@ -119,8 +117,11 @@ export default function SparkPage() {
           aria-label="Énoncé"
           className="flex flex-col gap-4 p-4 sm:p-5 lg:row-span-2 lg:border-line lg:border-r xl:row-span-1"
         >
-          <h1 className="font-bold font-wide text-2xl">SI-Spark</h1>
-          <PromptForm label="Décrivez un mécanisme, ou modifiez celui affiché" />
+          <div className="flex items-center gap-3">
+            <SparkLogo />
+            <h1 className="font-bold font-wide text-2xl">SI-Spark</h1>
+          </div>
+          <SparkAssistant />
           <Suspense
             fallback={
               <p role="status" className="text-ink-muted text-sm">
@@ -139,9 +140,6 @@ export default function SparkPage() {
               }}
               onNotice={notify}
             />
-          </Suspense>
-          <Suspense fallback={null}>
-            <Verdict />
           </Suspense>
           <div className="max-lg:hidden">
             <Dimensions def={editedDef} params={params} />

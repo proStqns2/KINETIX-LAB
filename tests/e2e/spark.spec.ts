@@ -22,7 +22,10 @@ test("depuis l'accueil, une phrase trace le schéma sans appeler l'IA", async ({
 
 test('les dimensions de la phrase arrivent dans les réglages et dans l’adresse', async ({ page }) => {
   await page.goto('/spark');
+  const assistant = page.getByRole('region', { name: 'Assistant de génération' });
+  await expect(assistant).toBeVisible();
   await page.getByRole('button', { name: EXAMPLE }).click();
+  await expect(assistant.locator('p').filter({ hasText: 'Dernier énoncé' })).toContainText(EXAMPLE);
   await expect(page).toHaveURL(/m=bielle-manivelle.*r=45.*l=140/);
   await page.reload();
   await expect(page).toHaveURL(/r=45.*l=140/);
@@ -53,6 +56,10 @@ test('l’intro plein écran se ferme et se rejoue', async ({ page }) => {
   await page.goto('/spark?intro=1');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
+  const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  const introBox = await dialog.boundingBox();
+  expect(introBox).toMatchObject({ x: 0, y: 0, ...viewport });
+  await expect(dialog.locator('img[src="/brand/si-spark-logo.png"]')).toBeVisible();
   await expect(dialog.getByRole('heading', { name: /SI-Spark/ })).toBeVisible();
   await dialog.getByRole('button', { name: /Entrer dans SI-Spark/ }).click();
   await expect(dialog).toHaveCount(0);

@@ -1,7 +1,7 @@
 import { Button, Dialog } from '@kinetix/ui';
 import { ArrowRight } from 'lucide-react';
-import { BrandMark } from '@/app/brand-mark';
 import { MEDIA, mediaUrl } from '@/lib/media';
+import { SparkLogo } from './brand';
 
 const background = mediaUrl(MEDIA.sparkIntro);
 
@@ -22,7 +22,7 @@ export default function SparkIntro({ open, onClose }: IntroProps) {
       layout="fullscreen"
       backgroundImage={background ?? undefined}
     >
-      <div className="relative isolate flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center overflow-hidden px-6 py-10 text-center">
+      <div className="relative isolate flex min-h-full flex-1 flex-col items-center justify-center overflow-hidden px-6 py-10 text-center">
         {background && (
           <>
             <div aria-hidden="true" className="absolute inset-0 bg-canvas/45" />
@@ -37,7 +37,7 @@ export default function SparkIntro({ open, onClose }: IntroProps) {
           </>
         )}
         <div className="relative z-10 flex flex-col items-center">
-          <BrandMark className="size-24" />
+          <SparkLogo className="size-24 rounded-2xl p-2 shadow-lg" />
           <p className="mt-5 font-bold font-wide tracking-tight text-ink-muted">KINETIX LAB</p>
           <h2 className="mt-3 max-w-3xl font-extrabold font-wide text-[clamp(2rem,5vw,4rem)] leading-tight">
             SI-Spark, du dessin au calcul.

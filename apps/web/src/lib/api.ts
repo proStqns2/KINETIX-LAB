@@ -1,3 +1,4 @@
+import { type ModuleCatalog, ModuleCatalogSchema } from '@kinetix/lab-registry/contracts';
 import { AiHealth, type SparkImage, SparkResponse, VersionInfo } from '@kinetix/spark-core';
 import type * as z from 'zod/mini';
 
@@ -40,6 +41,8 @@ export const fetchHealth = (): Promise<AiHealth> => {
 };
 
 export const fetchVersion = (): Promise<VersionInfo> => getJson('/api/version', VersionInfo);
+
+export const fetchModules = (): Promise<ModuleCatalog> => getJson('/api/modules', ModuleCatalogSchema);
 
 const UNAVAILABLE: Partial<Record<AiHealth['state'], string>> = {
   not_configured: "l'IA serveur n'est pas configurée (aucune clé côté serveur).",

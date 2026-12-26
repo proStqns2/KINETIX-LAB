@@ -197,7 +197,11 @@ importers:
 
   packages/domain-kinematics: {}
 
-  packages/lab-registry: {}
+  packages/lab-registry:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/modeling-core:
     dependencies:
@@ -254,6 +258,9 @@ importers:
       '@kinetix/domain-kinematics':
         specifier: workspace:*
         version: link:../../packages/domain-kinematics
+      '@kinetix/lab-registry':
+        specifier: workspace:*
+        version: link:../../packages/lab-registry
       '@kinetix/modeling-core':
         specifier: workspace:*
         version: link:../../packages/modeling-core

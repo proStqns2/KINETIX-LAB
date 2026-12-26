@@ -5,10 +5,11 @@ const GUIDE_X = 120;
 
 /** Plateau guidé par deux glissières parallèles : un exemple de redondance cinématique. */
 export const plateformeGuillesee: MechanismDef = {
-  id: 'plateforme-guillesee',
+  id: 'plateforme-double-glissiere',
   name: 'Plateforme à double glissière',
   summary: 'Plateforme guidée par deux glissières parallèles : mobilité utile et redondance calculée.',
   aliases: [
+    'plateforme-guillesee',
     'plateforme guillesee',
     'plateforme a double glissiere',
     'double glissiere',

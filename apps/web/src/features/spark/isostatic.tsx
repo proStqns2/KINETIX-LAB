@@ -132,7 +132,7 @@ export function Isostatic({ def, params }: { def: MechanismDef; params: Params }
         </p>
       )}
       {current ? (
-        <Found {...current} />
+        <Found result={current.result} ms={current.ms} />
       ) : (
         !busy && (
           <Button size="sm" className="mt-3" onClick={run}>
@@ -144,7 +144,7 @@ export function Isostatic({ def, params }: { def: MechanismDef; params: Params }
   );
 }
 
-function Found({ result, ms }: Search) {
+function Found({ result, ms }: { result: IsostaticResult; ms: number }) {
   const { initial, proposals, tested, truncated } = result;
   if (initial.h === 0) return <p className="mt-3 text-ok text-sm">Déjà isostatique dans l’espace : h = 0.</p>;
   const scope = `${plural(tested, 'combinaison recalculée', 'combinaisons recalculées')}${ms > 0 ? ` en ${formatMs(ms)}` : ''}${truncated ? ', recherche interrompue avant la fin' : ''}.`;

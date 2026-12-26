@@ -16,7 +16,7 @@ const LABELS: Record<AiHealth['state'], [string, Tone]> = {
 };
 
 export const describeHealth = (s: HealthState): [string, Tone] => {
-  if (s.kind === 'loading') return ['IA : lecture…', 'neutral'];
+  if (s.kind === 'loading') return ['IA non vérifiée', 'warn'];
   if (s.kind === 'error') return ['API injoignable', 'danger'];
   return LABELS[s.health.state];
 };

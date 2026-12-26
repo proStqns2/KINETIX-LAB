@@ -52,6 +52,9 @@ export default function IdePage() {
   const select = useCad((state) => state.select);
   const setModel = useCad((state) => state.setModel);
   const [language, setLanguage] = useState<EditorLanguage>(openCad ? 'scad' : 'json');
+  const [runExampleOnMount] = useState(
+    () => typeof localStorage === 'undefined' || localStorage.getItem('kinetix-cad-model') === null,
+  );
   const [codes, setCodes] = useState(() => ({ json: modelCode(model), scad: OPENSCAD_EXAMPLE }));
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -185,7 +188,7 @@ export default function IdePage() {
   const stats = modelStats(model);
 
   useEffect(() => {
-    if (!openCad) return;
+    if (!openCad || !runExampleOnMount) return;
     try {
       const parsed = parseScadModel(OPENSCAD_EXAMPLE);
       setModel(parsed);
@@ -195,7 +198,7 @@ export default function IdePage() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
-  }, [openCad, setModel]);
+  }, [openCad, runExampleOnMount, setModel]);
 
   const editorSection = (
     <section

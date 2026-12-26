@@ -150,6 +150,14 @@ const settings = createRoute({
   path: '/settings',
   component: lazyRouteComponent(() => import('./features/settings/page')),
 });
+const workbench = createRoute({
+  getParentRoute: () => root,
+  path: '/workbench',
+  validateSearch: (raw: Record<string, unknown>): { project?: string } => ({
+    ...(typeof raw.project === 'string' ? { project: raw.project } : {}),
+  }),
+  component: lazyRouteComponent(() => import('./features/workbench/page')),
+});
 const SoonPage = lazyRouteComponent(() => import('./features/soon/page'));
 const upcoming = SOON.map((m) =>
   createRoute({ getParentRoute: () => root, path: m.path, component: SoonPage }),
@@ -175,6 +183,7 @@ export const router = createRouter({
     tp,
     exports,
     settings,
+    workbench,
     ...upcoming,
   ]),
   defaultPreload: 'intent',

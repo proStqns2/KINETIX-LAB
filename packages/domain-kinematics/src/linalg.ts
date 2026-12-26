@@ -23,6 +23,13 @@ export class Matrix {
   column(c: number): Float64Array {
     return this.data.slice(c * this.rows, (c + 1) * this.rows);
   }
+  transpose(): Matrix {
+    const out = new Matrix(this.cols, this.rows);
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) out.set(c, r, this.get(r, c));
+    }
+    return out;
+  }
   multiply(o: Matrix): Matrix {
     const out = new Matrix(this.rows, o.cols);
     for (let c = 0; c < o.cols; c++) {

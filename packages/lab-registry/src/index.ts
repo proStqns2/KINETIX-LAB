@@ -39,6 +39,13 @@ const CANVAS = '/system-design/modeling-agents';
 /** Source unique de la navigation, de la palette Ctrl+K et des pages « bientôt ». */
 export const MODULES: readonly LabModule[] = [
   ready(SPARK, 'SI-Spark', "D'une phrase au schéma cinématique, avec m et h calculés.", 'M0', 'calcul'),
+  ready(
+    '/workbench',
+    'Work & Build',
+    'Un KinetixProject partagé : spécifier, modéliser, construire, asservir et valider.',
+    'M0',
+    'conception',
+  ),
   ready('/agents', 'Agents', 'Cinq agents à interroger, évaluer et appeler par webhook.'),
   ready(
     CANVAS,

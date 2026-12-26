@@ -1,8 +1,9 @@
-import { CONTROL_PRESETS, type ControlConfig, DEFAULT_CONTROL_CONFIG } from '@kinetix/science-core/control';
+import { CONTROL_PRESETS, type ControlConfig } from '@kinetix/science-core/control';
 import { Badge, Button } from '@kinetix/ui';
 import { useMemo, useState } from 'react';
 import { frequencyValue, scientific } from '@/shared/science/format';
 import { NumberField } from '@/shared/science/number-field';
+import { useProject } from '@/store/project';
 import { FrequencyCharts, NyquistChart, TimeResponseChart } from './control-charts';
 import { useControlAnalysis } from './use-control-analysis';
 
@@ -33,8 +34,10 @@ function Metric({ label, value, unit }: { label: string; value: string; unit?: s
 }
 
 export function ControlWorkspace() {
-  const [config, setConfig] = useState<ControlConfig>({ ...DEFAULT_CONTROL_CONFIG });
-  const [presetId, setPresetId] = useState<PresetSelection>(DEFAULT_CONTROL_CONFIG.system);
+  const config = useProject((state) => state.project.models.control);
+  const setControl = useProject((state) => state.setControl);
+  const [customPreset, setCustomPreset] = useState(false);
+  const presetId: PresetSelection = customPreset ? 'custom' : config.system;
   const [view, setView] = useState<'time' | 'frequency' | 'compare'>('time');
   const [comparison, setComparison] = useState<ControlConfig | null>(null);
   const analysis = useControlAnalysis(config);
@@ -46,14 +49,14 @@ export function ControlWorkspace() {
   const selectedPreset = CONTROL_PRESETS.find((item) => item.id === config.system);
 
   const update = <K extends keyof ControlConfig>(key: K, value: ControlConfig[K]) => {
-    setConfig((current) => ({ ...current, [key]: value }));
-    setPresetId('custom');
+    setControl({ ...config, [key]: value });
+    setCustomPreset(true);
   };
   const choosePreset = (id: ControlConfig['system']) => {
     const preset = CONTROL_PRESETS.find((item) => item.id === id);
     if (!preset) return;
-    setConfig({ ...preset.config });
-    setPresetId(id);
+    setControl({ ...preset.config });
+    setCustomPreset(false);
   };
   const storeComparison = () => {
     setComparison({ ...config });
@@ -89,7 +92,7 @@ export function ControlWorkspace() {
             value={presetId}
             onChange={(event) => {
               const value = event.currentTarget.value;
-              if (value === 'custom') setPresetId('custom');
+              if (value === 'custom') setCustomPreset(true);
               else choosePreset(value as ControlConfig['system']);
             }}
             className="mt-2 h-11 w-full rounded-md border border-line-strong bg-sunken px-3 text-sm text-ink"
@@ -102,7 +105,9 @@ export function ControlWorkspace() {
             <option value="custom">Réglage personnalisé</option>
           </select>
           <p className="mt-2 font-mono text-xs tnum text-ink-muted">
-            {selectedPreset?.description ?? 'Paramètres modifiés manuellement.'}
+            {customPreset
+              ? 'Paramètres modifiés manuellement.'
+              : (selectedPreset?.description ?? 'Paramètres du projet.')}
           </p>
 
           <div className="mt-5 grid gap-4">

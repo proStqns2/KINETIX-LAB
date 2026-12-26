@@ -133,6 +133,38 @@ export const SparkResponse = z.discriminatedUnion('ok', [
 ]);
 export type SparkResponse = z.infer<typeof SparkResponse>;
 
+/** Contrat d’un diagnostic optionnel : le contexte deterministic reste une donnée, jamais une instruction. */
+export const ProjectDiagnosticRequest = z.object({
+  prompt: z.string().check(z.trim(), z.minLength(3), z.maxLength(1500)),
+  context: z.string().check(z.maxLength(4000)),
+});
+export type ProjectDiagnosticRequest = z.infer<typeof ProjectDiagnosticRequest>;
+
+const diagnosticTextShape = {
+  message: z.string().check(z.minLength(1), z.maxLength(4000)),
+  suggestions: z.array(z.string().check(z.minLength(1), z.maxLength(500))).check(z.maxLength(8)),
+};
+export const ProjectDiagnosticText = z.object(diagnosticTextShape);
+export type ProjectDiagnosticText = z.infer<typeof ProjectDiagnosticText>;
+export const ProjectDiagnosticResponse = z.discriminatedUnion('ok', [
+  z.object({ ok: z.literal(true), ...diagnosticTextShape, attempts: z.number(), latencyMs: z.number() }),
+  z.object({
+    ok: z.literal(false),
+    reason: z.enum(AI_FAILURES),
+    message: z.string(),
+    upstreamStatus: z.nullable(z.number()),
+    attempts: z.number(),
+    latencyMs: z.number(),
+  }),
+]);
+export type ProjectDiagnosticResponse = z.infer<typeof ProjectDiagnosticResponse>;
+
+export const projectDiagnosticJsonSchema = (): unknown => {
+  const schema = z.toJSONSchema(ProjectDiagnosticText) as Record<string, unknown>;
+  delete schema.$schema;
+  return schema;
+};
+
 export const TelemetryEntry = z.object({
   at: z.string(),
   provider: z.string(),

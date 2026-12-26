@@ -9,7 +9,8 @@ const VARIANTS: Record<Variant, string> = {
   primary:
     'bg-accent-fill text-on-accent hover:bg-accent-fill-hover disabled:hover:bg-elevated disabled:bg-elevated',
   secondary: 'border border-line-strong bg-surface text-ink hover:bg-elevated disabled:border-line',
-  ghost: 'text-ink-muted hover:bg-elevated hover:text-ink disabled:bg-transparent disabled:opacity-50',
+  ghost:
+    'bg-transparent text-ink-muted hover:bg-elevated hover:text-ink disabled:bg-transparent disabled:opacity-50',
 };
 const SIZES: Record<Size, string> = {
   md: 'h-11 px-4 text-[0.9375rem]',

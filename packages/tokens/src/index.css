@@ -48,6 +48,21 @@
   ::before,
   ::after {
     border-color: var(--k-line);
+    scrollbar-width: thin;
+    scrollbar-color: var(--k-line-strong) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--k-line-strong);
+    background-clip: padding-box;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {

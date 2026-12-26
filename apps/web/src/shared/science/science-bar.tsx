@@ -1,11 +1,11 @@
 import { Button } from '@kinetix/ui';
-import { Search } from 'lucide-react';
 import { useLab } from '@/store/lab';
 
 const UNITS = ['mm/m', 'deg/rad', 'tr/min/rad/s', 'N·m'] as const;
+const PRECISIONS = [2, 3, 4, 6] as const;
 
 /** Barre SI transverse ; les préférences sont partagées avec les champs des laboratoires. */
-export function ScienceBar({ onSearch }: { onSearch: () => void }) {
+export function ScienceBar() {
   const mode = useLab((state) => state.scienceMode);
   const precision = useLab((state) => state.precision);
   const setMode = useLab((state) => state.setScienceMode);
@@ -13,7 +13,7 @@ export function ScienceBar({ onSearch }: { onSearch: () => void }) {
   return (
     <section
       className="border-line border-b bg-surface px-4 py-2 sm:px-6"
-      aria-label="Préférences scientifiques"
+      aria-label="Réglages scientifiques"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="font-mono text-ink-faint text-xs uppercase tracking-wide">Système SI</span>
@@ -24,8 +24,8 @@ export function ScienceBar({ onSearch }: { onSearch: () => void }) {
             </li>
           ))}
         </ul>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <label htmlFor="science-precision" className="text-ink-muted text-xs">
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          <label htmlFor="science-precision" className="font-mono text-ink-muted text-xs">
             Précision
           </label>
           <select
@@ -34,41 +34,26 @@ export function ScienceBar({ onSearch }: { onSearch: () => void }) {
             onChange={(event) => setPrecision(Number(event.currentTarget.value))}
             className="h-8 rounded-md border border-line-strong bg-sunken px-2 font-mono text-xs tnum text-ink"
           >
-            {[2, 3, 4, 6].map((value) => (
+            {PRECISIONS.map((value) => (
               <option key={value} value={value}>
                 {value} chiffres
               </option>
             ))}
           </select>
-          <fieldset className="flex rounded-md border border-line p-0.5">
-            <legend className="sr-only">Mode scientifique</legend>
-            {(
-              [
-                ['etudiant', 'Étudiant'],
-                ['ingenieur', 'Ingénieur'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={mode === id}
-                onClick={() => setMode(id)}
-                className={`rounded px-2 py-1 text-xs ${mode === id ? 'bg-sunken text-ink' : 'text-ink-muted'}`}
+          <fieldset className="flex items-center gap-1" aria-label="Mode de lecture">
+            <legend className="sr-only">Mode de lecture</legend>
+            {(['etudiant', 'ingenieur'] as const).map((value) => (
+              <Button
+                key={value}
+                size="sm"
+                variant={mode === value ? 'primary' : 'ghost'}
+                aria-pressed={mode === value}
+                onClick={() => setMode(value)}
               >
-                {label}
-              </button>
+                {value === 'etudiant' ? 'Étudiant' : 'Ingénieur'}
+              </Button>
             ))}
           </fieldset>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={onSearch}
-            aria-label="Rechercher globalement, Ctrl K"
-            className="max-sm:hidden"
-          >
-            <Search size={14} aria-hidden="true" />
-            <kbd className="font-mono text-xs">Ctrl K</kbd>
-          </Button>
         </div>
       </div>
     </section>

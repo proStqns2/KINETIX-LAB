@@ -38,6 +38,20 @@ test('OpenCAD charge les presets mécanique et leurs sources documentées', asyn
   );
 });
 
+test('OpenCAD recharge le modèle du projet sans réexécuter le premier exemple', async ({ page }) => {
+  await page.goto('/opencad');
+  await page.locator('[data-preset-id="engineering-bracket"]').click();
+  await expect(page.getByText(/Bâti ingénierie exécuté : 8 pièces/)).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#preview-title').locator('..')).toContainText('8 pièces');
+  await expect(page.getByText(/Source OpenCAD exécuté/)).toHaveCount(0);
+  const parts = await page.evaluate(() => {
+    const saved = localStorage.getItem('kinetix-project');
+    return saved ? JSON.parse(saved).state.project.models.cad.parts.length : -1;
+  });
+  expect(parts).toBe(8);
+});
+
 test('OpenCAD conserve un aperçu SVG utilisable sans WebGL', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;

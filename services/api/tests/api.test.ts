@@ -1,7 +1,7 @@
 import { MODULES } from '@kinetix/lab-registry';
 import { ModuleCatalogSchema } from '@kinetix/lab-registry/contracts';
 import { ModelingAiResponse } from '@kinetix/modeling-core';
-import { AiHealth, SparkResponse, VersionInfo } from '@kinetix/spark-core';
+import { AiHealth, ProjectDiagnosticResponse, SparkResponse, VersionInfo } from '@kinetix/spark-core';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
 import { type ApiConfig, readConfig } from '../src/config';
@@ -51,7 +51,14 @@ function setup(
     return { status: res.status, body: ModelingAiResponse.parse(await res.json()) };
   };
   const health = async () => AiHealth.parse(await (await app.request('/api/ai/health')).json());
-  return { app, ask, askModeling, health, calls, clock };
+  const askDiagnostic = async (prompt = 'Relis ce diagnostic') => {
+    const res = await app.request('/api/diagnostic', {
+      method: 'POST',
+      body: JSON.stringify({ prompt, context: 'circuit: avertissement déterministe' }),
+    });
+    return { status: res.status, body: ProjectDiagnosticResponse.parse(await res.json()) };
+  };
+  return { app, ask, askModeling, askDiagnostic, health, calls, clock };
 }
 
 describe('routes de base', () => {
@@ -202,6 +209,43 @@ describe('appel Gemini', () => {
     const { app, ask, health } = setup(() => new Response(KEY, { status: 401 }));
     const outputs = [await ask(), await health(), await (await app.request('/api/version')).json()];
     expect(JSON.stringify(outputs)).not.toContain(KEY);
+  });
+});
+
+describe('diagnostic IA optionnel', () => {
+  it('répond explicitement quand le fournisseur n’est pas configuré', async () => {
+    const app = createApp(readConfig({}));
+    const response = await app.request('/api/diagnostic', {
+      method: 'POST',
+      body: JSON.stringify({ prompt: 'Relis ce diagnostic', context: 'local' }),
+    });
+    expect(response.status).toBe(503);
+    expect(ProjectDiagnosticResponse.parse(await response.json())).toMatchObject({
+      ok: false,
+      reason: 'not_configured',
+    });
+  });
+
+  it('valide la réponse et transmet le contexte comme donnée', async () => {
+    const { askDiagnostic, calls } = setup(() =>
+      geminiReply(JSON.stringify({ message: 'Vérifier le circuit.', suggestions: ['Contrôler R.'] })),
+    );
+    expect(await askDiagnostic()).toMatchObject({
+      status: 200,
+      body: { ok: true, attempts: 1, message: 'Vérifier le circuit.' },
+    });
+    const sent = JSON.parse(String(calls[0]?.init.body));
+    expect(sent.input).toContain('circuit: avertissement déterministe');
+    expect(sent.response_format.schema.properties.message).toBeDefined();
+  });
+
+  it('corrige une sortie invalide sans contourner le contrat', async () => {
+    const { askDiagnostic, calls } = setup(() => geminiReply('pas du JSON'));
+    expect(await askDiagnostic()).toMatchObject({
+      status: 502,
+      body: { ok: false, reason: 'invalid_output', attempts: 3 },
+    });
+    expect(calls).toHaveLength(3);
   });
 });
 

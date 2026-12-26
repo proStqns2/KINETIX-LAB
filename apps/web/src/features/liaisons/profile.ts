@@ -1,4 +1,4 @@
-import { freedom, JOINTS, type Joint } from '@kinetix/domain-kinematics';
+import { cross, freedom, JOINTS, type Joint, nullspace, type Vec3 } from '@kinetix/domain-kinematics';
 
 export const TORSION_COMPONENTS = ['ωx', 'ωy', 'ωz', 'vx', 'vy', 'vz'] as const;
 
@@ -113,6 +113,68 @@ export function torsorRows(joint: Joint, length = 1000): TorsorRow[] {
     label: `Mouvement ${index + 1}`,
     values: Array.from(basis.column(index)),
   }));
+}
+
+export const STATIC_COMPONENTS = ['Fx', 'Fy', 'Fz', 'Mx', 'My', 'Mz'] as const;
+
+/**
+ * Base statique réciproque des mouvements autorisés. Les longueurs sont converties en mètres :
+ * les six composantes sont donc [N, N, N, N·m, N·m, N·m].
+ */
+export function staticWrenchRows(joint: Joint): TorsorRow[] {
+  const siJoint: Joint = {
+    ...joint,
+    point: [joint.point[0] / 1000, joint.point[1] / 1000, joint.point[2] / 1000],
+    ...(joint.pitch === undefined ? {} : { pitch: joint.pitch / 1000 }),
+  };
+  const freedomMatrix = freedom(siJoint, 1);
+  if (freedomMatrix.cols === 0) {
+    return STATIC_COMPONENTS.map((label, index) => ({
+      label,
+      values: Array.from({ length: 6 }, (_, column) => (column === index ? 1 : 0)),
+    }));
+  }
+  // `freedom` est ordonné [ω, v], alors qu’un torseur statique est [F, M].
+  // Le produit de puissance impose donc de permuter les trois premières et les trois dernières composantes.
+  const basis = nullspace(freedomMatrix.transpose());
+  return Array.from({ length: basis.cols }, (_, index) => {
+    const values = Array.from(basis.column(index));
+    return {
+      label: `Inconnue statique ${index + 1}`,
+      values: [
+        values[3] ?? 0,
+        values[4] ?? 0,
+        values[5] ?? 0,
+        values[0] ?? 0,
+        values[1] ?? 0,
+        values[2] ?? 0,
+      ],
+    };
+  });
+}
+
+/** Transport d’un torseur [F, M_O] vers le point P : M_P = M_O − P × F. */
+export function transportWrench(values: readonly number[], point: Vec3): number[] {
+  if (values.length !== 6) throw new Error('Un torseur statique doit avoir six composantes.');
+  const force: Vec3 = [values[0] ?? 0, values[1] ?? 0, values[2] ?? 0];
+  const moment = values.slice(3);
+  const lever = cross(point, force);
+  return [...force, ...moment.map((value, index) => value - (lever[index] ?? 0))];
+}
+
+/** Point central de réduction pour un effort non nul ; null si l’effet resultant est nul. */
+export function reductionPoint(values: readonly number[]): Vec3 | null {
+  if (values.length !== 6) throw new Error('Un torseur statique doit avoir six composantes.');
+  const force: Vec3 = [values[0] ?? 0, values[1] ?? 0, values[2] ?? 0];
+  const moment: Vec3 = [values[3] ?? 0, values[4] ?? 0, values[5] ?? 0];
+  const squared = force[0] ** 2 + force[1] ** 2 + force[2] ** 2;
+  if (squared < 1e-18) return null;
+  const crossProduct = cross(force, moment);
+  return [crossProduct[0] / squared, crossProduct[1] / squared, crossProduct[2] / squared];
+}
+
+export function staticWrenchNorm(values: readonly number[]): number {
+  return Math.hypot(...values);
 }
 
 const plain = (value: string) =>

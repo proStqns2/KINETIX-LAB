@@ -4,7 +4,7 @@ import { DEFAULT_LAYERS, type LayerVisibility, type ProjectionKind } from '@kine
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { type ComponentType, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { SparkLogo } from '@/app/brand-mark';
-import { MechanismStage, type StageView } from '@/shared/mechanism/stage';
+import type { StageView } from '@/shared/mechanism/stage';
 import { useModel } from '@/shared/mechanism/use-model';
 import { useLab } from '@/store/lab';
 import { Analysis } from './analysis';
@@ -30,6 +30,9 @@ const VIEWS = [
   { value: 'projection', label: 'Projections' },
 ] as const;
 
+const MechanismStage = lazy(() =>
+  import('@/shared/mechanism/stage').then((module) => ({ default: module.MechanismStage })),
+);
 const IsoEditor = lazy(() => import('./iso-editor').then((module) => ({ default: module.IsoEditor })));
 const ExportBar = lazy(() => import('./export-bar').then((module) => ({ default: module.ExportBar })));
 
@@ -203,23 +206,31 @@ export default function SparkPage() {
             )}
             <LayerControls value={layers} onChange={setLayers} />
           </div>
-          <MechanismStage
-            key={def.id}
-            def={editedDef}
-            params={params}
-            view={view}
-            projection={projection}
-            layers={layers}
-            analysisSpace={space}
-            svgRef={svg}
-            className="h-[20rem] sm:h-[28rem] xl:h-[calc(100dvh-21rem)] xl:min-h-[26rem]"
+          <Suspense
+            fallback={
+              <p role="status" className="p-4 text-ink-muted text-sm">
+                Chargement du schéma…
+              </p>
+            }
           >
-            {(q) => (
-              <Suspense fallback={null}>
-                <ExportBar def={editedDef} params={params} q={q} svg={svg} space={space} />
-              </Suspense>
-            )}
-          </MechanismStage>
+            <MechanismStage
+              key={def.id}
+              def={editedDef}
+              params={params}
+              view={view}
+              projection={projection}
+              layers={layers}
+              analysisSpace={space}
+              svgRef={svg}
+              className="h-[20rem] sm:h-[28rem] xl:h-[calc(100dvh-21rem)] xl:min-h-[26rem]"
+            >
+              {(q) => (
+                <Suspense fallback={null}>
+                  <ExportBar def={editedDef} params={params} q={q} svg={svg} space={space} />
+                </Suspense>
+              )}
+            </MechanismStage>
+          </Suspense>
         </section>
 
         <section

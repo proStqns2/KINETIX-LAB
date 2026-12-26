@@ -9,7 +9,7 @@ import { useMemo } from 'react';
 import { resolveModel, useLab } from '@/store/lab';
 
 export const useModel = (): { def: MechanismDef; params: Params } => {
-  const model = useLab((s) => s.model);
+  const model = useLab((state) => state.model);
   return useMemo(() => resolveModel(model), [model]);
 };
 

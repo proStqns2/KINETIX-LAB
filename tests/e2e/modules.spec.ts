@@ -39,11 +39,15 @@ test('Liaisons filtre les contacts et affiche leur torseur', async ({ page }) =>
 
 test('le catalogue distingue les 11 contacts élémentaires et les 9 usages', async ({ page }) => {
   await page.goto('/liaisons');
-  const catalog = page.locator('details').filter({ hasText: 'Catalogue des 20' });
-  await catalog.locator('summary').click();
+  const catalog = page.locator('section[aria-labelledby="catalog-title"]');
+  await expect(catalog).toBeVisible();
   await expect(catalog.locator('li')).toHaveCount(20);
-  await expect(catalog).toContainText('11 contacts élémentaires ISO 3952 et 9 usages de transmission');
-  await expect(catalog).toContainText('Les usages n’ont pas de DDL');
+  await expect(catalog.locator('li').getByText('ISO 3952', { exact: true })).toHaveCount(11);
+  await expect(catalog.locator('li').getByText('Transmission', { exact: true })).toHaveCount(9);
+  await expect(catalog).toContainText('11 contacts élémentaires et 9 usages de transmission');
+  await expect(catalog).toContainText('Usage de transmission');
+  await catalog.getByLabel('Famille').selectOption('transmission');
+  await expect(catalog.locator('li')).toHaveCount(9);
 });
 
 test('Exports télécharge les cinq formats et le JSON CAO', async ({ page }) => {

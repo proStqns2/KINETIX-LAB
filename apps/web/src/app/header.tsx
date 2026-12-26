@@ -5,11 +5,11 @@ import { Menu, Search } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { describeHealth, useHealth } from '@/store/health';
 import { BrandMark } from './brand-mark';
+import ExplorerMenu from './explorer-menu';
+import SoonMenu from './soon-menu';
 import { ThemeToggle } from './theme-toggle';
 
 const MobileMenu = lazy(() => import('./mobile-menu'));
-const ExplorerMenu = lazy(() => import('./explorer-menu'));
-const SoonMenu = lazy(() => import('./soon-menu'));
 const QUICK_PATHS = ['/spark', '/cinematique', '/agents'];
 const NAV = READY.filter((module) => QUICK_PATHS.includes(module.path));
 
@@ -34,10 +34,8 @@ export function Header({ onSearch }: { onSearch: () => void }) {
               {m.title}
             </Link>
           ))}
-          <Suspense fallback={null}>
-            <ExplorerMenu />
-            <SoonMenu />
-          </Suspense>
+          <ExplorerMenu />
+          <SoonMenu />
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <HealthLink />
@@ -81,7 +79,7 @@ function HealthLink() {
       title="Voir l'état du service"
     >
       <Lamp tone={tone} />
-      <span className="max-sm:sr-only">{label}</span>
+      <span className="max-sm:sr-only min-w-28 whitespace-nowrap">{label}</span>
     </Link>
   );
 }

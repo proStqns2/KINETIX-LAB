@@ -163,4 +163,16 @@ describe('laboratoire SysML/UML', () => {
     expect(project.projectMeta.exerciseId).toBe('tp-01-exigences');
     expect(traceabilityIndex(project)).toEqual([]);
   });
+
+  it('signale N/A sur un modèle vide sans inventer un score', () => {
+    const project = emptyProject();
+    const withExercise = validateProject(project, exercise('tp-01-exigences'));
+    expect(withExercise.emptyModel).toBe(true);
+    expect(withExercise.score.label).toBe('N/A — modèle vide');
+    expect(withExercise.score.percent).toBeNull();
+    expect(withExercise.valid).toBe(false);
+    const withoutExercise = validateProject(project, null);
+    expect(withoutExercise.score.label).toBe('Aucun objectif actif');
+    expect(withoutExercise.emptyModel).toBe(true);
+  });
 });

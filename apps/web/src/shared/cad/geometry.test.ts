@@ -29,6 +29,16 @@ describe('maillage CAO déterministe', () => {
     expect(metrics.boundaryEdges).toBe(0);
   });
 
+  it('reprend les paramètres PBR dans le glTF', () => {
+    const first = box.parts[0];
+    if (!first) throw new Error('Pièce de test absente');
+    const gltf = JSON.parse(toGltf({ ...box, parts: [{ ...first, roughness: 0.7, metalness: 0.2 }] })) as {
+      materials: Array<{ pbrMetallicRoughness: { roughnessFactor: number; metallicFactor: number } }>;
+    };
+    expect(gltf.materials[0]?.pbrMetallicRoughness.roughnessFactor).toBe(0.7);
+    expect(gltf.materials[0]?.pbrMetallicRoughness.metallicFactor).toBe(0.2);
+  });
+
   it('exclut les pièces masquées et produit les trois exports non vides', () => {
     const first = box.parts[0];
     if (!first) throw new Error('Pièce de test absente');

@@ -6,7 +6,7 @@ export const test = base.extend<{ quietConsole: undefined }>({
     async ({ page }, use) => {
       const messages: string[] = [];
       // Les tests de l’atelier partent après l’intro ; le test dédié utilise `?intro=1`.
-      page.addInitScript(() => sessionStorage.setItem('kinetix-spark-intro-seen', 'seen'));
+      await page.addInitScript(() => sessionStorage.setItem('kinetix-spark-intro-seen', 'seen'));
       page.on('console', (m) => {
         const message = m.text();
         // Chromium logiciel signale les captures WebGL ; ce n'est pas une erreur de l'application.

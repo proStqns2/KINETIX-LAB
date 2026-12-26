@@ -25,13 +25,15 @@ monaco.editor.defineTheme('kinetix-dark', {
 interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
+  language: 'json' | 'scad';
 }
 
 /** Monaco est chargé seulement avec la route IDE ; les workers ne passent pas par un CDN. */
-export function CodeEditor({ value, onChange }: CodeEditorProps) {
+export function CodeEditor({ value, onChange, language }: CodeEditorProps) {
   const container = useRef<HTMLDivElement>(null);
   const editor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const initialValue = useRef(value);
+  const initialLanguage = useRef(language);
   const change = useRef(onChange);
   change.current = onChange;
 
@@ -39,10 +41,10 @@ export function CodeEditor({ value, onChange }: CodeEditorProps) {
     if (!container.current) return;
     const instance = monaco.editor.create(container.current, {
       value: initialValue.current,
-      language: 'json',
+      language: initialLanguage.current === 'scad' ? 'plaintext' : 'json',
       theme: 'kinetix-dark',
       automaticLayout: true,
-      ariaLabel: 'Code JSON du modèle 3D',
+      ariaLabel: initialLanguage.current === 'scad' ? 'Code OpenSCAD du modèle 3D' : 'Code JSON du modèle 3D',
       fontSize: 13,
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
@@ -64,6 +66,11 @@ export function CodeEditor({ value, onChange }: CodeEditorProps) {
     const instance = editor.current;
     if (instance && instance.getValue() !== value) instance.setValue(value);
   }, [value]);
+
+  useEffect(() => {
+    const model = editor.current?.getModel();
+    if (model) monaco.editor.setModelLanguage(model, language === 'scad' ? 'plaintext' : 'json');
+  }, [language]);
 
   return (
     <div

@@ -15,6 +15,7 @@
     "@kinetix/lab-registry": "workspace:*",
     "@kinetix/modeling-core": "workspace:*",
     "@kinetix/spark-core": "workspace:*",
+    "@kinetix/science-core": "workspace:*",
     "@kinetix/tokens": "workspace:*",
     "@kinetix/ui": "workspace:*",
     "@kinetix/viz": "workspace:*",

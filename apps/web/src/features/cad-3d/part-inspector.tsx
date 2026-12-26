@@ -1,5 +1,5 @@
 import { Button, Slider } from '@kinetix/ui';
-import { MATERIAL_DENSITIES } from '@/shared/cad/geometry';
+import { MATERIAL_PRESETS, materialPreset } from '@/shared/cad/materials';
 import type { CadPart, Vec3 } from '@/shared/cad/model';
 
 interface InspectorProps {
@@ -55,7 +55,10 @@ function VectorControls({
 export function PartInspector({ part, onChange, onDuplicate, onRemove }: InspectorProps) {
   const dimensions = part.dimensions ?? { width: 1, height: 1, depth: 1, radius: 0.5 };
   const materialId = part.materialId ?? 'aluminium-6061';
-  const density = part.densityKgM3 ?? MATERIAL_DENSITIES[materialId] ?? 2700;
+  const material = materialPreset(materialId);
+  const density = part.densityKgM3 ?? material.densityKgM3;
+  const roughness = part.roughness ?? material.roughness;
+  const metalness = part.metalness ?? material.metalness;
   const changeDimension = (key: keyof typeof dimensions, value: number) => {
     if (Number.isFinite(value) && value > 0) onChange({ dimensions: { ...dimensions, [key]: value } });
   };
@@ -97,17 +100,41 @@ export function PartInspector({ part, onChange, onDuplicate, onRemove }: Inspect
         value={materialId}
         className="mt-1 h-10 w-full rounded-md border border-line-strong bg-sunken px-2 text-ink"
         onChange={(event) => {
-          const next = event.currentTarget.value;
-          onChange({ materialId: next, densityKgM3: MATERIAL_DENSITIES[next] ?? density });
+          const next = materialPreset(event.currentTarget.value);
+          onChange({
+            materialId: next.id,
+            densityKgM3: next.densityKgM3,
+            roughness: next.roughness,
+            metalness: next.metalness,
+            color: next.color,
+          });
         }}
       >
-        {Object.entries(MATERIAL_DENSITIES).map(([id, value]) => (
-          <option key={id} value={id}>
-            {id} · {value} kg/m³
+        {MATERIAL_PRESETS.map((preset) => (
+          <option key={preset.id} value={preset.id}>
+            {preset.label} · {preset.densityKgM3} kg/m³
           </option>
         ))}
       </select>
       <p className="mt-1 text-ink-muted text-xs">Densité utilisée : {density} kg/m³</p>
+      <Slider
+        label="Rugosité de la pièce"
+        value={roughness}
+        min={0}
+        max={1}
+        step={0.05}
+        valueText={roughness.toFixed(2)}
+        onChange={(next) => onChange({ roughness: next })}
+      />
+      <Slider
+        label="Métallicité de la pièce"
+        value={metalness}
+        min={0}
+        max={1}
+        step={0.05}
+        valueText={metalness.toFixed(2)}
+        onChange={(next) => onChange({ metalness: next })}
+      />
       <fieldset className="mt-4">
         <legend className="font-medium text-sm">Dimensions paramétriques (mm)</legend>
         <div className="mt-2 grid grid-cols-2 gap-2">

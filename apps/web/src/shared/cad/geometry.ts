@@ -1,4 +1,7 @@
+import { MATERIAL_DENSITIES } from './materials';
 import type { CadModel, CadPart, Vec3 } from './model';
+
+export { MATERIAL_DENSITIES } from './materials';
 
 export type Triangle = readonly [Vec3, Vec3, Vec3];
 
@@ -12,15 +15,6 @@ export interface CadMetrics {
   boundaryEdges: number;
   nonManifoldEdges: number;
 }
-
-export const MATERIAL_DENSITIES: Readonly<Record<string, number>> = {
-  'aluminium-6061': 2700,
-  'acier-s235': 7850,
-  'inox-304': 8000,
-  titane: 4430,
-  carbone: 1600,
-  abs: 1040,
-};
 
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -332,8 +326,8 @@ export function toGltf(model: CadModel, exploded = false): string {
       materials.push({
         pbrMetallicRoughness: {
           baseColorFactor: [...color(part.color), 1],
-          metallicFactor: 0.28,
-          roughnessFactor: 0.32,
+          metallicFactor: part.metalness ?? 0.28,
+          roughnessFactor: part.roughness ?? 0.32,
         },
       }) - 1;
     meshes.push({

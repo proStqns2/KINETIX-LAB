@@ -1,0 +1,30 @@
+.report-a4 {
+  width: min(100%, 210mm);
+  min-height: 297mm;
+  padding: 18mm;
+  border: 1px solid #cbd5e1;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #rapport-a4,
+  #rapport-a4 * {
+    visibility: visible;
+  }
+  #rapport-a4 {
+    position: absolute;
+    inset: 0;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 18mm;
+    border: 0;
+    box-shadow: none;
+  }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+}

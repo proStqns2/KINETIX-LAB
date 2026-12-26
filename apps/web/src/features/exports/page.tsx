@@ -9,6 +9,7 @@ import { useCad } from '@/shared/cad/store';
 import { MechanismSelect, ParameterControls } from '@/shared/mechanism/controls';
 import { csvFor } from '@/shared/mechanism/course';
 import { MechanismPreview } from '@/shared/mechanism/preview';
+import { TpWorkbench } from '@/shared/tp/tp-workbench';
 import { useLab } from '@/store/lab';
 import { exportStem, mechanismDocument, slugify } from './manifest';
 
@@ -227,7 +228,7 @@ function CadExport() {
 }
 
 export default function ExportsPage() {
-  const [tab, setTab] = useState<'mechanism' | 'cad'>('mechanism');
+  const [tab, setTab] = useState<'mechanism' | 'cad' | 'rapports'>('mechanism');
   const [selectedId, setSelectedId] = useState(LIBRARY[0]?.id ?? '');
   const def = LIBRARY.find((item) => item.id === selectedId) ?? LIBRARY[0];
   if (!def) return <p role="alert">La bibliothèque de mécanismes est vide.</p>;
@@ -258,6 +259,14 @@ export default function ExportsPage() {
         >
           CAO 3D
         </Button>
+        <Button
+          size="sm"
+          variant={tab === 'rapports' ? 'primary' : 'ghost'}
+          aria-pressed={tab === 'rapports'}
+          onClick={() => setTab('rapports')}
+        >
+          Rapports TP
+        </Button>
       </div>
       {tab === 'mechanism' ? (
         <>
@@ -268,8 +277,10 @@ export default function ExportsPage() {
           </div>
           <MechanismExport key={def.id} def={def} />
         </>
-      ) : (
+      ) : tab === 'cad' ? (
         <CadExport />
+      ) : (
+        <TpWorkbench />
       )}
     </div>
   );

@@ -28,6 +28,7 @@ export interface ValidationResult {
   objectives: ObjectiveResult[];
   score: ComplianceScore;
   traceability: ReturnType<typeof traceabilityIndex>;
+  emptyModel: boolean;
   valid: boolean;
 }
 
@@ -290,9 +291,15 @@ export function validateProject(project: LabProject, exercise?: LabExercise | nu
     const passed = rule ? (objective.expectation === 'absent' ? observed === 0 : observed > 0) : false;
     return { ...objective, passed, observed };
   });
-  const score = complianceScore(objectives);
+  const emptyModel = project.nodes.length === 0 && project.edges.length === 0;
+  const score =
+    emptyModel && exercise
+      ? { validated: 0, total: objectives.length, percent: null, label: 'N/A — modèle vide' }
+      : complianceScore(objectives);
   const valid =
-    diagnostics.every((item) => item.severity !== 'error') && objectives.every((item) => item.passed);
+    !emptyModel &&
+    diagnostics.every((item) => item.severity !== 'error') &&
+    objectives.every((item) => item.passed);
   return {
     diagnostics,
     errors: diagnostics.filter((item) => item.severity === 'error'),
@@ -300,6 +307,7 @@ export function validateProject(project: LabProject, exercise?: LabExercise | nu
     objectives,
     score,
     traceability: traceabilityIndex(project),
+    emptyModel,
     valid,
   };
 }

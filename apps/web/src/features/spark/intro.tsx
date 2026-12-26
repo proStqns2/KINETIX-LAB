@@ -1,7 +1,7 @@
 import { Button, Dialog } from '@kinetix/ui';
 import { ArrowRight } from 'lucide-react';
+import { SparkLogo } from '@/app/brand-mark';
 import { MEDIA, mediaUrl } from '@/lib/media';
-import { SparkLogo } from './brand';
 
 const background = mediaUrl(MEDIA.sparkIntro);
 

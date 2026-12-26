@@ -16,6 +16,7 @@ describe('modèle CAO', () => {
     expect(() =>
       parseCadModel({ ...DEFAULT_MODEL, parts: [{ ...first, position: [0, Number.NaN, 0] }] }),
     ).toThrow();
+    expect(() => parseCadModel({ ...DEFAULT_MODEL, parts: [{ ...first, roughness: 2 }] })).toThrow();
   });
 
   it('limite la taille d’un modèle importé', () => {

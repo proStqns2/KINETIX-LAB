@@ -1,33 +1,77 @@
+import { Button } from '@kinetix/ui';
 import { lazy, Suspense } from 'react';
 import { PromptForm } from '@/shared/mechanism/prompt';
 
 const Demo = lazy(() => import('./demo'));
 
-/** Le point d'entrée du laboratoire : une phrase, puis un résultat immédiatement vérifiable. */
+/** Hero cinématique : le fond reste décoratif, les calculs et les parcours restent accessibles. */
 export function Hero() {
   return (
-    <section className="home-hero" aria-labelledby="home-title">
-      <div className="home-hero-inner">
-        <div className="home-hero-copy">
-          <p className="home-kicker">Laboratoire KINETIX · sciences & IA</p>
-          <h1 id="home-title" className="home-title">
-            L’ingénierie sciences, <em>augmentée par l’IA.</em>
-          </h1>
-          <p className="home-lead">
-            Décrivez votre problème d’ingénierie. KINETIX LAB combine agents IA, modèles mécaniques et
-            solveurs pour produire des schémas et des calculs vérifiables.
-          </p>
-          <div className="home-prompt">
-            <PromptForm label="Votre mécanisme" examples={3} />
+    <>
+      <section className="home-hero" aria-labelledby="home-title">
+        <img
+          src="/media/fond-1.webp"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          fetchPriority="high"
+          className="home-hero-image absolute inset-0 h-full w-full object-cover object-center pointer-events-none select-none md:object-[62%_center]"
+          style={{ filter: 'brightness(0.92) contrast(1.08)' }}
+        />
+        <div className="home-hero-scrim home-hero-scrim-left" aria-hidden="true" />
+        <div className="home-hero-scrim home-hero-scrim-top" aria-hidden="true" />
+        <div className="home-hero-scrim home-hero-scrim-bottom" aria-hidden="true" />
+        <div className="home-hero-scrim home-hero-scrim-mobile" aria-hidden="true" />
+
+        <div className="home-hero-inner">
+          <div className="home-hero-copy relative z-10 max-w-2xl">
+            <p className="home-kicker">Laboratoires virtuels · Sciences de l’Ingénieur</p>
+            <h1 id="home-title" className="home-title">
+              Du modèle théorique <em>à la validation.</em>
+            </h1>
+            <p className="home-lead">
+              Mécanique, automatique, électricité, MBSE, CAO et travaux pratiques : décrivez, calculez et
+              vérifiez chaque résultat dans un laboratoire cohérent.
+            </p>
+            <div className="home-prompt">
+              <PromptForm label="Votre mécanisme" examples={3} />
+            </div>
+            <div className="home-hero-actions">
+              <Button asChild variant="primary">
+                <a href="#modules">
+                  Ouvrir les Laboratoires
+                  <span aria-hidden="true">→</span>
+                </a>
+              </Button>
+              <Button asChild variant="ghost">
+                <a href="/tp">TP &amp; Rapports</a>
+              </Button>
+            </div>
+            <nav className="home-hero-links" aria-label="Explorer le laboratoire">
+              <a href="#mecanismes">12 mécanismes à explorer</a>
+              <a href="#parcours">Voir le parcours de calcul</a>
+            </nav>
           </div>
-          <nav className="home-hero-links" aria-label="Explorer le laboratoire">
-            <a href="#ia">Essayer l’assistant IA</a>
-            <a href="#parcours">Voir le parcours de calcul</a>
-            <a href="#mecanismes">Choisir parmi 12 mécanismes</a>
-            <a href="#modules">Explorer les ateliers</a>
-          </nav>
         </div>
-        <div className="home-hero-demo">
+
+        <div className="home-hero-stats">
+          <div className="home-hero-stat">
+            <strong>12</strong>
+            <span>mécanismes calculables localement</span>
+          </div>
+          <div className="home-hero-stat">
+            <strong>6 disciplines</strong>
+            <span>du schéma théorique au compte rendu</span>
+          </div>
+          <div className="home-hero-stat">
+            <strong>SVG · PNG · TikZ</strong>
+            <span>exports depuis le même modèle</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="home-hero-lab" aria-label="Atelier de démonstration">
+        <div className="home-section-inner home-hero-lab-inner">
           <Suspense
             fallback={
               <div
@@ -41,21 +85,7 @@ export function Hero() {
             <Demo />
           </Suspense>
         </div>
-      </div>
-      <div className="home-hero-stats">
-        <div className="home-hero-stat">
-          <strong>12</strong>
-          <span>mécanismes prêts à explorer</span>
-        </div>
-        <div className="home-hero-stat">
-          <strong>IA + local</strong>
-          <span>agents et solveurs complémentaires</span>
-        </div>
-        <div className="home-hero-stat">
-          <strong>SVG · PNG · TikZ</strong>
-          <span>exports depuis le même modèle</span>
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

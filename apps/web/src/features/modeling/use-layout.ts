@@ -1,6 +1,6 @@
 import type { LabProject } from '@kinetix/modeling-core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { gridLayout, type LayoutRequest, type LayoutResponse } from './layout';
+import { gridLayout, type LayoutRequest } from './layout';
 
 export type LayoutStatus = 'idle' | 'loading' | 'ready' | 'error';
 let requestSequence = 0;
@@ -43,39 +43,29 @@ export function useElkLayout(
     }
     setStatus('loading');
     setError(null);
-    let worker: Worker | null = null;
+    let cancelled = false;
     const fallback = (message: string) => {
       console.error('Layout ELK indisponible.', message);
       applyPositions(gridLayout(request.nodes));
       setStatus('error');
       setError(message);
     };
-    try {
-      worker = new Worker(new URL('./layout.worker.ts', import.meta.url), { type: 'module' });
-      worker.addEventListener('message', (event: MessageEvent<LayoutResponse>) => {
-        const response = event.data;
-        if (id !== currentRequest.current || response.requestId !== request.requestId) return;
-        if ('error' in response) {
-          fallback(response.error);
-          return;
-        }
-        applyPositions(response.positions);
+    void (async () => {
+      try {
+        const { runElkLayout } = await import('./elk-layout');
+        const positions = await runElkLayout(request);
+        if (cancelled || id !== currentRequest.current) return;
+        applyPositions(positions);
         setStatus('ready');
         setError(null);
-        worker?.terminate();
-      });
-      worker.addEventListener('error', (event) => {
-        if (id !== currentRequest.current) return;
-        fallback(event.message || 'Le worker ELK a échoué.');
-        worker?.terminate();
-      });
-      worker.postMessage(request);
-    } catch (cause) {
-      fallback(cause instanceof Error ? cause.message : 'Impossible de créer le worker ELK.');
-    }
+      } catch (cause) {
+        if (cancelled || id !== currentRequest.current) return;
+        fallback(cause instanceof Error ? cause.message : 'ELK a retourné une erreur inconnue.');
+      }
+    })();
     return () => {
+      cancelled = true;
       currentRequest.current += 1;
-      worker?.terminate();
     };
   }, [topology, revision, applyPositions]);
 

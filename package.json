@@ -34,6 +34,7 @@
     "@kinetix/lab-registry": "workspace:*",
     "@kinetix/modeling-core": "workspace:*",
     "@kinetix/spark-core": "workspace:*",
+    "@kinetix/science-core": "workspace:*",
     "@playwright/test": "1.66.1",
     "@types/node": "^22.20.8",
     "@types/react": "19.3.4",

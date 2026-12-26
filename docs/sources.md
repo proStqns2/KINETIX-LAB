@@ -18,6 +18,9 @@ est dans [references.md](references.md).
 | [Alishahryar1/free-claude-code](https://github.com/Alishahryar1/free-claude-code) | AGPL-3.0-only | **Non importé.** Copyleft et routage vers des providers/tokens tiers : aucune extraction sans revue juridique et technique explicite. |
 | [enescingoz/awesome-n8n-templates](https://github.com/enescingoz/awesome-n8n-templates) | CC BY 4.0 | Trois workflows déjà importés avec attribution ; paramètres, identifiants et notes retirés. Voir `docs/credits.md`. |
 | [TocharianOU/newflow](https://github.com/TocharianOU/newflow) | Sustainable Use License | Inspiration visuelle seulement, aucun code repris. Une utilisation commerciale ou une distribution du code exige une autorisation écrite ou un autre choix. |
+| [openscad/openscad](https://github.com/openscad/openscad) | GPL-2.0 pour le code ; exemples CC0 | Exemple `examples/Basics/CSG.scad` et licence CC0 conservés comme références ; le parser KINETIX LAB est original et limité à un sous-ensemble sûr. |
+| [build123d/build123d](https://github.com/build123d/build123d) | Apache-2.0 avec NOTICE | Exemple `boxes_on_faces_algebra.py`, licence et NOTICE conservés comme références ; aucun runtime Python n’est exécuté. |
+| [blender/blender](https://github.com/blender/blender) | GNU GPL | Aucun code source copié. Le viewport utilise Three.js et des matériaux PBR/vues caméra originaux, sans revendiquer Blender. |
 
 ## Ce qui est réellement intégré
 
@@ -31,6 +34,10 @@ est dans [references.md](references.md).
 - Les trois workflows n8n existants restent en lecture seule et ne s'exécutent pas comme des services tiers.
 - Les pages `/system-design/modeling-agents/n8n` et `/newflow` offrent la consultation, l'ouverture dans
   l'éditeur et l'import local d'une structure compatible, sans appel à un runtime externe.
+
+- `/ide-3d` accepte un sous-ensemble sûr d’OpenSCAD en plus du JSON ; `/cad-3d` expose des matériaux PBR
+  et des vues caméra/ambiances originalement implémentés avec Three.js. Les références et licences sont dans
+  `apps/web/public/cad-references/`.
 
 ## Limites à ne pas masquer
 

@@ -2,13 +2,34 @@ import { LIBRARY } from '@kinetix/domain-kinematics';
 import { MODULES } from '@kinetix/lab-registry';
 import { Dialog } from '@kinetix/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { Command } from 'cmdk';
+import { Command, defaultFilter } from 'cmdk';
+import { useState } from 'react';
 import { useLab } from '@/store/lab';
 
 const ITEM =
   'flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-md px-3 text-sm data-[selected=true]:bg-elevated';
 const GROUP =
   '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-ink-faint [&_[cmdk-group-heading]]:text-xs';
+
+type GroupName = 'Modules' | 'Mécanismes' | 'Affichage';
+
+type PaletteItem = {
+  group: GroupName;
+  value: string;
+  keywords: string[];
+  label: string;
+  hint?: string;
+  action: () => void;
+};
+
+const GROUPS: readonly GroupName[] = ['Modules', 'Mécanismes', 'Affichage'];
+
+/** Classe les résultats sans dépendre de la sélection conservée par cmdk pendant la frappe. */
+const rank = (items: readonly PaletteItem[], query: string) =>
+  items
+    .map((item) => ({ item, score: query ? defaultFilter(item.value, query, item.keywords) : 0 }))
+    .filter((entry) => !query || entry.score > 0)
+    .sort((a, b) => b.score - a.score);
 
 export default function Palette({
   open,
@@ -21,61 +42,91 @@ export default function Palette({
   const openModel = useLab((s) => s.open);
   const theme = useLab((s) => s.theme);
   const setTheme = useLab((s) => s.setTheme);
+  const [search, setSearch] = useState('');
+  const [value, setValue] = useState<string>();
+
   const act = (action: () => void) => {
     onOpenChange(false);
     action();
   };
+
+  const items: PaletteItem[] = [
+    ...MODULES.map((m) => ({
+      group: 'Modules' as const,
+      value: m.title,
+      keywords: [m.summary, m.path],
+      label: m.title,
+      hint: m.status === 'soon' ? 'bientôt' : m.path,
+      action: () => void navigate({ to: m.path }),
+    })),
+    ...LIBRARY.map((d) => ({
+      group: 'Mécanismes' as const,
+      value: d.name,
+      keywords: [d.id, ...d.aliases],
+      label: d.name,
+      action: () => {
+        openModel(d.id);
+        void navigate({ to: '/spark' });
+      },
+    })),
+    {
+      group: 'Affichage' as const,
+      value: 'thème clair sombre cathédrale studio',
+      keywords: [],
+      label: theme === 'studio' ? 'Thème clair Cathédrale' : 'Thème sombre Studio Grid',
+      action: () => setTheme(theme === 'studio' ? 'cathedrale' : 'studio'),
+    },
+  ];
+
+  const onSearchChange = (query: string) => {
+    setSearch(query);
+    // Entrée ouvre le meilleur résultat, même si la frappe arrive en une seule fois.
+    setValue(rank(items, query)[0]?.item.value);
+  };
+
+  const ranked = rank(items, search);
+  const groups = GROUPS.map((name) => ({
+    name,
+    entries: ranked.filter((entry) => entry.item.group === name),
+  }))
+    .filter((group) => group.entries.length > 0)
+    .sort((a, b) => (b.entries[0]?.score ?? 0) - (a.entries[0]?.score ?? 0));
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Aller à">
-      <Command label="Rechercher un module ou un mécanisme" className="p-2">
+      <Command
+        label="Rechercher un module ou un mécanisme"
+        className="p-2"
+        value={value}
+        onValueChange={setValue}
+      >
         <Command.Input
           autoFocus
           placeholder="Un module, un mécanisme…"
+          value={search}
+          onValueChange={onSearchChange}
           className="h-11 w-full rounded-md border border-line-strong bg-sunken px-3 text-base outline-none placeholder:text-ink-faint focus:border-accent"
         />
         <Command.List className="mt-1">
           <Command.Empty className="px-3 py-6 text-center text-ink-muted text-sm">
             Aucun résultat.
           </Command.Empty>
-          <Command.Group heading="Modules" className={GROUP}>
-            {MODULES.map((m) => (
-              <Command.Item
-                key={m.path}
-                value={`${m.title} ${m.summary}`}
-                className={ITEM}
-                onSelect={() => act(() => void navigate({ to: m.path }))}
-              >
-                {m.title}
-                <span className="text-ink-faint text-xs">{m.status === 'soon' ? 'bientôt' : m.path}</span>
-              </Command.Item>
-            ))}
-          </Command.Group>
-          <Command.Group heading="Mécanismes" className={GROUP}>
-            {LIBRARY.map((d) => (
-              <Command.Item
-                key={d.id}
-                value={`${d.name} ${d.aliases.join(' ')}`}
-                className={ITEM}
-                onSelect={() =>
-                  act(() => {
-                    openModel(d.id);
-                    void navigate({ to: '/spark' });
-                  })
-                }
-              >
-                {d.name}
-              </Command.Item>
-            ))}
-          </Command.Group>
-          <Command.Group heading="Affichage" className={GROUP}>
-            <Command.Item
-              value="thème clair sombre cathédrale studio"
-              className={ITEM}
-              onSelect={() => act(() => setTheme(theme === 'studio' ? 'cathedrale' : 'studio'))}
-            >
-              {theme === 'studio' ? 'Thème clair Cathédrale' : 'Thème sombre Studio Grid'}
-            </Command.Item>
-          </Command.Group>
+          {groups.map((group) => (
+            <Command.Group key={group.name} heading={group.name} className={GROUP}>
+              {group.entries.map(({ item }) => (
+                <Command.Item
+                  key={`${item.group}:${item.value}`}
+                  value={item.value}
+                  keywords={item.keywords}
+                  className={ITEM}
+                  onSelect={() => act(item.action)}
+                >
+                  {item.label}
+                  {item.hint ? <span className="text-ink-faint text-xs">{item.hint}</span> : null}
+                </Command.Item>
+              ))}
+            </Command.Group>
+          ))}
         </Command.List>
       </Command>
     </Dialog>

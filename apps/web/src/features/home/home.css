@@ -3,40 +3,63 @@
   isolation: isolate;
   overflow: hidden;
   border-bottom: 1px solid var(--k-line);
-  background:
-    radial-gradient(
-      circle at 82% 12%,
-      color-mix(in srgb, var(--k-accent) 13%, transparent),
-      transparent 32rem
-    ),
-    var(--k-canvas);
+  background: #0b0e14;
 }
 
-.home-hero::before {
+.home-hero-image {
+  z-index: -4;
+  opacity: 1;
+  user-select: none;
+}
+
+.home-hero-scrim {
   position: absolute;
-  z-index: -1;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--k-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--k-line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  opacity: 0.22;
-  content: "";
-  mask-image: linear-gradient(to bottom, black, transparent 88%);
+  z-index: -3;
   pointer-events: none;
 }
 
+.home-hero-scrim-left {
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 11, 16, 0.92) 0%,
+    rgba(8, 11, 16, 0.72) 34%,
+    rgba(8, 11, 16, 0.22) 64%,
+    rgba(8, 11, 16, 0.08) 100%
+  );
+}
+
+.home-hero-scrim-top {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 110px;
+  background: linear-gradient(180deg, rgba(8, 11, 16, 0.75) 0%, transparent 100%);
+}
+
+.home-hero-scrim-bottom {
+  inset: 0;
+  background: linear-gradient(0deg, var(--k-canvas, #0b0e14) 0%, transparent 62%);
+}
+
+.home-hero-scrim-mobile {
+  display: none;
+  inset: 0;
+  background: rgb(0 0 0 / 45%);
+}
+
 .home-hero-inner {
-  display: grid;
-  gap: 2.5rem;
+  display: flex;
+  align-items: center;
   width: min(100%, 90rem);
+  min-height: min(48rem, calc(100dvh - 3.5rem));
   margin: 0 auto;
-  padding: 3.5rem 1rem 2rem;
+  padding: 5rem 1rem 7rem;
 }
 
 .home-hero-copy {
-  align-self: center;
   min-width: 0;
+  color: #fff;
 }
 
 .home-kicker {
@@ -44,7 +67,7 @@
   align-items: center;
   gap: 0.65rem;
   margin: 0 0 1.25rem;
-  color: var(--k-accent-ink);
+  color: var(--k-solid-3);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.14em;
@@ -55,29 +78,44 @@
 .home-kicker::before {
   width: 1.75rem;
   height: 1px;
-  background: var(--k-accent);
+  background: currentColor;
   content: "";
+}
+
+[data-theme="cathedrale"] .home-kicker {
+  color: var(--k-accent-ink);
+}
+
+/* Le hero reste sur une image sombre : la menthe d'origine conserve son contraste. */
+.home-hero-copy .home-kicker {
+  color: #a7f3d0;
+}
+
+.home-hero-copy .home-kicker::before {
+  background: #6ee7b7;
 }
 
 .home-title {
   max-width: 13ch;
   margin: 0;
+  color: #fff;
   font-size: clamp(2.5rem, 5vw, 4.75rem);
   font-stretch: 125%;
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 0.99;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 45%);
 }
 
 .home-title em {
-  color: var(--k-accent-ink);
+  color: #86efac;
   font-style: normal;
 }
 
 .home-lead {
   max-width: 34rem;
   margin: 1.5rem 0 0;
-  color: var(--k-ink-muted);
+  color: #cbd5e1;
   font-size: 1.08rem;
   line-height: 1.65;
 }
@@ -85,6 +123,13 @@
 .home-prompt {
   max-width: 36rem;
   margin-top: 1.75rem;
+}
+
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
 }
 
 .home-hero-links {
@@ -95,23 +140,31 @@
 }
 
 .home-hero-links a {
-  color: var(--k-ink-muted);
+  color: #cbd5e1;
   font-size: 0.85rem;
   text-decoration: underline;
-  text-decoration-color: var(--k-line-strong);
+  text-decoration-color: #64748b;
   text-underline-offset: 0.3rem;
 }
 
 .home-hero-links a:hover {
-  color: var(--k-accent-ink);
-  text-decoration-color: var(--k-accent);
+  color: #86efac;
+  text-decoration-color: #86efac;
 }
 
-.home-hero-demo {
-  min-width: 0;
+.home-hero-lab {
+  border-bottom: 1px solid var(--k-line);
+  background: var(--k-canvas);
+}
+
+.home-hero-lab-inner {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
 }
 
 .home-hero-stats {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
@@ -124,7 +177,7 @@
 .home-hero-stat {
   min-width: 0;
   padding: 1rem;
-  background: var(--k-canvas);
+  background: color-mix(in srgb, var(--k-canvas) 92%, transparent);
 }
 
 .home-hero-stat strong {
@@ -687,5 +740,25 @@
   .home-hero-inner {
     gap: 4rem;
     padding-top: 6rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .home-hero-image {
+    object-position: center;
+  }
+
+  .home-hero-scrim-mobile {
+    display: block;
+  }
+
+  .home-hero-inner {
+    min-height: auto;
+    padding-top: 4rem;
+    padding-bottom: 6rem;
+  }
+
+  .home-hero-stats {
+    grid-template-columns: 1fr;
   }
 }

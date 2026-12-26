@@ -79,7 +79,27 @@ export const MODULES: readonly LabModule[] = [
   ),
   ready('/cad-3d', 'CAO 3D', 'La modélisation 3D des solides du mécanisme.', 'M3', 'conception'),
   ready('/ide-3d', 'IDE 3D', 'Un modèle 3D piloté par du code.', 'M3', 'conception'),
-  ready('/simlab', 'SimLab', 'La simulation du mouvement et le tracé des grandeurs.', 'M3', 'simulation'),
+  ready(
+    '/simlab',
+    'SI-SimLab',
+    'Console de mécanique et atelier Automatique / SLCI avec correcteurs et RK4.',
+    'M3',
+    'simulation',
+  ),
+  ready(
+    '/elec-lab',
+    'Circuit Lab',
+    'Circuits RLC, filtres, Thévenin/Norton, résonance et bilans de puissance.',
+    'M3',
+    'simulation',
+  ),
+  ready(
+    '/tp',
+    'Cahier de Labo',
+    'TP01–TP04, mesures, erreurs relatives, QCM et rapports A4.',
+    'M2',
+    'outils',
+  ),
   soon(
     '/system-design',
     'Conception système',

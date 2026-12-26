@@ -7,10 +7,17 @@ export function DiagnosticsPanel({ result }: { result: ValidationResult }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="mr-auto font-semibold text-lg">Diagnostic déterministe</h2>
-        <Badge tone={result.valid ? 'ok' : result.errors.length ? 'danger' : 'warn'}>
-          {result.valid ? 'Valide' : 'À corriger'}
+        <Badge
+          tone={
+            result.emptyModel ? 'neutral' : result.valid ? 'ok' : result.errors.length ? 'danger' : 'warn'
+          }
+        >
+          {result.emptyModel ? 'N/A' : result.valid ? 'Valide' : 'À corriger'}
         </Badge>
       </div>
+      {result.emptyModel && result.score.label !== 'N/A — modèle vide' && (
+        <p className="rounded-md border border-line p-3 text-sm text-ink-muted">N/A — modèle vide</p>
+      )}
       <p className="rounded-md bg-sunken p-3 font-mono text-sm" aria-live="polite">
         {result.score.label}
       </p>

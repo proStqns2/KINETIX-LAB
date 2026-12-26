@@ -14,6 +14,76 @@ interface CatalogState {
 type CategoryFilter = 'tous' | ModuleCategory;
 const LOCAL_CATALOG: CatalogState = { modules: MODULES, source: 'local' };
 
+const DISCIPLINES = [
+  {
+    id: 'mecanique',
+    title: 'Mécanique',
+    description: 'ISO 3952, torseurs, mobilité et cinématique.',
+    paths: ['/spark', '/cinematique', '/liaisons'],
+    openPath: '/spark',
+    level: 'Sup',
+    tpPath: '/tp?tp=tp01',
+  },
+  {
+    id: 'automatique',
+    title: 'Automatique / SLCI',
+    description: 'Systèmes asservis, correcteurs P/PI/PD/PID et RK4.',
+    paths: ['/simlab'],
+    openPath: '/simlab?vue=automatique',
+    level: 'Spé',
+    tpPath: '/tp?tp=tp02',
+  },
+  {
+    id: 'electricite',
+    title: 'Génie Électrique',
+    description: 'RLC, filtres, Thévenin/Norton et bilans de puissance.',
+    paths: ['/elec-lab'],
+    openPath: '/elec-lab',
+    level: 'Spé',
+    tpPath: '/tp?tp=tp03',
+  },
+  {
+    id: 'ingenierie',
+    title: 'Ingénierie Système',
+    description: 'Store SysML/UML, exigences et traçabilité.',
+    paths: ['/sysml'],
+    openPath: '/sysml',
+    level: 'Ingé',
+    tpPath: '/tp',
+  },
+  {
+    id: 'cao',
+    title: 'Conception 3D / Code',
+    description: 'CAO 3D et IDE de modèle avec exports maillage.',
+    paths: ['/cad-3d', '/ide-3d'],
+    openPath: '/cad-3d',
+    level: 'Ingé',
+    tpPath: '/tp',
+  },
+  {
+    id: 'tp',
+    title: 'TP & Rapports',
+    description: 'Cahier de laboratoire, QCM et exports A4.',
+    paths: ['/tp', '/exports'],
+    openPath: '/tp',
+    level: 'Sup',
+    tpPath: '/tp',
+  },
+] as const;
+
+function ModuleLink({
+  module,
+  openPath,
+  children,
+}: {
+  module: LabModule;
+  openPath: string;
+  children: string;
+}) {
+  if (openPath.includes('?')) return <a href={openPath}>{children}</a>;
+  return <Link to={module.path}>{children}</Link>;
+}
+
 /** Catalogue public relu depuis l'API ; le registre local reste un repli utilisable hors ligne. */
 export function Modules() {
   const [catalog, setCatalog] = useState<CatalogState>(LOCAL_CATALOG);
@@ -35,12 +105,17 @@ export function Modules() {
   }, []);
 
   const visible = catalog.modules.filter((module) => category === 'tous' || module.category === category);
-  const ready = visible.filter((module) => module.status === 'ready');
   const soon = visible.filter((module) => module.status === 'soon');
-  const groups = MODULE_CATEGORIES.map((group) => ({
-    ...group,
-    modules: ready.filter((module) => module.category === group.id),
-  })).filter((group) => group.modules.length > 0);
+  const cards = DISCIPLINES.map((discipline) => {
+    const modules = discipline.paths
+      .map((path) => visible.find((module) => module.path === path))
+      .filter((module): module is LabModule => Boolean(module));
+    const readyCount = modules.filter((module) => module.status === 'ready').length;
+    const status =
+      readyCount === modules.length && modules.length > 0 ? 'Actif' : readyCount > 0 ? 'Bêta' : 'Bientôt';
+    const primary = modules.find((module) => module.status === 'ready') ?? modules[0];
+    return { ...discipline, modules, status, primary };
+  });
 
   return (
     <section id="modules-catalog" aria-labelledby="modules" className="home-section bg-sunken/30">
@@ -49,10 +124,10 @@ export function Modules() {
           <div>
             <p className="home-kicker">04 · Les ateliers</p>
             <h2 id="modules" className="home-section-title">
-              Disponible aujourd'hui
+              Paillasses &amp; Laboratoires
             </h2>
             <p className="home-section-description">
-              Choisissez par usage : chaque atelier conserve son propre espace de travail.
+              Six disciplines, un niveau d’études et un TP prêt à lancer sur chaque carte.
             </p>
           </div>
           <Badge tone={catalog.source === 'api' ? 'ok' : 'neutral'}>
@@ -69,7 +144,7 @@ export function Modules() {
           >
             Tous les modules
             <span className="home-filter-count">
-              {catalog.modules.filter((m) => m.status === 'ready').length}
+              {catalog.modules.filter((module) => module.status === 'ready').length}
             </span>
           </button>
           {MODULE_CATEGORIES.map((group) => (
@@ -92,33 +167,45 @@ export function Modules() {
           ))}
         </div>
 
-        <div>
-          {groups.map((group) => (
-            <section key={group.id} className="home-module-group" aria-labelledby={`groupe-${group.id}`}>
-              <h3 id={`groupe-${group.id}`} className="home-module-group-title">
-                {group.label}
-              </h3>
-              <ul className="home-module-grid">
-                {group.modules.map((module) => (
-                  <li key={module.path} className="min-w-0">
-                    <Link to={module.path} className="home-module-card">
-                      <span className="home-module-card-top">
-                        <span className="home-module-milestone">{module.milestone}</span>
-                        <ArrowUpRight size={18} aria-hidden="true" className="text-ink-faint" />
-                      </span>
-                      <h3>{module.title}</h3>
-                      <p>{module.summary}</p>
-                      <span className="home-module-card-footer">
-                        <span>Ouvrir le module</span>
-                        <ArrowRight size={16} aria-hidden="true" className="text-accent-ink" />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
+        <ul className="home-module-grid">
+          {cards.map((card) => (
+            <li key={card.id} className="min-w-0">
+              <article className="home-module-card">
+                <span className="home-module-card-top">
+                  <span className="home-module-milestone">
+                    {card.level} · {card.status}
+                  </span>
+                  <ArrowUpRight size={18} aria-hidden="true" className="text-ink-faint" />
+                </span>
+                <h3>{card.title}</h3>
+                <p>{card.description}</p>
+                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                  {card.modules.map((module) => (
+                    <ModuleLink
+                      key={module.path}
+                      module={module}
+                      openPath={module.path === '/simlab' ? '/simlab?vue=automatique' : module.path}
+                    >
+                      {module.title}
+                    </ModuleLink>
+                  ))}
+                </div>
+                <span className="home-module-card-footer">
+                  {card.primary ? (
+                    <ModuleLink module={card.primary} openPath={card.openPath}>
+                      Ouvrir le laboratoire
+                    </ModuleLink>
+                  ) : (
+                    <span>Module en préparation</span>
+                  )}
+                  <a href={card.tpPath} className="inline-flex items-center gap-1 text-accent-ink">
+                    TP prêt à lancer <ArrowRight size={15} aria-hidden="true" />
+                  </a>
+                </span>
+              </article>
+            </li>
           ))}
-        </div>
+        </ul>
 
         {soon.length > 0 && (
           <details className="home-soon">

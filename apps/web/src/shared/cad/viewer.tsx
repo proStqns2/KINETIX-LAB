@@ -14,6 +14,69 @@ interface ViewerProps {
   resetKey: number;
 }
 
+type CameraView = 'perspective' | 'front' | 'top' | 'side';
+type StudioPreset = 'studio' | 'atelier' | 'nuit';
+
+const CAMERA_VIEWS: ReadonlyArray<{ id: CameraView; label: string; position: [number, number, number] }> = [
+  { id: 'perspective', label: 'Perspective', position: [7, 5, 8] },
+  { id: 'front', label: 'Face', position: [0, 0.3, 10] },
+  { id: 'top', label: 'Dessus', position: [0, 10, 0.01] },
+  { id: 'side', label: 'Côté', position: [10, 0.3, 0] },
+];
+
+const STUDIOS: Record<
+  StudioPreset,
+  {
+    label: string;
+    background: string;
+    ambient: number;
+    key: number;
+    fill: number;
+    rim: number;
+    fillColor: string;
+    floor: string;
+    cell: string;
+    section: string;
+  }
+> = {
+  studio: {
+    label: 'Studio',
+    background: '#0b1220',
+    ambient: 0.65,
+    key: 2.2,
+    fill: 0.7,
+    rim: 0.45,
+    fillColor: '#7dd3fc',
+    floor: '#111c2e',
+    cell: '#334155',
+    section: '#475569',
+  },
+  atelier: {
+    label: 'Atelier',
+    background: '#17130f',
+    ambient: 0.5,
+    key: 2.8,
+    fill: 0.45,
+    rim: 0.65,
+    fillColor: '#fdba74',
+    floor: '#211a14',
+    cell: '#49392a',
+    section: '#6b4f35',
+  },
+  nuit: {
+    label: 'Nuit',
+    background: '#050816',
+    ambient: 0.25,
+    key: 1.4,
+    fill: 1.1,
+    rim: 0.8,
+    fillColor: '#818cf8',
+    floor: '#080d1f',
+    cell: '#172554',
+    section: '#1e3a8a',
+  },
+};
+
 function PartMesh({
   part,
   selected,
@@ -56,8 +119,8 @@ function PartMesh({
       {part.kind === 'sphere' && <sphereGeometry args={[dimensions?.radius ?? 0.5, 32, 16]} />}
       <meshStandardMaterial
         color={part.color}
-        roughness={0.32}
-        metalness={0.28}
+        roughness={part.roughness ?? 0.32}
+        metalness={part.metalness ?? 0.28}
         wireframe={wireframe}
         emissive={selected ? '#0ea5e9' : '#000000'}
         emissiveIntensity={selected ? 0.35 : 0}
@@ -66,13 +129,30 @@ function PartMesh({
   );
 }
 
-function CameraRig() {
+function CameraRig({ view }: { view: CameraView }) {
   const camera = useThree((state) => state.camera);
   useEffect(() => {
-    camera.position.set(7, 5, 8);
+    const position = CAMERA_VIEWS.find((item) => item.id === view)?.position ?? CAMERA_VIEWS[0]?.position;
+    if (!position) return;
+    camera.position.set(...position);
     camera.lookAt(0, 0.3, 0);
-  }, [camera]);
+  }, [camera, view]);
   return null;
+}
+
+function ToolbarButton({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      className={`rounded border border-white/20 px-2 py-1 text-xs text-white transition-colors ${
+        active ? 'bg-white/30' : 'bg-white/10 hover:bg-white/20'
+      }`}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
 }
 
 /** Scène 3D locale : aucune géométrie n’est produite par un modèle de langage. */
@@ -88,6 +168,9 @@ export function CadViewer({
 }: ViewerProps) {
   const section = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(true);
+  const [view, setView] = useState<CameraView>('perspective');
+  const [studio, setStudio] = useState<StudioPreset>('studio');
+  const lighting = STUDIOS[studio];
 
   useEffect(() => {
     const element = section.current;
@@ -102,9 +185,34 @@ export function CadViewer({
   return (
     <section
       ref={section}
-      className="h-full min-h-80 w-full overflow-hidden rounded-lg border border-line-strong bg-[#0b1220]"
+      className="relative h-full min-h-80 w-full overflow-hidden rounded-lg border border-line-strong bg-[#0b1220]"
       aria-label={`Vue 3D de ${model.name}, ${model.parts.length} pièces`}
     >
+      <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-2 rounded-md border border-white/10 bg-[#0b1220]/85 p-2 backdrop-blur">
+        <fieldset className="flex flex-wrap gap-1 border-0 p-0" aria-label="Vues caméra">
+          {CAMERA_VIEWS.map((item) => (
+            <ToolbarButton
+              key={item.id}
+              label={item.label}
+              active={view === item.id}
+              onClick={() => setView(item.id)}
+            />
+          ))}
+        </fieldset>
+        <fieldset className="flex flex-wrap gap-1 border-0 p-0" aria-label="Ambiances d’éclairage">
+          {(Object.keys(STUDIOS) as StudioPreset[]).map((id) => (
+            <ToolbarButton
+              key={id}
+              label={STUDIOS[id].label}
+              active={studio === id}
+              onClick={() => setStudio(id)}
+            />
+          ))}
+        </fieldset>
+      </div>
+      <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded bg-[#0b1220]/80 px-2 py-1 text-xs text-white">
+        Vue temps réel · matériaux PBR
+      </p>
       <Canvas
         shadows
         dpr={[1, 2]}
@@ -112,18 +220,19 @@ export function CadViewer({
         frameloop={!visible ? 'never' : reducedMotion ? 'demand' : 'always'}
         onPointerMissed={() => onSelect(null)}
       >
-        <color attach="background" args={['#0b1220']} />
-        <fog attach="fog" args={['#0b1220', 12, 30]} />
-        <ambientLight intensity={0.65} />
+        <color attach="background" args={[lighting.background]} />
+        <fog attach="fog" args={[lighting.background, 12, 30]} />
+        <ambientLight intensity={lighting.ambient} />
         <directionalLight
           castShadow
           position={[5, 8, 5]}
-          intensity={2.2}
+          intensity={lighting.key}
           shadow-mapSize-width={1024}
           shadow-mapSize-height={1024}
         />
-        <directionalLight position={[-5, 3, -4]} intensity={0.7} color="#7dd3fc" />
-        <CameraRig key={`camera-${resetKey}`} />
+        <directionalLight position={[-5, 3, -4]} intensity={lighting.fill} color={lighting.fillColor} />
+        <pointLight position={[-4, 4, 2]} intensity={lighting.rim} color="#a5b4fc" />
+        <CameraRig key={`camera-${resetKey}-${view}`} view={view} />
         {model.parts.flatMap((part, index) =>
           part.visible === false || part.suppressed === true
             ? []
@@ -141,20 +250,20 @@ export function CadViewer({
         )}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.58, 0]} receiveShadow>
           <planeGeometry args={[30, 30]} />
-          <meshStandardMaterial color="#111c2e" roughness={0.9} />
+          <meshStandardMaterial color={lighting.floor} roughness={0.9} />
         </mesh>
         <Grid
           position={[0, -1.55, 0]}
           args={[20, 20]}
-          cellColor="#334155"
-          sectionColor="#475569"
+          cellColor={lighting.cell}
+          sectionColor={lighting.section}
           fadeDistance={25}
           fadeStrength={1}
           infiniteGrid
         />
         <ContactShadows position={[0, -1.54, 0]} opacity={0.45} scale={12} blur={2.4} far={4} />
         <OrbitControls
-          key={`controls-${resetKey}`}
+          key={`controls-${resetKey}-${view}`}
           makeDefault
           enableDamping={!reducedMotion}
           autoRotate={autoRotate && !reducedMotion}

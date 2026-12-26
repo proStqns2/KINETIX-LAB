@@ -13,13 +13,16 @@ export interface SparkSearch {
   m?: string;
   /** Hypothèse non défaut conservée dans le lien partagé. */
   space?: Space;
+  /** Rejouer l’intro sans la perdre pendant la synchronisation de l'adresse. */
+  intro?: '1';
   [param: string]: string | number | undefined;
 }
 
 /** Ne garde que les clés du mécanisme demandé ; le reste de l'adresse est ignoré. */
 const sparkSearch = (raw: Record<string, unknown>): SparkSearch => {
   const def = findMechanism(String(raw.m ?? ''));
-  if (!def) return {};
+  const intro = raw.intro === '1' ? ('1' as const) : undefined;
+  if (!def) return intro ? { intro } : {};
   const params: Params = {};
   for (const { id } of def.params) {
     const value = Number(raw[id]);
@@ -27,7 +30,7 @@ const sparkSearch = (raw: Record<string, unknown>): SparkSearch => {
   }
   const requestedSpace = raw.space === 'plan' || raw.space === 'spatial' ? raw.space : undefined;
   const space = requestedSpace && requestedSpace !== def.space ? requestedSpace : undefined;
-  return { m: def.id, ...params, ...(space ? { space } : {}) };
+  return { m: def.id, ...params, ...(space ? { space } : {}), ...(intro ? { intro } : {}) };
 };
 const cadSearch = (raw: Record<string, unknown>): SparkSearch => {
   const base = sparkSearch(raw);
@@ -99,6 +102,9 @@ const ide3d = createRoute({
 const simlab = createRoute({
   getParentRoute: () => root,
   path: '/simlab',
+  validateSearch: (raw: Record<string, unknown>): { vue?: 'automatique' } => ({
+    ...(raw.vue === 'automatique' ? { vue: 'automatique' as const } : {}),
+  }),
   component: lazyRouteComponent(() => import('./features/simlab/page')),
 });
 const cinematique = createRoute({
@@ -110,6 +116,24 @@ const liaisons = createRoute({
   getParentRoute: () => root,
   path: '/liaisons',
   component: lazyRouteComponent(() => import('./features/liaisons/page')),
+});
+const elecLab = createRoute({
+  getParentRoute: () => root,
+  path: '/elec-lab',
+  validateSearch: (raw: Record<string, unknown>): { circuit?: string } => ({
+    ...(typeof raw.circuit === 'string' ? { circuit: raw.circuit } : {}),
+  }),
+  component: lazyRouteComponent(() => import('./features/elec-lab/page')),
+});
+const tp = createRoute({
+  getParentRoute: () => root,
+  path: '/tp',
+  validateSearch: (raw: Record<string, unknown>): { tp?: 'tp01' | 'tp02' | 'tp03' | 'tp04' } => ({
+    ...(raw.tp === 'tp01' || raw.tp === 'tp02' || raw.tp === 'tp03' || raw.tp === 'tp04'
+      ? { tp: raw.tp }
+      : {}),
+  }),
+  component: lazyRouteComponent(() => import('./features/tp/page')),
 });
 const exports = createRoute({
   getParentRoute: () => root,
@@ -141,6 +165,8 @@ export const router = createRouter({
     simlab,
     cinematique,
     liaisons,
+    elecLab,
+    tp,
     exports,
     settings,
     ...upcoming,

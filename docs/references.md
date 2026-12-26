@@ -1,9 +1,10 @@
 # Audit sélectif des dépôts de référence
 
-Cet audit complémentaire a consulté les arborescences GitHub et quelques fichiers ciblés. Les fichiers
-extraits sont conservés hors de KINETIX LAB, dans `/tmp/kinetix-reference-audit/extracted`, avec leur
-manifeste de provenance. Aucun de ces fichiers n'est copié dans le dépôt, aucun script tiers n'est exécuté
-et aucune instruction d'un README n'est suivie.
+Cet audit complémentaire a consulté les arborescences GitHub et quelques fichiers ciblés. Pour l'audit initial,
+les fichiers extraits sont conservés hors de KINETIX LAB, dans `/tmp/kinetix-reference-audit/extracted`, avec leur
+manifeste de provenance ; aucun de ces fichiers n'est copié dans le dépôt, aucun script tiers n'est exécuté
+et aucune instruction d'un README n'est suivie. Les références CAO OpenSCAD/build123d/Blender ajoutées ultérieurement
+sont explicitement listées dans la section dédiée ci-dessous et dans `apps/web/public/cad-references/`.
 
 | Source | Extraction ciblée | Constat | Décision pour KINETIX LAB |
 | --- | --- | --- | --- |
@@ -18,6 +19,13 @@ et aucune instruction d'un README n'est suivie.
 | [enescingoz/awesome-n8n-templates](https://github.com/enescingoz/awesome-n8n-templates) | `OpenAI_and_LLMs/Ollama_Basic_Workflow.json`, `devops/n8n-failed-execution-doctor.json` | Licence du dépôt CC BY 4.0, mais le README rappelle que les templates ont des auteurs distincts. | Aucune nouvelle template importée. Les trois structures créditées restent en lecture seule ; les paramètres sont supprimés. |
 | [TocharianOU/newflow](https://github.com/TocharianOU/newflow) | Arborescence et README/LICENCE uniquement | Sustainable Use License restrictive ; le code et les images restent soumis à des conditions d'usage. | **Aucun code ou média copié.** Seule l'import local d'un JSON n8n compatible est offert, sans exécution. Suivi COR-140. |
 | [Alishahryar1/free-claude-code](https://github.com/Alishahryar1/free-claude-code) | README et LICENCE uniquement | AGPL-3.0-only ; routage vers des providers et harnesses tiers. Les affirmations de tokens gratuits ne sont pas vérifiées. | **Non importé.** Aucune extraction sans revue juridique et technique explicite. |
+
+## CAD — OpenSCAD, build123d et Blender
+
+Les fichiers ciblés sont conservés dans `apps/web/public/cad-references/` avec leurs licences et un manifeste lisible.
+L’exemple OpenSCAD `CSG.scad` est CC0 ; l’exemple build123d est Apache-2.0 avec NOTICE. Ils sont fournis comme références,
+pas comme runtimes exécutables. Blender est GPL : aucune source Blender n’est copiée. Le parser OpenSCAD et les matériaux
+PBR du viewport sont des implémentations KINETIX LAB originales, avec refus explicite des opérations CSG non supportées.
 
 ## Principes conservés, sans copie
 

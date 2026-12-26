@@ -8,6 +8,9 @@
 | `apps/web/src/media/agents-background.webp` | Deuxième image affichée dans la demande, fournie comme `fond_3.jpg` | Fichier fourni pour ce chantier | Fond décoratif de la page Agents |
 | `apps/web/src/media/workflow-background.webp` | Troisième image affichée dans la demande, fournie comme `fond_1.jpg` | Fichier fourni pour ce chantier | Fond décoratif de Modélisation par agents |
 | Trois workflows dans `packages/agents-core/src/n8n/` | [awesome-n8n-templates](https://github.com/enescingoz/awesome-n8n-templates), Enes Cingoz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) pour le dépôt ; licences des templates d’origine à revérifier | Structures adaptées : paramètres, identifiants et notes retirés |
+| `apps/web/public/cad-references/openscad-csg.scad` et `openscad-CC0.txt` | [OpenSCAD examples/Basics/CSG.scad](https://github.com/openscad/openscad/blob/master/examples/Basics/CSG.scad) | CC0 1.0 pour les exemples | Référence conservée avec licence ; le parser KINETIX LAB est original et ne simule pas les booléens CSG. |
+| `apps/web/public/cad-references/build123d-*` | [build123d examples/boxes_on_faces_algebra.py](https://github.com/build123d/build123d/blob/main/examples/boxes_on_faces_algebra.py) | Apache-2.0 avec NOTICE | Référence paramétrique conservée avec licence et NOTICE ; aucun runtime Python exécuté. |
+| `apps/web/public/cad-references/blender-COPYING.txt` | [Blender](https://github.com/blender/blender) | GNU GPL | Licence seule conservée ; aucune source Blender copiée. Le viewport utilise Three.js et du code original. |
 | Archivo, JetBrains Mono, sous-ensembles mathématique et arabe | Fontsource | OFL 1.1 | Archivo, mathématique et arabe réduits aux caractères utiles |
 
 L'éditeur s'inspire visuellement de `newflow` (Sustainable Use License). Aucun code ni média newflow

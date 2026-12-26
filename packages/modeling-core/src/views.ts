@@ -8,60 +8,60 @@ export interface LabViewDefinition {
   edgeKinds: readonly LabEdgeKind[];
 }
 
-/** Les sept vues partagent un seul projet ; seule leur lecture est filtrée. */
+/** Les vues partagent un seul projet ; seule leur lecture est filtrée. */
 export const LAB_VIEWS = [
   {
     id: 'bdd',
-    label: 'Blocs',
+    label: 'BDD · Blocs',
     description: 'Vue d’ensemble des blocs, types, contraintes et ports.',
     nodeKinds: ['block', 'interfaceBlock', 'valueType', 'constraintBlock', 'port'],
     edgeKinds: ['composition', 'aggregation', 'binding', 'allocate', 'dependency'],
   },
   {
     id: 'bdd-interne',
-    label: 'Blocs internes',
+    label: 'IBD · Blocs internes',
     description: 'Interfaces, ports et flux entre les blocs.',
     nodeKinds: ['block', 'interfaceBlock', 'port'],
     edgeKinds: ['flow', 'binding', 'allocate', 'composition', 'aggregation'],
   },
   {
     id: 'exigences',
-    label: 'Exigences',
+    label: 'REQ · Exigences',
     description: 'Exigences, blocs et relations de traçabilité.',
     nodeKinds: ['requirement', 'block', 'interfaceBlock'],
     edgeKinds: ['satisfy', 'verify', 'deriveReqt', 'refine', 'trace', 'allocate'],
   },
   {
     id: 'cas-utilisation',
-    label: 'Cas d’utilisation',
+    label: 'UC · Cas d’utilisation',
     description: 'Acteurs, cas d’utilisation et relations UML.',
     nodeKinds: ['actor', 'useCase'],
     edgeKinds: ['association', 'include', 'extend', 'generalization'],
   },
   {
     id: 'sequences',
-    label: 'Séquences',
+    label: 'SEQ · Séquences',
     description: 'Lignes de vie et messages entre objets.',
     nodeKinds: ['lifeline', 'class'],
     edgeKinds: ['message'],
   },
   {
     id: 'activites',
-    label: 'Activités',
+    label: 'ACT · Activités',
     description: 'Actions, états et flux d’activité.',
     nodeKinds: ['activityAction', 'state', 'port'],
     edgeKinds: ['flow', 'transition', 'dependency'],
   },
   {
     id: 'etats',
-    label: 'États',
+    label: 'STM · États',
     description: 'États UML et transitions événementielles.',
     nodeKinds: ['umlState', 'state'],
     edgeKinds: ['transition', 'generalization'],
   },
   {
     id: 'parametres',
-    label: 'Paramètres',
+    label: 'PAR · Paramètres',
     description: 'Exigences, blocs, contraintes et relations paramétriques.',
     nodeKinds: ['requirement', 'block', 'interfaceBlock', 'valueType', 'constraintBlock'],
     edgeKinds: ['satisfy', 'verify', 'deriveReqt', 'refine', 'trace', 'binding', 'association', 'flow'],

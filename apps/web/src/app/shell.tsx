@@ -1,5 +1,6 @@
 import { Outlet, useRouterState } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { ScienceBar } from '@/shared/science/science-bar';
 import { Footer } from './footer';
 import { Header } from './header';
 import { NoticeArea } from './notice';
@@ -33,6 +34,7 @@ export function Shell() {
         Aller au contenu
       </a>
       <Header onSearch={() => setPalette(true)} />
+      <ScienceBar onSearch={() => setPalette(true)} />
       <main id="contenu" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none">
         <Outlet />
       </main>

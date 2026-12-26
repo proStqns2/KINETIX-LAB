@@ -1,0 +1,19 @@
+{
+  "name": "@kinetix/science-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./control": "./src/control.ts",
+    "./circuits": "./src/circuits.ts",
+    "./complex": "./src/complex.ts",
+    "./frequency": "./src/frequency.ts",
+    "./reports": "./src/reports.ts",
+    "./schemas": "./src/schemas.ts",
+    "./tp": "./src/tp.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

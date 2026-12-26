@@ -2,13 +2,13 @@ import type { MechanismDef, Space } from '@kinetix/domain-kinematics';
 import { Button, Segmented } from '@kinetix/ui';
 import { DEFAULT_LAYERS, type LayerVisibility, type ProjectionKind } from '@kinetix/viz';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentType, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { SparkLogo } from '@/app/brand-mark';
 import { MechanismStage, type StageView } from '@/shared/mechanism/stage';
 import { useModel } from '@/shared/mechanism/use-model';
 import { useLab } from '@/store/lab';
 import { Analysis } from './analysis';
 import { SparkAssistant } from './assistant';
-import { SparkLogo } from './brand';
 import { Dimensions } from './dimensions';
 import {
   type JointOverrides,
@@ -22,23 +22,24 @@ import { LayerControls } from './layer-controls';
 import { Results } from './results';
 import { Stages } from './stages';
 
+type IntroComponent = ComponentType<{ open: boolean; onClose: () => void }>;
+
 const VIEWS = [
   { value: 'schema', label: 'Schéma' },
   { value: 'graphe', label: 'Graphe des liaisons' },
   { value: 'projection', label: 'Projections' },
 ] as const;
 
-const SparkIntro = lazy(() => import('./intro'));
 const IsoEditor = lazy(() => import('./iso-editor').then((module) => ({ default: module.IsoEditor })));
 const ExportBar = lazy(() => import('./export-bar').then((module) => ({ default: module.ExportBar })));
 
 const addressKey = (search: { m?: string; [key: string]: string | number | undefined }) => {
-  const { m, space: _space, ...params } = search;
+  const { m, space: _space, intro: _intro, ...params } = search;
   return JSON.stringify({ m, ...params });
 };
 
 /** L'adresse ouvre un modèle à l'arrivée, puis suit les modifications avec un léger retard. */
-function useAddress(def: MechanismDef) {
+function useAddress(def: MechanismDef, introOpen: boolean) {
   const search = useSearch({ from: '/spark' });
   const navigate = useNavigate({ from: '/spark' });
   const open = useLab((s) => s.open);
@@ -53,11 +54,14 @@ function useAddress(def: MechanismDef) {
     const key = addressKey(search);
     if (!search.m || opened.current === key) return;
     opened.current = key;
-    const { m, space: _space, ...params } = search;
+    const { m, space: _space, intro: _intro, ...params } = search;
     open(m, params as Record<string, number>);
   }, [search, open]);
 
   useEffect(() => {
+    // Ne pas remplacer l'URL pendant le chargement lazy de l'intro : la route
+    // lazy peut sinon être démontée avant que le dialogue ait pu s'ouvrir.
+    if (introOpen || search.intro === '1') return;
     const timer = setTimeout(() => {
       // Lire la référence au moment du timer évite d'écraser un choix fait pendant ce délai.
       const next: typeof search = 'spec' in model ? {} : { m: model.id, ...model.params };
@@ -68,7 +72,7 @@ function useAddress(def: MechanismDef) {
       void navigate({ search: next, replace: true, resetScroll: false });
     }, 250);
     return () => clearTimeout(timer);
-  }, [model, navigate, def]);
+  }, [model, navigate, def, introOpen, search.intro]);
 
   const setSpace = (nextSpace: Space) => {
     spaceRef.current = nextSpace;
@@ -78,7 +82,14 @@ function useAddress(def: MechanismDef) {
     void navigate({ search: next, replace: true, resetScroll: false });
   };
 
-  return { space, setSpace };
+  const setIntroRequested = (open: boolean) => {
+    const next = { ...search };
+    if (open) next.intro = '1';
+    else delete next.intro;
+    void navigate({ search: next, replace: true, resetScroll: false });
+  };
+
+  return { space, setSpace, setIntroRequested };
 }
 
 export default function SparkPage() {
@@ -99,14 +110,38 @@ export default function SparkPage() {
       );
     }
   };
-  const { space, setSpace } = useAddress(def);
+  const [introOpen, setIntroOpen] = useState(shouldShowIntro);
+  const { space, setSpace, setIntroRequested } = useAddress(def, introOpen);
+  const [IntroComponent, setIntroComponent] = useState<IntroComponent | null>(null);
+  useEffect(() => {
+    if (!introOpen) return;
+    let active = true;
+    void import('./intro')
+      .then((module) => {
+        if (active) setIntroComponent(() => module.default);
+      })
+      .catch((error) => {
+        if (active)
+          notify(
+            `Introduction indisponible : ${error instanceof Error ? error.message : String(error)}`,
+            'danger',
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, [introOpen, notify]);
   const [view, setView] = useState<StageView>('schema');
   const [projection, setProjection] = useState<ProjectionKind>('face');
   const [layers, setLayers] = useState<LayerVisibility>({ ...DEFAULT_LAYERS });
-  const [introOpen, setIntroOpen] = useState(shouldShowIntro);
   const closeIntro = () => {
     markIntroSeen();
     setIntroOpen(false);
+    setIntroRequested(false);
+  };
+  const openIntro = () => {
+    setIntroOpen(true);
+    setIntroRequested(true);
   };
   const svg = useRef<SVGSVGElement>(null);
 
@@ -200,14 +235,10 @@ export default function SparkPage() {
           <Stages />
         </section>
       </div>
-      {introOpen && (
-        <Suspense fallback={null}>
-          <SparkIntro open={introOpen} onClose={closeIntro} />
-        </Suspense>
-      )}
+      {introOpen && IntroComponent && <IntroComponent open={introOpen} onClose={closeIntro} />}
       {!introOpen && (
         <div className="flex justify-end border-line border-t bg-sunken px-4 py-2">
-          <Button variant="ghost" size="sm" onClick={() => setIntroOpen(true)}>
+          <Button variant="ghost" size="sm" onClick={openIntro}>
             Revoir l’intro
           </Button>
         </div>

@@ -32,6 +32,8 @@ interface LabState {
   theme: ThemeId;
   motion: MotionPreference;
   grid: boolean;
+  scienceMode: 'etudiant' | 'ingenieur';
+  precision: number;
   model: ModelRef;
   outcome: Outcome | null;
   workflow: Workflow | null;
@@ -39,6 +41,8 @@ interface LabState {
   setTheme: (theme: ThemeId) => void;
   setMotion: (motion: MotionPreference) => void;
   setGrid: (grid: boolean) => void;
+  setScienceMode: (mode: 'etudiant' | 'ingenieur') => void;
+  setPrecision: (precision: number) => void;
   resetPreferences: () => void;
   /** Moteur local d'abord pour le texte ; une image passe par le fournisseur serveur puis est recalculée. */
   submit: (input: string, options?: { allowAi?: boolean; image?: SparkImage }) => Promise<void>;
@@ -73,6 +77,8 @@ export const useLab = create<LabState>()(
         theme: 'studio',
         motion: DEFAULT_PREFERENCES.motion,
         grid: DEFAULT_PREFERENCES.grid,
+        scienceMode: 'etudiant',
+        precision: 3,
         model: firstModel,
         outcome: null,
         workflow: null,
@@ -83,9 +89,13 @@ export const useLab = create<LabState>()(
         },
         setMotion: (motion) => set({ motion }),
         setGrid: (grid) => set({ grid }),
+        setScienceMode: (scienceMode) => set({ scienceMode }),
+        setPrecision: (precision) => {
+          if (Number.isInteger(precision) && precision >= 1 && precision <= 8) set({ precision });
+        },
         resetPreferences: () => {
           if (typeof document !== 'undefined') document.documentElement.dataset.theme = 'studio';
-          set({ theme: 'studio', ...DEFAULT_PREFERENCES });
+          set({ theme: 'studio', ...DEFAULT_PREFERENCES, scienceMode: 'etudiant', precision: 3 });
         },
         submit: async (input, { allowAi = true, image } = {}) => {
           const requestAi = async (reason: string, mode: 'text' | 'image') => {
@@ -142,7 +152,15 @@ export const useLab = create<LabState>()(
       {
         name: 'kinetix-lab',
         version: 1,
-        partialize: ({ theme, motion, grid, model, workflow }) => ({ theme, motion, grid, model, workflow }),
+        partialize: ({ theme, motion, grid, scienceMode, precision, model, workflow }) => ({
+          theme,
+          motion,
+          grid,
+          scienceMode,
+          precision,
+          model,
+          workflow,
+        }),
       },
     ),
     {

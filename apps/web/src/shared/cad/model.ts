@@ -1,4 +1,5 @@
 import * as z from 'zod/mini';
+import { DEFAULT_MATERIAL_ID, materialPreset } from './materials';
 
 export type PrimitiveKind = 'box' | 'cylinder' | 'sphere';
 export type Vec3 = [number, number, number];
@@ -26,6 +27,9 @@ export const CadPartSchema = z.object({
   dimensions: z.optional(CadDimensionsSchema),
   materialId: z.optional(z.string().check(z.minLength(1), z.maxLength(60))),
   densityKgM3: z.optional(z.number().check(z.positive())),
+  /** Paramètres PBR optionnels pour conserver la compatibilité des modèles existants. */
+  roughness: z.optional(z.number().check(z.gte(0), z.lte(1))),
+  metalness: z.optional(z.number().check(z.gte(0), z.lte(1))),
   visible: z.optional(z.boolean()),
   suppressed: z.optional(z.boolean()),
   explode: z.optional(z.number()),
@@ -102,11 +106,14 @@ export function createPart(kind: PrimitiveKind, parts: readonly CadPart[]): CadP
       : kind === 'cylinder'
         ? { width: 32, height: 24, depth: 32, radius: 16 }
         : { width: 32, height: 32, depth: 32, radius: 16 };
+  const material = materialPreset(DEFAULT_MATERIAL_ID);
   return {
     ...part(id, `${labels[kind]} ${number}`, kind, [0, 0.5, 0], [0, 0, 0], [1, 1, 1], colors[kind]),
     dimensions,
-    materialId: 'aluminium-6061',
-    densityKgM3: 2700,
+    materialId: material.id,
+    densityKgM3: material.densityKgM3,
+    roughness: material.roughness,
+    metalness: material.metalness,
     visible: true,
     suppressed: false,
     explode: 0,

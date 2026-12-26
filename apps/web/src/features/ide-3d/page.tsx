@@ -4,6 +4,7 @@ import { Play, RotateCcw, Upload } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { download } from '@/lib/download';
 import { DEFAULT_MODEL, modelCode, modelStats, parseCadModel } from '@/shared/cad/model';
+import { CAD_PRESETS, type CadPreset } from '@/shared/cad/presets';
 import { parseScadModel } from '@/shared/cad/scad';
 import { OPENSCAD_EXAMPLE, OPENSCAD_REFERENCE } from '@/shared/cad/scad-examples';
 import { useCad } from '@/shared/cad/store';
@@ -72,6 +73,21 @@ export default function IdePage() {
       if (sourceFile.current) sourceFile.current.value = '';
     }
   };
+  const loadPreset = (preset: CadPreset) => {
+    setLanguage('scad');
+    setCodes((current) => ({ ...current, scad: preset.source }));
+    try {
+      const parsed = parseScadModel(preset.source);
+      setModel(parsed);
+      setRunKey((value) => value + 1);
+      setError(null);
+      setNotice(`${preset.name} exécuté : ${parsed.parts.length} pièces validées et affichées.`);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : String(cause);
+      setError(`Preset ${preset.name} refusé : ${message}`);
+      setNotice(null);
+    }
+  };
   const format = () => {
     if (language === 'scad') {
       setError('Le formatage OpenSCAD n’est pas disponible ; cliquez sur Exécuter pour valider le script.');
@@ -122,8 +138,8 @@ export default function IdePage() {
   }, [openCad, setModel]);
 
   return (
-    <div className="flex flex-col">
-      <header className="border-line border-b px-4 py-5 sm:px-6">
+    <div className="engineering-surface flex flex-col">
+      <header className="engineering-reveal border-line border-b px-4 py-5 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <Badge tone="ok">{openCad ? 'OpenCAD · source local' : 'IDE local · workers Monaco'}</Badge>
@@ -186,6 +202,45 @@ export default function IdePage() {
           </div>
         </div>
       </header>
+
+      {openCad && (
+        <section
+          aria-labelledby="cad-presets-title"
+          className="border-line border-b bg-sunken/40 px-4 py-4 sm:px-6"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="cad-presets-title" className="font-semibold text-sm uppercase tracking-wide">
+                Bibliothèque mécanique · sources adaptables
+              </h2>
+              <p className="mt-1 text-ink-muted text-xs">
+                Chargez un preset, modifiez son source, puis exécutez-le dans le viewport 3D.
+              </p>
+            </div>
+            <Badge tone="neutral">CC0 · Apache-2.0 · original</Badge>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {CAD_PRESETS.map((preset) => (
+              <Button
+                key={preset.id}
+                size="sm"
+                variant="ghost"
+                onClick={() => loadPreset(preset)}
+                title={preset.description}
+              >
+                {preset.name}
+              </Button>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-ink-muted text-xs">
+            {CAD_PRESETS.filter((preset) => 'reference' in preset).map((preset) => (
+              <a key={preset.id} className="underline" href={preset.reference}>
+                {preset.name} · {preset.license}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid flex-1 lg:grid-cols-2">
         <section

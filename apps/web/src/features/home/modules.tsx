@@ -170,7 +170,7 @@ export function Modules() {
         <ul className="home-module-grid">
           {cards.map((card) => (
             <li key={card.id} className="min-w-0">
-              <article className="home-module-card">
+              <article className="home-module-card engineering-reveal">
                 <span className="home-module-card-top">
                   <span className="home-module-milestone">
                     {card.level} · {card.status}

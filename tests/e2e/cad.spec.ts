@@ -24,6 +24,20 @@ test('OpenCAD importe et exécute un source .scad', async ({ page }) => {
   await expect(page.locator('#preview-title').locator('..')).toContainText('Modèle OpenSCAD · 1 pièces');
 });
 
+test('OpenCAD charge les presets mécanique et leurs sources documentées', async ({ page }) => {
+  await page.goto('/opencad');
+  await page.getByRole('button', { name: 'Bâti ingénierie', exact: true }).click();
+  await expect(page.getByText(/Bâti ingénierie exécuté : 8 pièces validées/)).toBeVisible();
+  await page.getByRole('button', { name: 'Boîtes sur faces', exact: true }).click();
+  await expect(page.getByText(/Boîtes sur faces exécuté : 7 pièces validées/)).toBeVisible();
+  await page.getByRole('button', { name: 'Tige filetée', exact: true }).click();
+  await expect(page.getByText(/Tige filetée exécuté : 9 pièces validées/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Tige filetée · CC0-1.0/ })).toHaveAttribute(
+    'href',
+    'https://github.com/rcolyer/threads-scad/blob/master/threads.scad',
+  );
+});
+
 test('OpenCAD conserve un aperçu SVG utilisable sans WebGL', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;

@@ -48,7 +48,7 @@ export function Diagram({ workflow }: { workflow: Workflow }) {
           .join(', puis ')}`}
         width={width * SCALE}
         height={height * SCALE}
-        className="mx-auto block max-w-none"
+        className="engineering-reveal mx-auto block max-w-none"
       >
         {workflow.edges.map((e) => {
           const [a, b] = [find(e.source), find(e.target)];
@@ -61,6 +61,7 @@ export function Diagram({ workflow }: { workflow: Workflow }) {
               <path
                 key={e.id}
                 d={`M${x1} ${y1}C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`}
+                className="engineering-flow"
                 fill="none"
                 stroke="var(--k-line-strong)"
                 strokeWidth={2}
@@ -74,6 +75,7 @@ export function Diagram({ workflow }: { workflow: Workflow }) {
             <path
               key={e.id}
               d={`M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`}
+              className="engineering-flow"
               fill="none"
               stroke="var(--k-line-strong)"
               strokeWidth={2.5}
@@ -82,7 +84,7 @@ export function Diagram({ workflow }: { workflow: Workflow }) {
         })}
         {boxes.map(({ n, x, y, w, h }) =>
           resource(n.kind) ? (
-            <g key={n.id}>
+            <g key={n.id} className="engineering-node">
               <circle
                 cx={x + w / 2}
                 cy={y + h / 2}
@@ -97,7 +99,7 @@ export function Diagram({ workflow }: { workflow: Workflow }) {
               </text>
             </g>
           ) : (
-            <g key={n.id}>
+            <g key={n.id} className="engineering-node">
               <rect
                 x={x}
                 y={y}

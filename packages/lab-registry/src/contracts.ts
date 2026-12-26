@@ -1,5 +1,9 @@
 import * as z from 'zod/mini';
 
+export const MODULE_CATEGORY_IDS = ['calcul', 'conception', 'simulation', 'outils'] as const;
+export const ModuleCategorySchema = z.enum(MODULE_CATEGORY_IDS);
+export type ModuleCategory = z.infer<typeof ModuleCategorySchema>;
+
 const Meanwhile = z.object({
   text: z.string(),
   path: z.string(),
@@ -13,6 +17,7 @@ export const LabModuleSchema = z.object({
   summary: z.string(),
   status: z.enum(['ready', 'soon']),
   milestone: z.string(),
+  category: ModuleCategorySchema,
   /** Pour un module à venir : ce que l'on peut déjà faire aujourd'hui. */
   meanwhile: z.optional(Meanwhile),
 });

@@ -54,21 +54,28 @@ export function HowItWorks() {
     },
   ];
   return (
-    <section aria-labelledby="etapes" className="border-line border-t">
-      <div className="mx-auto max-w-[90rem] px-4 py-16 sm:px-6 lg:px-10">
-        <h2 id="etapes" className="font-bold font-wide text-3xl">
-          Comment ça marche
-        </h2>
-        <p className="mt-2 text-ink-muted">Les exemples ci-dessous suivent le mécanisme affiché plus haut.</p>
-        <ol className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
-          {steps.map((s, i) => (
-            <li key={s.title} className="flex flex-col">
-              <h3 className="font-semibold text-lg">
-                <span className="mr-2 text-accent-ink tnum">{i + 1}.</span>
-                {s.title}
-              </h3>
-              <p className="mt-2 text-ink-muted">{s.text}</p>
-              <p className="mt-3 break-words font-mono text-sm">{s.proof}</p>
+    <section id="parcours" aria-labelledby="etapes" className="home-section bg-sunken/30">
+      <div className="home-section-inner">
+        <div className="home-section-heading">
+          <div>
+            <p className="home-kicker">01 · Le parcours</p>
+            <h2 id="etapes" className="home-section-title">
+              Comment ça marche
+            </h2>
+          </div>
+          <p className="home-section-description">
+            Un seul modèle traverse les quatre temps : de votre phrase au fichier que vous pouvez réutiliser.
+          </p>
+        </div>
+        <ol className="home-steps">
+          {steps.map((step, index) => (
+            <li key={step.title} className="home-step">
+              <span className="home-step-number" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+              <p className="home-step-proof">{step.proof}</p>
             </li>
           ))}
         </ol>

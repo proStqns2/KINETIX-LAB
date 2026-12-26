@@ -1,4 +1,5 @@
-import { type LabModule, MODULES } from '@kinetix/lab-registry';
+import { type LabModule, MODULES, type ModuleCategory } from '@kinetix/lab-registry';
+import { MODULE_CATEGORIES } from '@kinetix/lab-registry/categories';
 import { Badge } from '@kinetix/ui';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -10,11 +11,13 @@ interface CatalogState {
   source: 'api' | 'local';
 }
 
+type CategoryFilter = 'tous' | ModuleCategory;
 const LOCAL_CATALOG: CatalogState = { modules: MODULES, source: 'local' };
 
 /** Catalogue public relu depuis l'API ; le registre local reste un repli utilisable hors ligne. */
 export function Modules() {
   const [catalog, setCatalog] = useState<CatalogState>(LOCAL_CATALOG);
+  const [category, setCategory] = useState<CategoryFilter>('tous');
 
   useEffect(() => {
     let active = true;
@@ -31,22 +34,25 @@ export function Modules() {
     };
   }, []);
 
-  const ready = catalog.modules.filter((module) => module.status === 'ready');
-  const soon = catalog.modules.filter((module) => module.status === 'soon');
+  const visible = catalog.modules.filter((module) => category === 'tous' || module.category === category);
+  const ready = visible.filter((module) => module.status === 'ready');
+  const soon = visible.filter((module) => module.status === 'soon');
+  const groups = MODULE_CATEGORIES.map((group) => ({
+    ...group,
+    modules: ready.filter((module) => module.category === group.id),
+  })).filter((group) => group.modules.length > 0);
 
   return (
-    <section aria-labelledby="modules" className="border-line border-t bg-sunken/40">
-      <div className="mx-auto max-w-[90rem] px-4 py-16 sm:px-6 lg:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <section id="modules-catalog" aria-labelledby="modules" className="home-section bg-sunken/30">
+      <div className="home-section-inner">
+        <div className="home-section-heading">
           <div>
-            <p className="font-mono text-accent-ink text-xs uppercase tracking-[0.16em]">
-              Explorer le laboratoire
-            </p>
-            <h2 id="modules" className="mt-2 font-bold font-wide text-3xl">
+            <p className="home-kicker">03 · Les ateliers</p>
+            <h2 id="modules" className="home-section-title">
               Disponible aujourd'hui
             </h2>
-            <p className="mt-2 max-w-2xl text-ink-muted">
-              Des outils reliés autour d'un même modèle mécanique.
+            <p className="home-section-description">
+              Choisissez par usage : chaque atelier conserve son propre espace de travail.
             </p>
           </div>
           <Badge tone={catalog.source === 'api' ? 'ok' : 'neutral'}>
@@ -54,62 +60,83 @@ export function Modules() {
           </Badge>
         </div>
 
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {ready.map((module) => (
-            <li key={module.path} className="min-w-0">
-              <Link
-                to={module.path}
-                className="group flex h-full min-h-44 flex-col rounded-lg border border-line bg-surface p-5 transition-colors hover:border-accent hover:bg-elevated focus-visible:border-accent"
-              >
-                <span className="flex items-start justify-between gap-4">
-                  <span className="font-mono text-accent-ink text-xs tnum">{module.milestone}</span>
-                  <ArrowUpRight
-                    size={18}
-                    aria-hidden="true"
-                    className="shrink-0 text-ink-faint transition-colors group-hover:text-accent-ink"
-                  />
-                </span>
-                <span className="mt-5 block font-semibold text-lg group-hover:text-accent-ink">
-                  {module.title}
-                </span>
-                <span className="mt-2 block flex-1 text-ink-muted">{module.summary}</span>
-                <span className="mt-5 flex items-center justify-between gap-3 text-sm">
-                  <span className="text-ink-faint">Ouvrir le module</span>
-                  <ArrowRight
-                    size={16}
-                    aria-hidden="true"
-                    className="text-accent-ink transition-transform group-hover:translate-x-1"
-                  />
-                </span>
-              </Link>
-            </li>
+        <div className="home-filters">
+          <button
+            type="button"
+            className="home-filter"
+            aria-pressed={category === 'tous'}
+            onClick={() => setCategory('tous')}
+          >
+            Tous les modules
+            <span className="home-filter-count">
+              {catalog.modules.filter((m) => m.status === 'ready').length}
+            </span>
+          </button>
+          {MODULE_CATEGORIES.map((group) => (
+            <button
+              key={group.id}
+              type="button"
+              className="home-filter"
+              aria-pressed={category === group.id}
+              onClick={() => setCategory(group.id)}
+            >
+              {group.label}
+              <span className="home-filter-count">
+                {
+                  catalog.modules.filter(
+                    (module) => module.status === 'ready' && module.category === group.id,
+                  ).length
+                }
+              </span>
+            </button>
           ))}
-        </ul>
-
-        <div className="mt-12 rounded-lg border border-line bg-surface p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-bold font-wide text-2xl">En préparation</h2>
-            <span className="text-ink-muted text-sm">Feuille de route du laboratoire</span>
-          </div>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {soon.map((module) => (
-              <li key={module.path} className="min-w-0">
-                <Link
-                  to={module.path}
-                  className="flex min-h-20 flex-col justify-center rounded-md border border-transparent px-3 py-3 hover:border-line hover:bg-elevated"
-                >
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="font-medium">{module.title}</span>
-                    <Badge>bientôt</Badge>
-                  </span>
-                  <span className="mt-1 text-ink-muted text-xs">
-                    {module.milestone} · {module.summary}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
+
+        <div>
+          {groups.map((group) => (
+            <section key={group.id} className="home-module-group" aria-labelledby={`groupe-${group.id}`}>
+              <h3 id={`groupe-${group.id}`} className="home-module-group-title">
+                {group.label}
+              </h3>
+              <ul className="home-module-grid">
+                {group.modules.map((module) => (
+                  <li key={module.path} className="min-w-0">
+                    <Link to={module.path} className="home-module-card">
+                      <span className="home-module-card-top">
+                        <span className="home-module-milestone">{module.milestone}</span>
+                        <ArrowUpRight size={18} aria-hidden="true" className="text-ink-faint" />
+                      </span>
+                      <h3>{module.title}</h3>
+                      <p>{module.summary}</p>
+                      <span className="home-module-card-footer">
+                        <span>Ouvrir le module</span>
+                        <ArrowRight size={16} aria-hidden="true" className="text-accent-ink" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+
+        {soon.length > 0 && (
+          <details className="home-soon">
+            <summary>
+              En préparation <span className="text-ink-muted font-normal">· {soon.length} jalons</span>
+            </summary>
+            <div className="home-soon-grid">
+              {soon.map((module) => (
+                <div key={module.path} className="home-soon-item">
+                  <Link to={module.path}>{module.title}</Link>
+                  <p>
+                    {module.milestone} · {module.summary}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
       </div>
     </section>
   );

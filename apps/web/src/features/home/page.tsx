@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import './home.css';
 import { Hero } from './hero';
 
+const AiLab = lazy(() => import('./ai-lab'));
 const HowItWorks = lazy(() => import('./how-it-works').then((module) => ({ default: module.HowItWorks })));
 const MechanismGallery = lazy(() => import('./mechanism-gallery'));
 const Modules = lazy(() => import('./modules').then((module) => ({ default: module.Modules })));
@@ -12,9 +13,18 @@ export function HomePage() {
     <>
       <Hero />
       <Suspense fallback={<SectionFallback />}>
+        <AiLab />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
         <HowItWorks />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
         <MechanismGallery />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
         <Modules />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
         <Profile />
       </Suspense>
     </>

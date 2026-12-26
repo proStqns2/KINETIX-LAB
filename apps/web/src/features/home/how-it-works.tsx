@@ -58,7 +58,7 @@ export function HowItWorks() {
       <div className="home-section-inner">
         <div className="home-section-heading">
           <div>
-            <p className="home-kicker">01 · Le parcours</p>
+            <p className="home-kicker">02 · Le parcours</p>
             <h2 id="etapes" className="home-section-title">
               Comment ça marche
             </h2>

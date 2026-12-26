@@ -21,7 +21,7 @@ export default function MechanismGallery() {
       <div className="home-section-inner">
         <div className="home-section-heading">
           <div>
-            <p className="home-kicker">02 · La bibliothèque</p>
+            <p className="home-kicker">03 · La bibliothèque</p>
             <h2 id="galerie" className="home-section-title">
               Choisissez un mécanisme
             </h2>

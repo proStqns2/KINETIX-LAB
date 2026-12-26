@@ -47,7 +47,7 @@ export function Modules() {
       <div className="home-section-inner">
         <div className="home-section-heading">
           <div>
-            <p className="home-kicker">03 · Les ateliers</p>
+            <p className="home-kicker">04 · Les ateliers</p>
             <h2 id="modules" className="home-section-title">
               Disponible aujourd'hui
             </h2>

@@ -8,7 +8,7 @@ export function Profile() {
         <div>
           <p className="home-kicker">Un laboratoire ouvert</p>
           <h2 id="profil">Ryad Yazidi</h2>
-          <p>Architecte logiciel & systèmes mécaniques</p>
+          <p>Laboratoire d’ingénierie sciences & IA</p>
           <p>Une question, une erreur de calcul, un mécanisme qui manque ? Écrivez-moi sur GitHub.</p>
         </div>
         <div className="home-profile-actions">

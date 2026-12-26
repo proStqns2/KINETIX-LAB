@@ -117,6 +117,15 @@ test("l'exemple de « Comment ça marche » annonce les mêmes dimensions que le
   await expect(steps.getByText(/r = 40 mm, l = 120 mm/)).toBeVisible();
 });
 
+test("la console IA de l'accueil exécute le workflow local", async ({ page }) => {
+  await page.goto('/');
+  const console = page.getByRole('region', { name: 'Console de l’agent Générateur IA' });
+  await console.getByLabel("Message à l'agent Générateur IA").fill('Pantographe');
+  await console.getByRole('button', { name: 'Envoyer', exact: true }).click();
+  await expect(console.getByText('« Pantographe » reconnu ; dimensions par défaut.').first()).toBeVisible();
+  await expect(console.getByText(/m = 2, h = 0/).first()).toBeVisible();
+});
+
 test("les liens de l'en-tête sont alignés", async ({ page }) => {
   await page.goto('/');
   const header = page.getByRole('banner');

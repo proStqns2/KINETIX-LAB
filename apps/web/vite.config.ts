@@ -7,7 +7,7 @@ import { buildInfo } from '../../scripts/build-info.mjs';
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-const heavyPackages = ['three', 'monaco-editor', 'rapier3d', 'manifold-3d', 'elkjs', 'pyodide'];
+const heavyPackages = ['three', 'monaco-editor', 'rapier3d', 'manifold-3d', 'pyodide'];
 const heavyChunk = (id: string): string | undefined => {
   for (const name of heavyPackages) {
     if (id.includes(`/node_modules/${name}/`)) return name;

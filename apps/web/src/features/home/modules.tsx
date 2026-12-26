@@ -55,8 +55,8 @@ const DISCIPLINES = [
     id: 'cao',
     title: 'Conception 3D / Code',
     description: 'CAO 3D et IDE de modèle avec exports maillage.',
-    paths: ['/cad-3d', '/ide-3d'],
-    openPath: '/cad-3d',
+    paths: ['/cad-3d', '/ide-3d', '/opencad'],
+    openPath: '/opencad',
     level: 'Ingé',
     tpPath: '/tp',
   },
@@ -81,7 +81,7 @@ function ModuleLink({
   children: string;
 }) {
   if (openPath.includes('?')) return <a href={openPath}>{children}</a>;
-  return <Link to={module.path}>{children}</Link>;
+  return <Link to={openPath || module.path}>{children}</Link>;
 }
 
 /** Catalogue public relu depuis l'API ; le registre local reste un repli utilisable hors ligne. */

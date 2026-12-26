@@ -15,6 +15,13 @@ const size = (kind: NodeKind): [number, number] =>
 
 /** Aperçu statique du workflow réel : mêmes nœuds, mêmes positions que dans l'éditeur. */
 export function Diagram({ workflow }: { workflow: Workflow }) {
+  if (workflow.nodes.length === 0) {
+    return (
+      <p role="status" className="p-6 text-ink-muted">
+        Ce workflow ne contient aucun nœud. Ajoutez un nœud dans l’éditeur pour afficher le diagramme.
+      </p>
+    );
+  }
   const boxes = workflow.nodes.map((n) => {
     const [w, h] = size(n.kind);
     return { n, w, h, x: n.position.x, y: n.position.y };

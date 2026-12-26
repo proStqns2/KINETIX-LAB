@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { SOON } from '../../packages/lab-registry/src/index';
 import { expect, test } from './fixtures';
 
-const ATELIERS = ['/cad-3d', '/ide-3d', '/simlab'];
+const ATELIERS = ['/cad-3d', '/ide-3d', '/opencad', '/simlab'];
 const NEW_MODULES = ['/cinematique', '/liaisons', '/exports', '/settings', '/elec-lab', '/tp'];
 const LONG_PAGES = [...ATELIERS, ...NEW_MODULES];
 const PAGES = [

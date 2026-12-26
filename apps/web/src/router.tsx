@@ -99,6 +99,11 @@ const ide3d = createRoute({
   path: '/ide-3d',
   component: lazyRouteComponent(() => import('./features/ide-3d/page')),
 });
+const openCad = createRoute({
+  getParentRoute: () => root,
+  path: '/opencad',
+  component: lazyRouteComponent(() => import('./features/ide-3d/page')),
+});
 const simlab = createRoute({
   getParentRoute: () => root,
   path: '/simlab',
@@ -162,6 +167,7 @@ export const router = createRouter({
     modeling,
     cad3d,
     ide3d,
+    openCad,
     simlab,
     cinematique,
     liaisons,

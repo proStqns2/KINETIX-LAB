@@ -15,7 +15,7 @@ const TAB =
 
 export default function AgentsPage() {
   const { id } = useSearch({ from: '/agents' });
-  const agent = findTemplate(id ?? '') ?? (TEMPLATES[0] as Workflow);
+  const agent = findTemplate(id ?? '') ?? TEMPLATES[0];
   return (
     <div className="relative isolate flex flex-1 flex-col">
       <PageBackdrop image={MEDIA.agentsBackground} />
@@ -30,7 +30,7 @@ export default function AgentsPage() {
                 <Link
                   to="/agents"
                   search={{ id: t.id }}
-                  aria-current={t.id === agent.id ? 'true' : undefined}
+                  aria-current={t.id === agent?.id ? 'true' : undefined}
                   className="block rounded-md px-3 py-2.5 hover:bg-elevated aria-[current=true]:bg-elevated"
                 >
                   <span className="block font-medium">{t.name}</span>
@@ -40,7 +40,20 @@ export default function AgentsPage() {
             ))}
           </ul>
         </section>
-        <Agent key={agent.id} agent={agent} />
+        {agent ? (
+          <Agent key={agent.id} agent={agent} />
+        ) : (
+          <section role="status" className="flex flex-1 flex-col items-start gap-3 p-6">
+            <h2 className="font-semibold text-xl">Aucun agent disponible</h2>
+            <p className="max-w-xl text-ink-muted">
+              Le catalogue local ne contient pas de workflow. Vous pouvez ouvrir l’éditeur de modélisation
+              pour créer ou importer un workflow.
+            </p>
+            <Button asChild size="sm">
+              <Link to="/system-design/modeling-agents">Ouvrir l’éditeur de workflows</Link>
+            </Button>
+          </section>
+        )}
       </div>
     </div>
   );

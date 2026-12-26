@@ -1,45 +1,75 @@
 import { Badge, Button } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
-import { Play, RotateCcw } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { Link, useRouterState } from '@tanstack/react-router';
+import { Play, RotateCcw, Upload } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { download } from '@/lib/download';
 import { DEFAULT_MODEL, modelCode, modelStats, parseCadModel } from '@/shared/cad/model';
 import { parseScadModel } from '@/shared/cad/scad';
 import { OPENSCAD_EXAMPLE, OPENSCAD_REFERENCE } from '@/shared/cad/scad-examples';
 import { useCad } from '@/shared/cad/store';
+import { CadViewport } from '@/shared/cad/viewport';
 import { useReducedMotion } from '@/shared/use-reduced-motion';
 
-const CadViewer = lazy(() => import('@/shared/cad/viewer').then((module) => ({ default: module.CadViewer })));
 const CodeEditor = lazy(() => import('./code-editor').then((module) => ({ default: module.CodeEditor })));
 
 type EditorLanguage = 'json' | 'scad';
 
+const parseSource = (source: string, language: EditorLanguage) =>
+  language === 'scad' ? parseScadModel(source) : parseCadModel(JSON.parse(source));
+
 export default function IdePage() {
+  const openCad = useRouterState({ select: (state) => state.location.pathname === '/opencad' });
   const model = useCad((state) => state.model);
   const selectedId = useCad((state) => state.selectedId);
   const select = useCad((state) => state.select);
   const setModel = useCad((state) => state.setModel);
-  const [language, setLanguage] = useState<EditorLanguage>('json');
+  const [language, setLanguage] = useState<EditorLanguage>(openCad ? 'scad' : 'json');
   const [codes, setCodes] = useState(() => ({ json: modelCode(model), scad: OPENSCAD_EXAMPLE }));
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [wireframe, setWireframe] = useState(false);
+  const [runKey, setRunKey] = useState(0);
+  const sourceFile = useRef<HTMLInputElement>(null);
   const reducedMotion = useReducedMotion();
   const code = codes[language];
   const setCode = (value: string) => setCodes((current) => ({ ...current, [language]: value }));
 
-  const parse = () => (language === 'scad' ? parseScadModel(code) : parseCadModel(JSON.parse(code)));
+  const parse = () => parseSource(code, language);
 
   const run = () => {
     try {
       const parsed = parse();
       setModel(parsed);
+      setRunKey((value) => value + 1);
       setError(null);
       setNotice(`${parsed.parts.length} pièces validées et affichées.`);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : String(cause);
       setError(message);
       setNotice(null);
+    }
+  };
+  const importSource = async (fileChosen: File | undefined) => {
+    if (!fileChosen) return;
+    const nextLanguage: EditorLanguage = fileChosen.name.toLowerCase().endsWith('.scad') ? 'scad' : 'json';
+    const source = await fileChosen.text();
+    // Le source reste visible même si son sous-ensemble est refusé, afin de pouvoir le corriger.
+    setCodes((current) => ({ ...current, [nextLanguage]: source }));
+    setLanguage(nextLanguage);
+    try {
+      const parsed = parseSource(source, nextLanguage);
+      setModel(parsed);
+      setRunKey((value) => value + 1);
+      setError(null);
+      setNotice(
+        `${fileChosen.name} importé et exécuté : ${parsed.parts.length} pièces validées et affichées.`,
+      );
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : String(cause);
+      setError(`Exécution refusée pour ${fileChosen.name} : ${message}`);
+      setNotice(null);
+    } finally {
+      if (sourceFile.current) sourceFile.current.value = '';
     }
   };
   const format = () => {
@@ -78,22 +108,54 @@ export default function IdePage() {
   };
   const stats = modelStats(model);
 
+  useEffect(() => {
+    if (!openCad) return;
+    try {
+      const parsed = parseScadModel(OPENSCAD_EXAMPLE);
+      setModel(parsed);
+      setRunKey((value) => value + 1);
+      setError(null);
+      setNotice(`Source OpenCAD exécuté : ${parsed.parts.length} pièces validées et affichées.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    }
+  }, [openCad, setModel]);
+
   return (
     <div className="flex flex-col">
       <header className="border-line border-b px-4 py-5 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <Badge tone="ok">IDE local · workers Monaco</Badge>
-            <h1 className="mt-3 font-bold font-wide text-3xl">IDE 3D · du code au modèle</h1>
+            <Badge tone="ok">{openCad ? 'OpenCAD · source local' : 'IDE local · workers Monaco'}</Badge>
+            <h1 className="mt-3 font-bold font-wide text-3xl">
+              {openCad ? 'OpenCAD · du source au modèle' : 'IDE 3D · du code au modèle'}
+            </h1>
             <p className="mt-2 max-w-2xl text-ink-muted">
-              Modifiez le JSON des pièces ou un sous-ensemble sûr d’OpenSCAD, validez-le, puis affichez le
-              résultat. Aucun code arbitraire n’est exécuté.
+              {openCad
+                ? 'Importez un fichier .scad ou .json : le source est chargé dans l’éditeur et exécuté dans le sous-ensemble sûr OpenSCAD.'
+                : 'Modifiez le JSON des pièces ou un sous-ensemble sûr d’OpenSCAD, validez-le, puis affichez le résultat. Aucun code arbitraire n’est exécuté.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" asChild>
               <Link to="/cad-3d">Ouvrir la CAO</Link>
             </Button>
+            <Button size="sm" variant="ghost" asChild>
+              <Link to={openCad ? '/ide-3d' : '/opencad'}>
+                {openCad ? 'Ouvrir l’IDE 3D' : 'Page OpenCAD'}
+              </Link>
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => sourceFile.current?.click()}>
+              <Upload size={16} aria-hidden="true" /> Importer le source
+            </Button>
+            <input
+              ref={sourceFile}
+              type="file"
+              accept=".scad,.json,text/plain,application/json"
+              className="hidden"
+              aria-label="Importer un source OpenCAD"
+              onChange={(event) => void importSource(event.currentTarget.files?.[0])}
+            />
             <fieldset className="flex gap-1 border-0 p-0" aria-label="Langage du modèle">
               <Button
                 size="sm"
@@ -172,8 +234,12 @@ export default function IdePage() {
               </p>
             )}
             {language === 'scad' && (
-              <p className="mt-2 text-ink-muted text-xs">
-                Référence : {OPENSCAD_REFERENCE.source} · {OPENSCAD_REFERENCE.license}.{' '}
+              <p className="mt-2 break-words text-ink-muted text-xs">
+                Référence :{' '}
+                <a className="text-accent-ink underline" href={OPENSCAD_REFERENCE.source}>
+                  exemple OpenSCAD CC0
+                </a>{' '}
+                · {OPENSCAD_REFERENCE.license}.{' '}
                 <a className="text-accent-ink underline" href="/cad-references/README.md">
                   Sources et licences
                 </a>
@@ -202,23 +268,16 @@ export default function IdePage() {
             </Button>
           </div>
           <div className="h-[28rem] min-h-80 flex-1 lg:h-[32rem]">
-            <Suspense
-              fallback={
-                <p role="status" className="grid h-full min-h-80 place-items-center text-ink-muted text-sm">
-                  Chargement de la vue 3D…
-                </p>
-              }
-            >
-              <CadViewer
-                model={model}
-                selectedId={selectedId}
-                onSelect={select}
-                wireframe={wireframe}
-                autoRotate={false}
-                reducedMotion={reducedMotion}
-                resetKey={0}
-              />
-            </Suspense>
+            <CadViewport
+              model={model}
+              selectedId={selectedId}
+              onSelect={select}
+              wireframe={wireframe}
+              exploded={false}
+              autoRotate={false}
+              reducedMotion={reducedMotion}
+              resetKey={runKey}
+            />
           </div>
           <p className="mt-3 text-ink-muted text-sm">
             La scène est locale et persistée avec votre modèle CAO.

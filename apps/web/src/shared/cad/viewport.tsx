@@ -17,6 +17,7 @@ interface ViewportProps {
   autoRotate: boolean;
   reducedMotion: boolean;
   resetKey: number;
+  showGrid?: boolean;
 }
 
 interface BoundaryState {

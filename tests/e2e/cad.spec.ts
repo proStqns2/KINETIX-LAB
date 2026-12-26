@@ -26,11 +26,11 @@ test('OpenCAD importe et exécute un source .scad', async ({ page }) => {
 
 test('OpenCAD charge les presets mécanique et leurs sources documentées', async ({ page }) => {
   await page.goto('/opencad');
-  await page.getByRole('button', { name: 'Bâti ingénierie', exact: true }).click();
+  await page.locator('[data-preset-id="engineering-bracket"]').click();
   await expect(page.getByText(/Bâti ingénierie exécuté : 8 pièces validées/)).toBeVisible();
-  await page.getByRole('button', { name: 'Boîtes sur faces', exact: true }).click();
+  await page.locator('[data-preset-id="build123d-faces"]').click();
   await expect(page.getByText(/Boîtes sur faces exécuté : 7 pièces validées/)).toBeVisible();
-  await page.getByRole('button', { name: 'Tige filetée', exact: true }).click();
+  await page.locator('[data-preset-id="threads-scad-rod"]').click();
   await expect(page.getByText(/Tige filetée exécuté : 9 pièces validées/)).toBeVisible();
   await expect(page.getByRole('link', { name: /Tige filetée · CC0-1.0/ })).toHaveAttribute(
     'href',
@@ -60,4 +60,36 @@ test('l’inspecteur applique un matériau PBR à la pièce sélectionnée', asy
   await expect(page.locator('#piece-material')).toHaveValue('inox-304');
   await expect(page.locator('#piece-color')).toHaveValue('#cbd5e1');
   await expect(page.getByText('Vue temps réel · matériaux PBR')).toBeVisible();
+});
+
+test('OpenCAD propose une galerie de miniatures et un atelier redimensionnable', async ({ page }) => {
+  await page.goto('/opencad');
+  const preset = page.locator('[data-preset-id="engineering-bracket"]');
+  await expect(preset).toBeVisible();
+  await expect(preset.locator('svg polygon').first()).toBeVisible();
+  await expect(page.locator('#opencad-workspace')).toBeVisible();
+  await expect(page.getByRole('separator', { name: 'Redimensionner l’éditeur et l’aperçu' })).toBeVisible();
+});
+
+test('OpenCAD génère un bâti avec les dimensions saisies', async ({ page }) => {
+  await page.goto('/opencad');
+  await page.getByLabel('Largeur numérique du bâti').fill('100');
+  await page.getByLabel('Hauteur numérique du bâti').fill('80');
+  await page.getByLabel('Profondeur numérique du bâti').fill('60');
+  await page.getByRole('button', { name: 'Générer et exécuter', exact: true }).click();
+  await expect(page.getByText(/Bâti généré : 8 pièces · 100 × 80 × 60 mm/)).toBeVisible();
+  await expect(page.locator('#preview-title').locator('..')).toContainText('8 pièces');
+});
+
+test('OpenCAD applique les modes de visualisation demandés', async ({ page }) => {
+  await page.goto('/opencad');
+  const exploded = page.getByRole('button', { name: 'Éclaté', exact: true });
+  const rotate = page.getByRole('button', { name: 'Rotation auto', exact: true });
+  const grid = page.getByRole('button', { name: 'Grille', exact: true });
+  await exploded.click();
+  await rotate.click();
+  await grid.click();
+  await expect(exploded).toHaveAttribute('aria-pressed', 'true');
+  await expect(rotate).toHaveAttribute('aria-pressed', 'true');
+  await expect(grid).toHaveAttribute('aria-pressed', 'false');
 });

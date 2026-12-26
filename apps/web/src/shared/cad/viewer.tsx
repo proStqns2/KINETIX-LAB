@@ -13,6 +13,7 @@ interface ViewerProps {
   autoRotate: boolean;
   reducedMotion: boolean;
   resetKey: number;
+  showGrid?: boolean;
 }
 
 type CameraView = 'perspective' | 'front' | 'top' | 'side';
@@ -148,7 +149,7 @@ function ToolbarButton({ active, label, onClick }: { active: boolean; label: str
     <button
       type="button"
       aria-pressed={active}
-      className={`rounded border border-white/20 px-2 py-1 text-xs text-white transition-colors ${
+      className={`rounded border border-white/20 px-2 py-1 text-xs text-[#e9edf5] transition-colors ${
         active ? 'bg-white/30' : 'bg-white/10 hover:bg-white/20'
       }`}
       onClick={onClick}
@@ -168,6 +169,7 @@ export function CadViewer({
   autoRotate,
   reducedMotion,
   resetKey,
+  showGrid = true,
 }: ViewerProps) {
   const [view, setView] = useState<CameraView>('perspective');
   const [studio, setStudio] = useState<StudioPreset>('studio');
@@ -207,7 +209,7 @@ export function CadViewer({
           ))}
         </fieldset>
       </div>
-      <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded bg-[#0b1220]/80 px-2 py-1 text-xs text-white">
+      <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded bg-[#0b1220] px-2 py-1 text-xs text-[#e9edf5]">
         Vue temps réel · matériaux PBR
       </p>
       <Canvas
@@ -251,15 +253,17 @@ export function CadViewer({
           <planeGeometry args={[30, 30]} />
           <meshStandardMaterial color={lighting.floor} roughness={0.9} />
         </mesh>
-        <Grid
-          position={[0, FLOOR_Y + 0.03, 0]}
-          args={[20, 20]}
-          cellColor={lighting.cell}
-          sectionColor={lighting.section}
-          fadeDistance={25}
-          fadeStrength={1}
-          infiniteGrid
-        />
+        {showGrid && (
+          <Grid
+            position={[0, FLOOR_Y + 0.03, 0]}
+            args={[20, 20]}
+            cellColor={lighting.cell}
+            sectionColor={lighting.section}
+            fadeDistance={25}
+            fadeStrength={1}
+            infiniteGrid
+          />
+        )}
         <ContactShadows position={[0, FLOOR_Y + 0.04, 0]} opacity={0.45} scale={12} blur={2.4} far={4} />
         <OrbitControls
           key={`controls-${resetKey}-${view}`}

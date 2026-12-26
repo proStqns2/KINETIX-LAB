@@ -2,24 +2,51 @@ import { Badge, Button } from '@kinetix/ui';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { Play, RotateCcw, Upload } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Group, Panel, Separator } from 'react-resizable-panels';
 import { download } from '@/lib/download';
 import { DEFAULT_MODEL, modelCode, modelStats, parseCadModel } from '@/shared/cad/model';
+import { type BracketParameters, bracketSource, DEFAULT_BRACKET_PARAMETERS } from '@/shared/cad/parametric';
 import { CAD_PRESETS, type CadPreset } from '@/shared/cad/presets';
 import { parseScadModel } from '@/shared/cad/scad';
 import { OPENSCAD_EXAMPLE, OPENSCAD_REFERENCE } from '@/shared/cad/scad-examples';
 import { useCad } from '@/shared/cad/store';
 import { CadViewport } from '@/shared/cad/viewport';
 import { useReducedMotion } from '@/shared/use-reduced-motion';
+import { ParametricPanel } from './parametric-panel';
+import { PresetGallery } from './preset-gallery';
 
 const CodeEditor = lazy(() => import('./code-editor').then((module) => ({ default: module.CodeEditor })));
 
 type EditorLanguage = 'json' | 'scad';
+
+const DESKTOP_QUERY = '(min-width: 1024px)';
+
+function useDesktopWorkspace() {
+  const [desktop, setDesktop] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia(DESKTOP_QUERY).matches,
+  );
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(DESKTOP_QUERY);
+    const update = () => setDesktop(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  return desktop;
+}
 
 const parseSource = (source: string, language: EditorLanguage) =>
   language === 'scad' ? parseScadModel(source) : parseCadModel(JSON.parse(source));
 
 export default function IdePage() {
   const openCad = useRouterState({ select: (state) => state.location.pathname === '/opencad' });
+  const desktopWorkspace = useDesktopWorkspace();
   const model = useCad((state) => state.model);
   const selectedId = useCad((state) => state.selectedId);
   const select = useCad((state) => state.select);
@@ -29,7 +56,13 @@ export default function IdePage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [wireframe, setWireframe] = useState(false);
+  const [exploded, setExploded] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
+  const [showGrid, setShowGrid] = useState(true);
+  const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [bracketParameters, setBracketParameters] = useState<BracketParameters>(DEFAULT_BRACKET_PARAMETERS);
   const [runKey, setRunKey] = useState(0);
+  const [viewResetKey, setViewResetKey] = useState(0);
   const sourceFile = useRef<HTMLInputElement>(null);
   const reducedMotion = useReducedMotion();
   const code = codes[language];
@@ -50,6 +83,7 @@ export default function IdePage() {
       setNotice(null);
     }
   };
+
   const importSource = async (fileChosen: File | undefined) => {
     if (!fileChosen) return;
     const nextLanguage: EditorLanguage = fileChosen.name.toLowerCase().endsWith('.scad') ? 'scad' : 'json';
@@ -61,6 +95,7 @@ export default function IdePage() {
       const parsed = parseSource(source, nextLanguage);
       setModel(parsed);
       setRunKey((value) => value + 1);
+      setActivePreset(null);
       setError(null);
       setNotice(
         `${fileChosen.name} importé et exécuté : ${parsed.parts.length} pièces validées et affichées.`,
@@ -73,9 +108,11 @@ export default function IdePage() {
       if (sourceFile.current) sourceFile.current.value = '';
     }
   };
+
   const loadPreset = (preset: CadPreset) => {
     setLanguage('scad');
     setCodes((current) => ({ ...current, scad: preset.source }));
+    setActivePreset(preset.id);
     try {
       const parsed = parseScadModel(preset.source);
       setModel(parsed);
@@ -88,6 +125,27 @@ export default function IdePage() {
       setNotice(null);
     }
   };
+
+  const applyBracket = () => {
+    try {
+      const source = bracketSource(bracketParameters);
+      const parsed = parseScadModel(source);
+      setLanguage('scad');
+      setCodes((current) => ({ ...current, scad: source }));
+      setModel(parsed);
+      setActivePreset(null);
+      setRunKey((value) => value + 1);
+      setError(null);
+      setNotice(
+        `Bâti généré : ${parsed.parts.length} pièces · ${bracketParameters.width} × ${bracketParameters.height} × ${bracketParameters.depth} mm.`,
+      );
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : String(cause);
+      setError(`Génération du bâti refusée : ${message}`);
+      setNotice(null);
+    }
+  };
+
   const format = () => {
     if (language === 'scad') {
       setError('Le formatage OpenSCAD n’est pas disponible ; cliquez sur Exécuter pour valider le script.');
@@ -102,6 +160,7 @@ export default function IdePage() {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
   };
+
   const exportCode = () => {
     try {
       parse();
@@ -117,6 +176,7 @@ export default function IdePage() {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
   };
+
   const changeLanguage = (next: EditorLanguage) => {
     setLanguage(next);
     setError(null);
@@ -136,6 +196,136 @@ export default function IdePage() {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
   }, [openCad, setModel]);
+
+  const editorSection = (
+    <section
+      aria-labelledby="code-title"
+      className="flex min-w-0 flex-col border-line border-b p-4 lg:border-r lg:border-b-0"
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="code-title" className="font-semibold text-lg">
+            {language === 'scad' ? 'Script OpenSCAD' : 'Modèle JSON'}
+          </h2>
+          <p className="text-ink-muted text-xs">
+            {language === 'scad'
+              ? 'Sous-ensemble sûr · primitives, transformations, couleurs et union'
+              : 'Validation stricte · 60 pièces maximum'}
+          </p>
+        </div>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setCode(language === 'scad' ? OPENSCAD_EXAMPLE : modelCode(DEFAULT_MODEL))}
+        >
+          <RotateCcw size={15} aria-hidden="true" />
+          {language === 'scad' ? 'Charger l’exemple CC0' : 'Charger la démo'}
+        </Button>
+      </div>
+      <div className="h-[32rem] min-h-96 flex-1">
+        <Suspense
+          fallback={
+            <p role="status" className="grid h-full min-h-96 place-items-center text-ink-muted text-sm">
+              Chargement de l’éditeur Monaco…
+            </p>
+          }
+        >
+          <CodeEditor value={code} onChange={setCode} language={language} />
+        </Suspense>
+      </div>
+      <div className="mt-3" aria-live="polite">
+        {error ? (
+          <p role="alert" className="text-danger text-sm">
+            {error}
+          </p>
+        ) : (
+          <p className="text-ink-muted text-sm">
+            {notice ?? 'Le code n’est pas exécuté tant que vous cliquez sur Exécuter.'}
+          </p>
+        )}
+        {language === 'scad' && (
+          <p className="mt-2 break-words text-ink-muted text-xs">
+            Référence :{' '}
+            <a className="text-accent-ink underline" href={OPENSCAD_REFERENCE.source}>
+              exemple OpenSCAD CC0
+            </a>{' '}
+            · {OPENSCAD_REFERENCE.license}.{' '}
+            <a className="text-accent-ink underline" href="/cad-references/README.md">
+              Sources et licences
+            </a>
+          </p>
+        )}
+      </div>
+    </section>
+  );
+
+  const previewSection = (
+    <section aria-labelledby="preview-title" className="flex min-h-0 flex-col p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="preview-title" className="font-semibold text-lg">
+            Aperçu de la scène
+          </h2>
+          <p className="text-ink-muted text-xs">
+            {model.name} · {stats.parts} pièces · {stats.vertices} sommets
+          </p>
+        </div>
+        <Button size="sm" variant="ghost" onClick={() => setViewResetKey((value) => value + 1)}>
+          <RotateCcw size={15} aria-hidden="true" /> Recentrer
+        </Button>
+      </div>
+      <fieldset className="mb-3 flex flex-wrap gap-2 border-0 p-0" aria-label="Affichage 3D">
+        <Button
+          size="sm"
+          variant={wireframe ? 'primary' : 'secondary'}
+          aria-pressed={wireframe}
+          onClick={() => setWireframe((value) => !value)}
+        >
+          Fil de fer
+        </Button>
+        <Button
+          size="sm"
+          variant={exploded ? 'primary' : 'secondary'}
+          aria-pressed={exploded}
+          onClick={() => setExploded((value) => !value)}
+        >
+          Éclaté
+        </Button>
+        <Button
+          size="sm"
+          variant={autoRotate ? 'primary' : 'secondary'}
+          aria-pressed={autoRotate}
+          onClick={() => setAutoRotate((value) => !value)}
+        >
+          Rotation auto
+        </Button>
+        <Button
+          size="sm"
+          variant={showGrid ? 'primary' : 'secondary'}
+          aria-pressed={showGrid}
+          onClick={() => setShowGrid((value) => !value)}
+        >
+          Grille
+        </Button>
+      </fieldset>
+      <div className="h-[28rem] min-h-80 flex-1 lg:h-[32rem]">
+        <CadViewport
+          model={model}
+          selectedId={selectedId}
+          onSelect={select}
+          wireframe={wireframe}
+          exploded={exploded}
+          autoRotate={autoRotate}
+          reducedMotion={reducedMotion}
+          resetKey={runKey + viewResetKey}
+          showGrid={showGrid}
+        />
+      </div>
+      <p className="mt-3 text-ink-muted text-sm">
+        La scène est locale et persistée avec votre modèle CAO. Glissez pour orbiter, molette pour zoomer.
+      </p>
+    </section>
+  );
 
   return (
     <div className="engineering-surface flex flex-col">
@@ -211,26 +401,22 @@ export default function IdePage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="cad-presets-title" className="font-semibold text-sm uppercase tracking-wide">
-                Bibliothèque mécanique · sources adaptables
+                Galerie mécanique · sources adaptables
               </h2>
               <p className="mt-1 text-ink-muted text-xs">
-                Chargez un preset, modifiez son source, puis exécutez-le dans le viewport 3D.
+                Choisissez une miniature pour charger son source, ou construisez un bâti avec le générateur
+                paramétrique.
               </p>
             </div>
             <Badge tone="neutral">CC0 · Apache-2.0 · original</Badge>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {CAD_PRESETS.map((preset) => (
-              <Button
-                key={preset.id}
-                size="sm"
-                variant="ghost"
-                onClick={() => loadPreset(preset)}
-                title={preset.description}
-              >
-                {preset.name}
-              </Button>
-            ))}
+          <PresetGallery presets={CAD_PRESETS} activeId={activePreset} onSelect={loadPreset} />
+          <div className="mt-4">
+            <ParametricPanel
+              parameters={bracketParameters}
+              onChange={setBracketParameters}
+              onApply={applyBracket}
+            />
           </div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-ink-muted text-xs">
             {CAD_PRESETS.filter((preset) => 'reference' in preset).map((preset) => (
@@ -242,103 +428,33 @@ export default function IdePage() {
         </section>
       )}
 
-      <div className="grid flex-1 lg:grid-cols-2">
-        <section
-          aria-labelledby="code-title"
-          className="flex min-w-0 flex-col border-line border-b p-4 lg:border-r lg:border-b-0"
+      {desktopWorkspace ? (
+        <Group
+          id="opencad-workspace"
+          orientation="horizontal"
+          role="toolbar"
+          aria-label="Atelier OpenCAD · éditeur et aperçu 3D"
+          className="min-h-[36rem] flex-1"
+          defaultLayout={{ editor: 55, preview: 45 }}
         >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 id="code-title" className="font-semibold text-lg">
-                {language === 'scad' ? 'Script OpenSCAD' : 'Modèle JSON'}
-              </h2>
-              <p className="text-ink-muted text-xs">
-                {language === 'scad'
-                  ? 'Sous-ensemble sûr · primitives, transformations, couleurs et union'
-                  : 'Validation stricte · 60 pièces maximum'}
-              </p>
-            </div>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setCode(language === 'scad' ? OPENSCAD_EXAMPLE : modelCode(DEFAULT_MODEL))}
-            >
-              <RotateCcw size={15} aria-hidden="true" />
-              {language === 'scad' ? 'Charger l’exemple CC0' : 'Charger la démo'}
-            </Button>
-          </div>
-          <div className="h-[32rem] min-h-96 flex-1">
-            <Suspense
-              fallback={
-                <p role="status" className="grid h-full min-h-96 place-items-center text-ink-muted text-sm">
-                  Chargement de l’éditeur Monaco…
-                </p>
-              }
-            >
-              <CodeEditor value={code} onChange={setCode} language={language} />
-            </Suspense>
-          </div>
-          <div className="mt-3" aria-live="polite">
-            {error ? (
-              <p role="alert" className="text-danger text-sm">
-                {error}
-              </p>
-            ) : (
-              <p className="text-ink-muted text-sm">
-                {notice ?? 'Le code n’est pas exécuté tant que vous cliquez sur Exécuter.'}
-              </p>
-            )}
-            {language === 'scad' && (
-              <p className="mt-2 break-words text-ink-muted text-xs">
-                Référence :{' '}
-                <a className="text-accent-ink underline" href={OPENSCAD_REFERENCE.source}>
-                  exemple OpenSCAD CC0
-                </a>{' '}
-                · {OPENSCAD_REFERENCE.license}.{' '}
-                <a className="text-accent-ink underline" href="/cad-references/README.md">
-                  Sources et licences
-                </a>
-              </p>
-            )}
-          </div>
-        </section>
-
-        <section aria-labelledby="preview-title" className="flex min-h-0 flex-col p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 id="preview-title" className="font-semibold text-lg">
-                Aperçu de la scène
-              </h2>
-              <p className="text-ink-muted text-xs">
-                {model.name} · {stats.parts} pièces · {stats.vertices} sommets
-              </p>
-            </div>
-            <Button
-              size="sm"
-              variant={wireframe ? 'primary' : 'secondary'}
-              aria-pressed={wireframe}
-              onClick={() => setWireframe((value) => !value)}
-            >
-              Fil de fer
-            </Button>
-          </div>
-          <div className="h-[28rem] min-h-80 flex-1 lg:h-[32rem]">
-            <CadViewport
-              model={model}
-              selectedId={selectedId}
-              onSelect={select}
-              wireframe={wireframe}
-              exploded={false}
-              autoRotate={false}
-              reducedMotion={reducedMotion}
-              resetKey={runKey}
-            />
-          </div>
-          <p className="mt-3 text-ink-muted text-sm">
-            La scène est locale et persistée avec votre modèle CAO.
-          </p>
-        </section>
-      </div>
+          <Panel id="editor" defaultSize="55%" minSize="30%" className="min-w-0">
+            {editorSection}
+          </Panel>
+          <Separator
+            id="workspace-separator"
+            className="w-1 shrink-0 cursor-col-resize bg-line-strong transition-colors hover:bg-accent focus-visible:bg-accent"
+            aria-label="Redimensionner l’éditeur et l’aperçu"
+          />
+          <Panel id="preview" defaultSize="45%" minSize="30%" className="min-w-0">
+            {previewSection}
+          </Panel>
+        </Group>
+      ) : (
+        <div className="grid flex-1 lg:grid-cols-2">
+          {editorSection}
+          {previewSection}
+        </div>
+      )}
     </div>
   );
 }

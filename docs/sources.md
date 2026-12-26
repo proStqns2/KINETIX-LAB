@@ -21,6 +21,7 @@ est dans [references.md](references.md).
 | [openscad/openscad](https://github.com/openscad/openscad) | GPL-2.0 pour le code ; exemples CC0 | Exemple `examples/Basics/CSG.scad` et licence CC0 conservés comme références ; le parser KINETIX LAB est original et limité à un sous-ensemble sûr. |
 | [build123d/build123d](https://github.com/build123d/build123d) | Apache-2.0 avec NOTICE | Exemple `boxes_on_faces_algebra.py`, licence et NOTICE conservés comme références ; aucun runtime Python n’est exécuté. |
 | [blender/blender](https://github.com/blender/blender) | GNU GPL | Aucun code source copié. Le viewport utilise Three.js et des matériaux PBR/vues caméra originaux, sans revendiquer Blender. |
+| [rcolyer/threads-scad](https://github.com/rcolyer/threads-scad), via [libraries OpenSCAD](https://openscad.org/libraries.html) | CC0 1.0 | `threads.scad` v2.2.0 et licence conservés ; preset visuel original seulement, sans exécution du script complet. |
 
 ## Ce qui est réellement intégré
 

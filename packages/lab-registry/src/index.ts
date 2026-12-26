@@ -80,6 +80,13 @@ export const MODULES: readonly LabModule[] = [
   ready('/cad-3d', 'CAO 3D', 'La modélisation 3D des solides du mécanisme.', 'M3', 'conception'),
   ready('/ide-3d', 'IDE 3D', 'Un modèle 3D piloté par du code.', 'M3', 'conception'),
   ready(
+    '/opencad',
+    'OpenCAD',
+    'Importez et exécutez un source OpenSCAD sûr dans une page de modélisation 3D.',
+    'M3',
+    'conception',
+  ),
+  ready(
     '/simlab',
     'SI-SimLab',
     'Console de mécanique et atelier Automatique / SLCI avec correcteurs et RK4.',

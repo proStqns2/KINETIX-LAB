@@ -15,9 +15,9 @@ const TAB =
 
 export default function AgentsPage() {
   const { id } = useSearch({ from: '/agents' });
-  const agent = findTemplate(id ?? '') ?? (TEMPLATES[0] as Workflow);
+  const agent = findTemplate(id ?? '') ?? TEMPLATES[0];
   return (
-    <div className="relative isolate flex flex-1 flex-col">
+    <div className="engineering-surface relative isolate flex flex-1 flex-col">
       <PageBackdrop image={MEDIA.agentsBackground} />
       <div className="relative grid flex-1 grid-cols-[minmax(0,1fr)] content-start lg:content-stretch lg:grid-cols-[19rem_minmax(0,1fr)]">
         <section aria-labelledby="agents" className="border-line p-4 max-lg:border-b sm:p-5 lg:border-r">
@@ -30,7 +30,7 @@ export default function AgentsPage() {
                 <Link
                   to="/agents"
                   search={{ id: t.id }}
-                  aria-current={t.id === agent.id ? 'true' : undefined}
+                  aria-current={t.id === agent?.id ? 'true' : undefined}
                   className="block rounded-md px-3 py-2.5 hover:bg-elevated aria-[current=true]:bg-elevated"
                 >
                   <span className="block font-medium">{t.name}</span>
@@ -40,7 +40,20 @@ export default function AgentsPage() {
             ))}
           </ul>
         </section>
-        <Agent key={agent.id} agent={agent} />
+        {agent ? (
+          <Agent key={agent.id} agent={agent} />
+        ) : (
+          <section role="status" className="flex flex-1 flex-col items-start gap-3 p-6">
+            <h2 className="font-semibold text-xl">Aucun agent disponible</h2>
+            <p className="max-w-xl text-ink-muted">
+              Le catalogue local ne contient pas de workflow. Vous pouvez ouvrir l’éditeur de modélisation
+              pour créer ou importer un workflow.
+            </p>
+            <Button asChild size="sm">
+              <Link to="/system-design/modeling-agents">Ouvrir l’éditeur de workflows</Link>
+            </Button>
+          </section>
+        )}
       </div>
     </div>
   );
@@ -49,7 +62,7 @@ export default function AgentsPage() {
 function Agent({ agent }: { agent: Workflow }) {
   return (
     <div className="flex min-w-0 flex-col">
-      <div className="border-line border-b dot-grid">
+      <div className="engineering-reveal border-line border-b dot-grid">
         <div className="flex flex-wrap items-start justify-between gap-4 px-4 pt-4 sm:px-6">
           <div className="max-w-[40rem]">
             <h2 className="font-semibold text-xl">{agent.name}</h2>

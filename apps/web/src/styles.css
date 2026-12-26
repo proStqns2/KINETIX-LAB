@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@kinetix/tokens/css";
 @import "./shared/modeling-scroll.css";
+@import "./shared/engineering.css";
 @source "../../../packages/ui/src";
 @source "../../../packages/viz/src";
 

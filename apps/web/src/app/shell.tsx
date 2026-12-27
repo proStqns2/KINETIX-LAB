@@ -21,6 +21,8 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     document.documentElement.dataset.motion = reducedMotion ? 'reduced' : 'full';
+    // Repère de fin d'hydratation : les tests E2E attendent ce drapeau avant d'agir.
+    document.documentElement.dataset.hydrated = 'true';
   }, [reducedMotion]);
 
   useEffect(() => {

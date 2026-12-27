@@ -138,14 +138,14 @@ describe('appel Gemini', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('fait corriger une sortie invalide, puis abandonne après 3 essais', async () => {
-    const recovers = setup((n) => geminiReply(n < 3 ? '{"name":"x"}' : JSON.stringify(SPEC)));
-    expect((await recovers.ask()).body).toMatchObject({ ok: true, attempts: 3 });
+  it('fait corriger une sortie invalide une seule fois, avec l’erreur Zod exacte', async () => {
+    const recovers = setup((n) => geminiReply(n < 2 ? '{"name":"x"}' : JSON.stringify(SPEC)));
+    expect((await recovers.ask()).body).toMatchObject({ ok: true, attempts: 2 });
     expect(JSON.parse(String(recovers.calls[1]?.init.body)).input).toContain('invalide');
 
     const fails = setup(() => geminiReply('pas du json'));
     expect(await fails.ask()).toMatchObject({ status: 502, body: { reason: 'invalid_output' } });
-    expect(fails.calls).toHaveLength(3);
+    expect(fails.calls).toHaveLength(2);
   });
 
   it('interrompt un fournisseur muet au délai fixé', async () => {
@@ -198,6 +198,43 @@ describe('appel Gemini', () => {
     expect(calls[1]?.url).toBe('https://exemple.test/v1/chat/completions');
   });
 
+  it('lit les clés du projet (Gemini_Key, Arena_Key) et signale une configuration incomplète', () => {
+    const config = readConfig({ Gemini_Key: KEY, Arena_Key: 'a' });
+    expect(config.providers.map((p) => p.id)).toEqual(['gemini']);
+    expect(config.incomplete).toEqual([{ id: 'arena', missing: ['ARENA_BASE_URL', 'ARENA_MODEL'] }]);
+    const complete = readConfig({
+      Gemini_Key: KEY,
+      Arena_Key: 'a',
+      ARENA_BASE_URL: 'https://arena.test/v1',
+      ARENA_MODEL: 'm',
+    });
+    expect(complete.providers.map((p) => p.id)).toEqual(['gemini', 'arena']);
+    expect(complete.incomplete).toEqual([]);
+  });
+
+  it('la santé expose capacités et latence mesurée, null avant tout appel', async () => {
+    const { ask, health } = setup(() => geminiReply(JSON.stringify(SPEC)));
+    expect((await health()).providers[0]).toMatchObject({
+      supportsVision: true,
+      supportsTools: true,
+      healthy: null,
+      latencyMs: null,
+    });
+    await ask();
+    const after = (await health()).providers[0];
+    expect(after?.healthy).toBe(true);
+    expect(typeof after?.latencyMs).toBe('number');
+  });
+
+  it('la sonde mesure réellement chaque fournisseur', async () => {
+    const { app, calls } = setup(() => new Response('', { status: 503 }));
+    const res = await app.request('/api/ai/health/probe', { method: 'POST' });
+    const body = AiHealth.parse(await res.json());
+    expect(calls).toHaveLength(1);
+    expect(body.providers[0]).toMatchObject({ healthy: false });
+    expect(body.telemetry[0]).toMatchObject({ outcome: 'http_error', status: 503 });
+  });
+
   it('ne divulgue la clé dans aucune réponse', async () => {
     const { app, ask, health } = setup(() => new Response(KEY, { status: 401 }));
     const outputs = [await ask(), await health(), await (await app.request('/api/version')).json()];
@@ -221,13 +258,13 @@ describe('suggestions SysML/UML', () => {
     expect(sent.response_format.schema.additionalProperties).toBe(false);
   });
 
-  it('corrige au maximum trois sorties invalides', async () => {
+  it('borne l’auto-correction à un seul nouvel essai', async () => {
     const { askModeling, calls } = setup(() => geminiReply('{"nodes":[],"edges":[],"position":{"x":1}}'));
     expect(await askModeling()).toMatchObject({
       status: 502,
-      body: { ok: false, reason: 'invalid_output', attempts: 3 },
+      body: { ok: false, reason: 'invalid_output', attempts: 2 },
     });
-    expect(calls).toHaveLength(3);
+    expect(calls).toHaveLength(2);
   });
 
   it('interrompt la suggestion au délai serveur', async () => {

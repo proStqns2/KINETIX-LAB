@@ -37,7 +37,7 @@ const MODELING_MESSAGES: Record<ModelingAiFailureReason, string> = {
   circuit_open: 'appels suspendus après plusieurs échecs consécutifs.',
   http_error: 'le fournisseur a refusé la requête.',
   network_error: 'le fournisseur est injoignable.',
-  invalid_output: 'la réponse ne respecte pas le contrat après 3 essais.',
+  invalid_output: 'la réponse ne respecte pas le contrat, même après une auto-correction.',
   rate_limited: 'trop de requêtes, réessayez dans une minute.',
   quota_reached: "plafond quotidien d'appels atteint.",
   invalid_request: 'demande invalide.',
@@ -73,7 +73,7 @@ const MESSAGES: Record<AiFailure, string> = {
   circuit_open: 'appels suspendus après plusieurs échecs consécutifs.',
   http_error: 'le fournisseur a refusé la requête.',
   network_error: 'le fournisseur est injoignable.',
-  invalid_output: 'la réponse ne respecte pas le contrat après 3 essais.',
+  invalid_output: 'la réponse ne respecte pas le contrat, même après une auto-correction.',
   rate_limited: 'trop de requêtes, réessayez dans une minute.',
   quota_reached: "plafond quotidien d'appels atteint.",
   invalid_request: 'énoncé invalide.',
@@ -268,19 +268,62 @@ export class AiRouter {
     this.deps.log(entry);
   }
 
+  /**
+   * Sonde réelle : un appel minimal par fournisseur, en parallèle, sous le même délai de 5 s.
+   * Chaque sonde consomme le quota quotidien : elle n'est jamais lancée automatiquement.
+   */
+  async probe(): Promise<AiHealth> {
+    await Promise.all(
+      this.states.map(async (state) => {
+        if (state.breaker.state === 'open' || !this.quota.take()) return;
+        const start = this.deps.now();
+        try {
+          const text = await callProvider(
+            state.config,
+            {
+              system: 'Réponds uniquement par le JSON {"ok": true}.',
+              input: 'ping',
+              schema: { type: 'object', properties: { ok: { type: 'boolean' } }, required: ['ok'] },
+              signal: AbortSignal.timeout(this.config.timeoutMs),
+            },
+            this.deps.fetch,
+          );
+          const ms = Math.round(this.deps.now() - start);
+          JSON.parse(text);
+          state.breaker.success();
+          this.record(state, 'success', 200, ms);
+        } catch (error) {
+          const ms = Math.round(this.deps.now() - start);
+          const [reason, status] = error instanceof SyntaxError ? (['invalid_output', 200] as const) : classify(error);
+          state.breaker.failure();
+          this.record(state, reason, status, ms);
+        }
+      }),
+    );
+    return this.health();
+  }
+
   health(): AiHealth {
     return {
       state: this.overallState(),
       timeoutMs: this.config.timeoutMs,
       telemetry: this.telemetry,
-      providers: this.states.map((s) => ({
-        id: s.config.id,
-        model: s.config.model,
-        configured: true,
-        circuit: s.breaker.state,
-        lastSuccessAt: s.lastSuccessAt,
-        lastFailure: s.lastFailure,
-      })),
+      incomplete: this.config.incomplete,
+      providers: this.states.map((s) => {
+        const last = this.telemetry.find((t) => t.provider === s.config.id) ?? null;
+        return {
+          id: s.config.id,
+          model: s.config.model,
+          configured: true,
+          circuit: s.breaker.state,
+          lastSuccessAt: s.lastSuccessAt,
+          lastFailure: s.lastFailure,
+          supportsVision: s.config.supportsVision,
+          supportsTools: s.config.supportsTools,
+          healthy: last ? last.outcome === 'success' : null,
+          latencyMs: last ? last.latencyMs : null,
+        };
+      }),
     };
   }
 

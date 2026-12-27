@@ -5,6 +5,7 @@ import { askSpark, fetchHealth, invalidateHealth } from './api';
 const health = (state: AiHealth['state']): AiHealth => ({
   state,
   providers: [],
+  incomplete: [],
   timeoutMs: 5000,
   telemetry: [],
 });

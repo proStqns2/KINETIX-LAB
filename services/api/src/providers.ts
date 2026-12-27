@@ -98,4 +98,4 @@ export const callProvider = (
   request: ProviderRequest,
   fetcher: Fetch,
 ): Promise<string> =>
-  config.id === 'gemini' ? callGemini(config, request, fetcher) : callCompatible(config, request, fetcher);
+  config.kind === 'gemini' ? callGemini(config, request, fetcher) : callCompatible(config, request, fetcher);

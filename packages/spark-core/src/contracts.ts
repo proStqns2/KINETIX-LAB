@@ -153,8 +153,15 @@ export const AiHealth = z.object({
       circuit: z.enum(['closed', 'open', 'half_open']),
       lastSuccessAt: z.nullable(z.string()),
       lastFailure: z.nullable(TelemetryEntry),
+      supportsVision: z.boolean(),
+      supportsTools: z.boolean(),
+      /** Issue du dernier appel réel ; null tant qu'aucun appel n'a été mesuré. */
+      healthy: z.nullable(z.boolean()),
+      latencyMs: z.nullable(z.number()),
     }),
   ),
+  /** Clé présente mais configuration incomplète : jamais appelé, jamais compté comme disponible. */
+  incomplete: z.array(z.object({ id: z.string(), missing: z.array(z.string()) })),
   timeoutMs: z.number(),
   telemetry: z.array(TelemetryEntry),
 });

@@ -69,6 +69,10 @@ export function createApp(config: ApiConfig, deps: Partial<RouterDeps> = {}): Ho
   app.get('/health', (c) => c.json({ status: 'ok', time: new Date(now()).toISOString() }));
   app.get('/modules', (c) => c.json({ modules: MODULES }));
   app.get('/ai/health', (c) => c.json(router.health()));
+  app.post('/ai/health/probe', async (c) => {
+    if (!limiter.allow(clientKey(c))) return c.json({ error: 'rate_limited' }, 429);
+    return c.json(await router.probe());
+  });
 
   app.post('/ai/spark', async (c) => {
     const send = (r: SparkResponse) => c.json(r, r.ok ? 200 : HTTP_STATUS[r.reason]);

@@ -12,6 +12,19 @@ import { buildScadModel } from '@/shared/cad/scad';
 import { OPENSCAD_EXAMPLE, OPENSCAD_REFERENCE } from '@/shared/cad/scad-examples';
 import { useCad } from '@/shared/cad/store';
 import { CadViewport } from '@/shared/cad/viewport';
+import {
+  formatDuration,
+  formatSurvey,
+  type PhasePlan,
+  type PhaseRecord,
+  pendingPhases,
+  ResultFlash,
+  runPhases,
+  StatStrip,
+  StepTrail,
+  statDelta,
+  surveySource,
+} from '@/shared/motion';
 import { useReducedMotion } from '@/shared/use-reduced-motion';
 import { ParametricPanel } from './parametric-panel';
 import { PresetGallery } from './preset-gallery';
@@ -19,6 +32,13 @@ import { PresetGallery } from './preset-gallery';
 const CodeEditor = lazy(() => import('./code-editor').then((module) => ({ default: module.CodeEditor })));
 
 type EditorLanguage = 'json' | 'scad';
+
+/** Étapes réellement mesurées à chaque exécution du noyau. */
+const CAD_PHASES: PhasePlan[] = [
+  { id: 'source', label: 'Analyse du source' },
+  { id: 'csg', label: 'Évaluation des booléens' },
+  { id: 'scene', label: 'Maillage de la scène' },
+];
 
 const DESKTOP_QUERY = '(min-width: 1024px)';
 
@@ -69,6 +89,10 @@ export default function IdePage() {
   const [runKey, setRunKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [viewResetKey, setViewResetKey] = useState(0);
+  const [phases, setPhases] = useState<PhaseRecord[]>([]);
+  const [totalMs, setTotalMs] = useState<number | null>(null);
+  const [flash, setFlash] = useState(0);
+  const [previousStats, setPreviousStats] = useState<{ parts: number; vertices: number } | null>(null);
   const sourceFile = useRef<HTMLInputElement>(null);
   const reducedMotion = useReducedMotion();
   const code = codes[language];
@@ -76,18 +100,56 @@ export default function IdePage() {
 
   const parse = () => parseSource(code, language);
 
+  /**
+   * Exécute un source en chronométrant les trois phases du noyau, puis met à
+   * jour les mesures affichées et l'éclat de confirmation de la vue 3D.
+   */
+  const executeSource = async (source: string, sourceLanguage: EditorLanguage) => {
+    setPhases(
+      pendingPhases(CAD_PHASES).map((phase, index) => ({
+        ...phase,
+        status: index === 0 ? ('running' as const) : ('pending' as const),
+      })),
+    );
+    const outcome = await runPhases(CAD_PHASES, async (mark) => {
+      let prepared: unknown = null;
+      if (sourceLanguage === 'json') prepared = JSON.parse(source);
+      mark('source');
+      const parsed =
+        sourceLanguage === 'scad' ? await buildScadModel(source) : parseCadModel(prepared as never);
+      mark('csg');
+      const measured = modelStats(parsed);
+      mark('scene');
+      return { parsed, measured };
+    });
+    setPhases(outcome.phases);
+    setTotalMs(outcome.totalMs);
+    if (outcome.value) {
+      const { parsed, measured } = outcome.value;
+      setPreviousStats(modelStats(model));
+      setModel(parsed);
+      setRunKey((value) => value + 1);
+      setFlash((value) => value + 1);
+      setError(null);
+      return { parsed, measured, message: null as string | null };
+    }
+    const cause = outcome.error;
+    return { parsed: null, measured: null, message: cause instanceof Error ? cause.message : String(cause) };
+  };
+
+  const executeRef = useRef(executeSource);
+  executeRef.current = executeSource;
+
   const run = async () => {
     setBusy(language === 'scad' && /\b(difference|intersection|hull)\b/.test(code));
     try {
-      const parsed = await parse();
-      setModel(parsed);
-      setRunKey((value) => value + 1);
-      setError(null);
-      setNotice(`${parsed.parts.length} pièces validées et affichées.`);
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : String(cause);
-      setError(message);
-      setNotice(null);
+      const outcome = await executeSource(code, language);
+      if (!outcome.parsed) {
+        setError(outcome.message);
+        setNotice(null);
+        return;
+      }
+      setNotice(`${outcome.parsed.parts.length} pièces validées et affichées.`);
     } finally {
       setBusy(false);
     }
@@ -101,18 +163,16 @@ export default function IdePage() {
     setCodes((current) => ({ ...current, [nextLanguage]: source }));
     setLanguage(nextLanguage);
     try {
-      const parsed = await parseSource(source, nextLanguage);
-      setModel(parsed);
-      setRunKey((value) => value + 1);
+      const outcome = await executeSource(source, nextLanguage);
       setActivePreset(null);
-      setError(null);
+      if (!outcome.parsed) {
+        setError(`Exécution refusée pour ${fileChosen.name} : ${outcome.message}`);
+        setNotice(null);
+        return;
+      }
       setNotice(
-        `${fileChosen.name} importé et exécuté : ${parsed.parts.length} pièces validées et affichées.`,
+        `${fileChosen.name} importé et exécuté : ${outcome.parsed.parts.length} pièces validées et affichées.`,
       );
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : String(cause);
-      setError(`Exécution refusée pour ${fileChosen.name} : ${message}`);
-      setNotice(null);
     } finally {
       if (sourceFile.current) sourceFile.current.value = '';
     }
@@ -122,37 +182,29 @@ export default function IdePage() {
     setLanguage('scad');
     setCodes((current) => ({ ...current, scad: preset.source }));
     setActivePreset(preset.id);
-    try {
-      const parsed = await buildScadModel(preset.source);
-      setModel(parsed);
-      setRunKey((value) => value + 1);
-      setError(null);
-      setNotice(`${preset.name} exécuté : ${parsed.parts.length} pièces validées et affichées.`);
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : String(cause);
-      setError(`Preset ${preset.name} refusé : ${message}`);
+    const outcome = await executeSource(preset.source, 'scad');
+    if (!outcome.parsed) {
+      setError(`Preset ${preset.name} refusé : ${outcome.message}`);
       setNotice(null);
+      return;
     }
+    setNotice(`${preset.name} exécuté : ${outcome.parsed.parts.length} pièces validées et affichées.`);
   };
 
   const applyBracket = async () => {
-    try {
-      const source = bracketSource(bracketParameters);
-      const parsed = await buildScadModel(source);
-      setLanguage('scad');
-      setCodes((current) => ({ ...current, scad: source }));
-      setModel(parsed);
-      setActivePreset(null);
-      setRunKey((value) => value + 1);
-      setError(null);
-      setNotice(
-        `Bâti généré : ${parsed.parts.length} pièces · ${bracketParameters.width} × ${bracketParameters.height} × ${bracketParameters.depth} mm.`,
-      );
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : String(cause);
-      setError(`Génération du bâti refusée : ${message}`);
+    const source = bracketSource(bracketParameters);
+    setLanguage('scad');
+    setCodes((current) => ({ ...current, scad: source }));
+    const outcome = await executeSource(source, 'scad');
+    setActivePreset(null);
+    if (!outcome.parsed) {
+      setError(`Génération du bâti refusée : ${outcome.message}`);
       setNotice(null);
+      return;
     }
+    setNotice(
+      `Bâti généré : ${outcome.parsed.parts.length} pièces · ${bracketParameters.width} × ${bracketParameters.height} × ${bracketParameters.depth} mm.`,
+    );
   };
 
   const format = () => {
@@ -207,26 +259,24 @@ export default function IdePage() {
     setNotice(null);
   };
   const stats = modelStats(model);
+  const survey = surveySource(code);
+  const donePhases = phases.filter((phase) => phase.status === 'done').length;
 
   useEffect(() => {
     if (!openCad || !runExampleOnMount) return;
     let cancelled = false;
-    buildScadModel(OPENSCAD_EXAMPLE)
-      .then((parsedModel) => {
-        if (cancelled) return;
-        setModel(parsedModel);
-        setRunKey((value) => value + 1);
-        setError(null);
-        setNotice(`Source OpenCAD exécuté : ${parsedModel.parts.length} pièces validées et affichées.`);
-      })
-      .catch((cause: unknown) => {
-        if (cancelled) return;
-        setError(cause instanceof Error ? cause.message : String(cause));
-      });
+    executeRef.current(OPENSCAD_EXAMPLE, 'scad').then((outcome) => {
+      if (cancelled) return;
+      if (!outcome.parsed) {
+        setError(outcome.message);
+        return;
+      }
+      setNotice(`Source OpenCAD exécuté : ${outcome.parsed.parts.length} pièces validées et affichées.`);
+    });
     return () => {
       cancelled = true;
     };
-  }, [openCad, runExampleOnMount, setModel]);
+  }, [openCad, runExampleOnMount]);
 
   const editorSection = (
     <section
@@ -242,6 +292,9 @@ export default function IdePage() {
             {language === 'scad'
               ? 'Sous-ensemble sûr · primitives, transformations, couleurs et union'
               : 'Validation stricte · 60 pièces maximum'}
+          </p>
+          <p className="mt-1 font-mono text-[11px] text-ink-faint" data-testid="source-survey">
+            {formatSurvey(survey)}
           </p>
         </div>
         <Button
@@ -276,6 +329,7 @@ export default function IdePage() {
               : (notice ?? 'Le code n’est pas exécuté tant que vous cliquez sur Exécuter.')}
           </p>
         )}
+        <StepTrail phases={phases} totalMs={totalMs} className="mt-2" />
         {language === 'scad' && (
           <p className="mt-2 break-words text-ink-muted text-xs">
             Référence :{' '}
@@ -341,7 +395,27 @@ export default function IdePage() {
           Grille
         </Button>
       </fieldset>
-      <div className="h-[28rem] min-h-80 flex-1 lg:h-[32rem]">
+      <StatStrip
+        className="mb-3"
+        items={[
+          {
+            id: 'parts',
+            label: 'Pièces',
+            value: stats.parts,
+            delta: statDelta(previousStats?.parts ?? null, stats.parts),
+          },
+          {
+            id: 'vertices',
+            label: 'Sommets',
+            value: stats.vertices,
+            delta: statDelta(previousStats?.vertices ?? null, stats.vertices),
+          },
+          { id: 'kernel', label: 'Noyau', text: totalMs === null ? '—' : formatDuration(totalMs) },
+          { id: 'phases', label: 'Étapes', text: `${donePhases}/${CAD_PHASES.length}` },
+        ]}
+      />
+      <div className="relative h-[28rem] min-h-80 flex-1 lg:h-[32rem]">
+        <ResultFlash token={flash} />
         <CadViewport
           model={model}
           selectedId={selectedId}

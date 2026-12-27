@@ -1364,3 +1364,177 @@ html[data-motion="reduced"] .k-float {
     animation: none !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   11. Retour de calcul d'atelier : fil d'étapes, éclat, écarts, mesures
+   -------------------------------------------------------------------------- */
+
+.k-trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k-trail-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-left: 1.1rem;
+}
+
+.k-trail-step::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  transform: translateY(-50%);
+  border: 1px solid var(--k-line-strong);
+  border-radius: 50%;
+  background: var(--k-canvas);
+  content: "";
+  transition:
+    background-color var(--k-dur-fast) var(--k-ease-out),
+    border-color var(--k-dur-fast) var(--k-ease-out);
+}
+
+.k-trail-step[data-status="done"]::before {
+  border-color: var(--k-ok);
+  background: var(--k-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-ok) 22%, transparent);
+  animation: k-pop var(--k-dur-base) var(--k-ease-spring) both;
+}
+
+.k-trail-step[data-status="running"]::before {
+  border-color: var(--k-accent);
+  background: var(--k-accent);
+  animation: k-trail-pulse 1.1s var(--k-ease-out) infinite;
+}
+
+.k-trail-step[data-status="failed"]::before {
+  border-color: var(--k-danger);
+  background: var(--k-danger);
+}
+
+.k-trail-total {
+  align-self: center;
+  padding-left: 0.25rem;
+  border-left: 1px solid var(--k-line);
+}
+
+@keyframes k-trail-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--k-accent) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--k-accent) 0%, transparent);
+  }
+}
+
+.k-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at 50% 45%,
+    color-mix(in srgb, var(--k-ok) 26%, transparent),
+    transparent 62%
+  );
+  pointer-events: none;
+  animation: k-flash 620ms var(--k-ease-out) both;
+}
+
+.k-flash[data-tone="danger"] {
+  background: radial-gradient(
+    circle at 50% 45%,
+    color-mix(in srgb, var(--k-danger) 26%, transparent),
+    transparent 62%
+  );
+}
+
+@keyframes k-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.k-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--k-line);
+  border-radius: 0.55rem;
+  background: var(--k-line);
+}
+
+.k-stat {
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  background: var(--k-surface);
+}
+
+.k-stat-label {
+  color: var(--k-ink-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.k-stat-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0;
+  color: var(--k-ink);
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.k-delta {
+  padding: 0.05rem 0.3rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  line-height: 1.4;
+  opacity: 0.9;
+  animation: k-pop var(--k-dur-base) var(--k-ease-spring) both;
+}
+
+.k-delta[data-tone="up"] {
+  color: var(--k-ok);
+}
+
+.k-delta[data-tone="down"] {
+  color: var(--k-warn);
+}
+
+.k-delta[data-tone="flat"] {
+  color: var(--k-ink-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-trail-step[data-status="running"]::before,
+  .k-flash,
+  .k-delta {
+    animation: none !important;
+  }
+}

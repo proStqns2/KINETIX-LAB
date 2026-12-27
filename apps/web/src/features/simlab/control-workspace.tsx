@@ -1,6 +1,7 @@
 import { CONTROL_PRESETS, type ControlConfig } from '@kinetix/science-core/control';
 import { Badge, Button } from '@kinetix/ui';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { LoaderBars, ResultFlash } from '@/shared/motion';
 import { frequencyValue, scientific } from '@/shared/science/format';
 import { NumberField } from '@/shared/science/number-field';
 import { useProject } from '@/store/project';
@@ -41,6 +42,14 @@ export function ControlWorkspace() {
   const [view, setView] = useState<'time' | 'frequency' | 'compare'>('time');
   const [comparison, setComparison] = useState<ControlConfig | null>(null);
   const analysis = useControlAnalysis(config);
+  const [flash, setFlash] = useState(0);
+  const previousStatus = useRef<string>('idle');
+
+  // Un éclat de confirmation à chaque fin de simulation : le calcul a bien changé de résultat.
+  useEffect(() => {
+    if (previousStatus.current === 'loading' && analysis.status === 'ready') setFlash((value) => value + 1);
+    previousStatus.current = analysis.status;
+  }, [analysis.status]);
   const comparisonAnalysis = useControlAnalysis(comparison ?? config);
   const reference = useMemo(
     () => (comparison ? (comparisonAnalysis.result?.samples ?? undefined) : undefined),
@@ -247,7 +256,8 @@ export function ControlWorkspace() {
               ))}
             </nav>
             {analysis.status === 'loading' && (
-              <p role="status" className="text-ink-muted text-sm">
+              <p role="status" className="flex items-center gap-2 text-ink-muted text-sm">
+                <LoaderBars label="Calcul en cours" />
                 Calcul RK4 en cours…
               </p>
             )}
@@ -256,7 +266,8 @@ export function ControlWorkspace() {
 
           {analysis.result && analysis.status === 'ready' && (
             <>
-              <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <ResultFlash token={flash} className="rounded-md" />
+              <dl className="relative mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <Metric label="Valeur finale" value={scientific(analysis.result.metrics.finalValue)} />
                 <Metric
                   label="Temps de montée 5 %"

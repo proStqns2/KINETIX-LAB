@@ -18,11 +18,11 @@ import {
   viewHasNode,
 } from '@kinetix/modeling-core';
 import { Button, Segmented } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { Redo2, Undo2 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import { askModeling } from '@/lib/modeling-api';
+import { Link } from '@/navigation';
 import { useHealthStore } from '@/store/health';
 import { useModeling } from '@/store/modeling';
 import { DiagnosticsPanel } from './diagnostics';

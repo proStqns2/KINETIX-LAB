@@ -1,5 +1,4 @@
-import { getRequestListener } from '@hono/node-server';
 import { app } from './local';
 
-/** Écouteur Node unique : fonction Vercel en production, `scripts/serve.mjs` en local. */
-export default getRequestListener(app.fetch);
+/** Application Express utilisée par le serveur local et la route API Next.js. */
+export default app;

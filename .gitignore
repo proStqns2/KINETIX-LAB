@@ -1,5 +1,11 @@
 node_modules/
 dist/
+.next/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+apps/web/next-env.d.ts
+.arena/
 coverage/
 .vercel/
 .env

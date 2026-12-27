@@ -12,7 +12,7 @@ export interface SoonContent {
 }
 
 export const DEFAULT_SOON_AVAILABLE: SoonAvailable = {
-  text: 'Les modules SI-Spark, Agents et Modélisation par agents sont déjà disponibles.',
+  text: 'Les modules SI-Spark, Agents IA et Modélisation par agents sont déjà disponibles.',
   path: '/',
   label: 'Voir les modules disponibles',
 };

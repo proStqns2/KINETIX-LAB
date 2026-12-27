@@ -12,6 +12,20 @@ test('Circuit Lab charge le preset du deep link et affiche la coupure exacte −
   await expect(resultValue(page, 'Facteur de qualité Q')).toHaveText('5');
 });
 
+test('Circuit Lab relie le schéma, l’inspecteur et les paramètres', async ({ page }) => {
+  await page.goto('/elec-lab?circuit=rlc-band');
+  const studio = page.locator('section[aria-labelledby="circuit-schematic-title"]');
+  await expect(studio.getByRole('heading', { name: 'Circuit électrique', exact: true })).toBeVisible();
+  const palette = studio.locator('aside[aria-label="Bibliothèque de composants"]');
+  const inspector = studio.locator('aside[aria-label="Inspecteur du composant"]');
+  await palette.getByRole('button', { name: 'Bobine', exact: true }).click();
+  await expect(inspector).toContainText('Bobine');
+  await expect(inspector).toContainText('0,1 H');
+  await page.getByLabel('Tension efficace', { exact: true }).fill('12');
+  await palette.getByRole('button', { name: 'Source AC', exact: true }).click();
+  await expect(inspector).toContainText('12 V');
+});
+
 test('un preset inconnu retombe sur le circuit par défaut', async ({ page }) => {
   await page.goto('/elec-lab?circuit=inconnu');
   await expect(page.locator('h1')).toHaveText('Circuit Lab · paillasse électrique');
@@ -63,7 +77,7 @@ test('TP03 enregistre la mesure, corrige le QCM et exporte les rapports', async 
 test('l’accueil catalogue les trois ateliers scientifiques et leurs TP', async ({ page }) => {
   await page.goto('/');
   const catalog = page.locator('#modules-catalog');
-  await expect(catalog.getByRole('link', { name: 'SI-SimLab', exact: true }).first()).toHaveAttribute(
+  await expect(catalog.getByRole('link', { name: 'Simulations', exact: true }).first()).toHaveAttribute(
     'href',
     /\/simlab/,
   );
@@ -71,7 +85,7 @@ test('l’accueil catalogue les trois ateliers scientifiques et leurs TP', async
     'href',
     '/elec-lab',
   );
-  await expect(catalog.getByRole('link', { name: 'Cahier de Labo', exact: true }).first()).toHaveAttribute(
+  await expect(catalog.getByRole('link', { name: 'TP & Rapports', exact: true }).first()).toHaveAttribute(
     'href',
     '/tp',
   );
@@ -84,8 +98,5 @@ test('l’accueil catalogue les trois ateliers scientifiques et leurs TP', async
     'href',
     '/elec-lab',
   );
-  await expect(menu.getByRole('link', { name: 'Cahier de Labo', exact: true })).toHaveAttribute(
-    'href',
-    '/tp',
-  );
+  await expect(menu.getByRole('link', { name: 'TP & Rapports', exact: true })).toHaveAttribute('href', '/tp');
 });

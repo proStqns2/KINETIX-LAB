@@ -1,9 +1,9 @@
 import type { MechanismDef, Space } from '@kinetix/domain-kinematics';
 import { Button, Segmented } from '@kinetix/ui';
 import { DEFAULT_LAYERS, type LayerVisibility, type ProjectionKind } from '@kinetix/viz';
-import { useNavigate, useSearch } from '@tanstack/react-router';
 import { type ComponentType, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { SparkLogo } from '@/app/brand-mark';
+import { useNavigate, useSearch } from '@/navigation';
 import type { StageView } from '@/shared/mechanism/stage';
 import { useModel } from '@/shared/mechanism/use-model';
 import { useLab } from '@/store/lab';
@@ -24,11 +24,11 @@ import { Stages } from './stages';
 
 type IntroComponent = ComponentType<{ open: boolean; onClose: () => void }>;
 
-const VIEWS = [
+const VIEWS: readonly { value: StageView; label: string }[] = [
   { value: 'schema', label: 'Schéma' },
   { value: 'graphe', label: 'Graphe des liaisons' },
   { value: 'projection', label: 'Projections' },
-] as const;
+];
 
 const MechanismStage = lazy(() =>
   import('@/shared/mechanism/stage').then((module) => ({ default: module.MechanismStage })),
@@ -44,11 +44,14 @@ const addressKey = (search: { m?: string; [key: string]: string | number | undef
 /** L'adresse ouvre un modèle à l'arrivée, puis suit les modifications avec un léger retard. */
 function useAddress(def: MechanismDef, introOpen: boolean) {
   const search = useSearch({ from: '/spark' });
+  const [selectedSpace, setSelectedSpace] = useState<Space | null>(null);
   const navigate = useNavigate({ from: '/spark' });
   const open = useLab((s) => s.open);
   const model = useLab((s) => s.model);
   const opened = useRef<string | null>(null);
-  const space = search.space ?? def.space;
+  // La sélection est immédiate pour l’export ; l’URL reste la source de vérité après navigation.
+  useEffect(() => setSelectedSpace(search.space ?? null), [search.space]);
+  const space = selectedSpace ?? search.space ?? def.space;
   const spaceRef = useRef(space);
   spaceRef.current = space;
 
@@ -78,6 +81,7 @@ function useAddress(def: MechanismDef, introOpen: boolean) {
   }, [model, navigate, def, introOpen, search.intro]);
 
   const setSpace = (nextSpace: Space) => {
+    setSelectedSpace(nextSpace);
     spaceRef.current = nextSpace;
     const next = { ...search };
     if (nextSpace === def.space) delete next.space;
@@ -187,7 +191,7 @@ export default function SparkPage() {
         <section aria-label="Schéma" className="flex min-w-0 flex-col border-line border-t lg:border-t-0">
           <div className="flex flex-wrap items-center justify-between gap-3 border-line border-b px-4 py-2.5">
             <h2 className="font-semibold text-lg">{def.name}</h2>
-            <Segmented label="Vue" value={view} options={VIEWS} onChange={setView} />
+            <Segmented<StageView> label="Vue" value={view} options={VIEWS} onChange={setView} />
             {view === 'projection' && (
               <label className="text-ink-muted text-sm" htmlFor="spark-projection">
                 Projection

@@ -4,8 +4,8 @@ import {
   labSearchFor,
   projectFromSparkSearch,
 } from '@kinetix/modeling-core';
-import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearch } from '@/navigation';
 
 /** Le pont est bidirectionnel : l'arrivée d'une URL SI-Spark et les éditions du projet se répondent. */
 export function useModelingAddress(

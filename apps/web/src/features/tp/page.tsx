@@ -1,4 +1,4 @@
-import { useSearch } from '@tanstack/react-router';
+import { useSearch } from '@/navigation';
 import { TpWorkbench } from '@/shared/tp/tp-workbench';
 
 export default function TpPage() {

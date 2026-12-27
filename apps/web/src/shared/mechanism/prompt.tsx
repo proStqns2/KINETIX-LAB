@@ -1,6 +1,7 @@
 import type { SparkImage } from '@kinetix/spark-core';
 import { Button } from '@kinetix/ui';
 import { ArrowRight, ImagePlus, X } from 'lucide-react';
+import Image from 'next/image';
 import { type ChangeEvent, type FormEvent, useId, useRef, useState } from 'react';
 import { useLab } from '@/store/lab';
 
@@ -141,9 +142,12 @@ export function PromptForm({ label, allowAi = true, examples = EXAMPLES.length }
           />
           {image && preview && (
             <div className="flex items-center gap-2 rounded-md border border-line bg-sunken p-1.5">
-              <img
+              <Image
                 src={preview}
                 alt="Aperçu de l’image à analyser"
+                width={40}
+                height={40}
+                unoptimized
                 className="size-10 rounded object-cover"
               />
               <span className="text-ink-muted text-xs">Image prête</span>

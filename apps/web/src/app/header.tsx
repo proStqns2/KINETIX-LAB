@@ -1,8 +1,7 @@
-import { READY } from '@kinetix/lab-registry';
 import { Button, Lamp } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { Menu, Search } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
+import { Link } from '@/navigation';
 import { describeHealth, useHealth } from '@/store/health';
 import { BrandMark } from './brand-mark';
 import ExplorerMenu from './explorer-menu';
@@ -10,8 +9,15 @@ import SoonMenu from './soon-menu';
 import { ThemeToggle } from './theme-toggle';
 
 const MobileMenu = lazy(() => import('./mobile-menu'));
-const QUICK_PATHS = ['/spark', '/cinematique', '/agents'];
-const NAV = READY.filter((module) => QUICK_PATHS.includes(module.path));
+
+/** Parcours principal : du projet à son exécution, puis les simulations et les comptes rendus. */
+const NAV = [
+  { path: '/workbench', title: 'Work & Build' },
+  { path: '/agents', title: 'Agents IA' },
+  { path: '/simlab', title: 'Simulations' },
+  { path: '/tp', title: 'TP & Rapports' },
+  { path: '/settings', title: 'Réglages' },
+] as const;
 
 export function Header({ onSearch }: { onSearch: () => void }) {
   const [menu, setMenu] = useState(false);
@@ -25,13 +31,13 @@ export function Header({ onSearch }: { onSearch: () => void }) {
           </span>
         </Link>
         <nav aria-label="Modules" className="hidden h-full items-center xl:flex">
-          {NAV.map((m) => (
+          {NAV.map((module) => (
             <Link
-              key={m.path}
-              to={m.path}
+              key={module.path}
+              to={module.path}
               className="flex h-full items-center rounded-t-md border-transparent border-b-2 px-3 text-ink-muted text-sm transition-colors hover:bg-elevated hover:text-ink aria-[current=page]:border-accent aria-[current=page]:bg-elevated aria-[current=page]:text-ink"
             >
-              {m.title}
+              {module.title}
             </Link>
           ))}
           <ExplorerMenu />

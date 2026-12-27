@@ -1,7 +1,7 @@
 import { MODULES } from '@kinetix/lab-registry';
 import { Badge, Button } from '@kinetix/ui';
-import { Link, useRouterState } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
+import { Link, useRouterState } from '@/navigation';
 import { DEFAULT_SOON_AVAILABLE, SOON_CONTENT, SOON_FALLBACK, type SoonAvailable } from './content';
 
 /** Feuille de route d'un module annoncé, avec un lien vers du réel disponible. */

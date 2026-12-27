@@ -1,24 +1,30 @@
 import { cn } from '@kinetix/ui';
+import Image from 'next/image';
 import { type MediaEntry, mediaUrl } from '@/lib/media';
 
 interface PageBackdropProps {
   image: MediaEntry;
   className?: string;
+  priority?: boolean;
 }
 
-/** Fond décoratif derrière un atelier : le voile garde les contrôles et le texte lisibles. */
-export function PageBackdrop({ image, className }: PageBackdropProps) {
+/** Fond décoratif pleine page ; le voile technique garde les contrôles lisibles. */
+export function PageBackdrop({ image, className, priority = false }: PageBackdropProps) {
   const source = mediaUrl(image);
   if (!source) return null;
   return (
-    <div
-      aria-hidden="true"
-      className={cn('pointer-events-none absolute inset-0 -z-10 overflow-hidden', className)}
-    >
-      <img src={source} alt="" loading="lazy" className="size-full object-cover object-center opacity-35" />
+    <div aria-hidden="true" className={cn('page-backdrop', className)}>
+      <Image
+        src={source}
+        alt=""
+        fill
+        sizes="100vw"
+        priority={priority}
+        unoptimized
+        className="page-backdrop-image"
+      />
+      <div className="page-backdrop-veil" />
       <div className="page-watermark" aria-hidden="true" />
-      <div className="absolute inset-0 bg-canvas/60" />
-      <div className="absolute inset-0 bg-linear-to-b from-canvas/20 via-canvas/45 to-canvas/80" />
     </div>
   );
 }

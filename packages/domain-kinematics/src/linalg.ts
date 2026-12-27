@@ -119,7 +119,7 @@ export const rank = (a: Matrix): number => (a.cols === 0 ? 0 : rankFromSigma(svd
 export function nullspace(a: Matrix): Matrix {
   const { sigma, v } = svd(a);
   const r = rankFromSigma(sigma);
-  const columns = [];
+  const columns: ArrayLike<number>[] = [];
   for (let c = r; c < a.cols; c++) columns.push(v.column(c));
   return Matrix.fromColumns(a.cols, columns);
 }

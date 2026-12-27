@@ -1,5 +1,10 @@
 import { Button } from '@kinetix/ui';
-import { type ErrorComponentProps, Link } from '@tanstack/react-router';
+import { Link } from '@/navigation';
+
+interface ErrorComponentProps {
+  error: unknown;
+  reset: () => void;
+}
 
 export function NotFound() {
   return (

@@ -8,12 +8,12 @@ import {
   Workflow,
 } from '@kinetix/agents-core';
 import { Button, cn, Dialog } from '@kinetix/ui';
-import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Download, Plus, Redo2, Undo2, Upload } from 'lucide-react';
 import { type ChangeEvent, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { download } from '@/lib/download';
 import { MEDIA } from '@/lib/media';
+import { useNavigate, useSearch } from '@/navigation';
 import { PageBackdrop } from '@/shared/page-backdrop';
 import { useLab } from '@/store/lab';
 import type { CanvasHandle } from './canvas';
@@ -142,14 +142,14 @@ export default function WorkflowPage() {
         inspected ? 'lg:grid-cols-[15.5rem_minmax(0,1fr)_20rem]' : 'lg:grid-cols-[15.5rem_minmax(0,1fr)]',
       )}
     >
-      <PageBackdrop image={MEDIA.workflowBackground} />
+      <PageBackdrop image={MEDIA.workflowBackground} className="page-backdrop-visible" priority />
       <aside
         aria-label="Workflows et nœuds"
-        className="relative overflow-y-auto border-line border-r bg-canvas/60 max-lg:hidden"
+        className="relative z-10 overflow-y-auto border-line border-r bg-canvas/60 max-lg:hidden"
       >
         {side}
       </aside>
-      <section aria-label="Éditeur" className="relative flex min-h-0 min-w-0 flex-col bg-canvas/45">
+      <section aria-label="Éditeur" className="relative z-10 flex min-h-0 min-w-0 flex-col bg-canvas/45">
         <ReferenceNav />
         <div className="flex flex-wrap items-center gap-1 border-line border-b bg-canvas/80 px-4 py-2">
           <h1 className="mr-auto font-semibold text-lg">{workflow.name}</h1>

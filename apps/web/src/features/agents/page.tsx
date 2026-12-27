@@ -1,9 +1,9 @@
 import { casesFor, findTemplate, TEMPLATES, type Workflow } from '@kinetix/agents-core';
 import { Button } from '@kinetix/ui';
-import { Link, useSearch } from '@tanstack/react-router';
 import { PenLine } from 'lucide-react';
 import { Tabs } from 'radix-ui';
 import { MEDIA } from '@/lib/media';
+import { Link, useSearch } from '@/navigation';
 import { Chat } from '@/shared/ai/chat';
 import { PageBackdrop } from '@/shared/page-backdrop';
 import { Diagram } from './diagram';
@@ -18,11 +18,11 @@ export default function AgentsPage() {
   const agent = findTemplate(id ?? '') ?? TEMPLATES[0];
   return (
     <div className="engineering-surface relative isolate flex flex-1 flex-col">
-      <PageBackdrop image={MEDIA.agentsBackground} />
-      <div className="relative grid flex-1 grid-cols-[minmax(0,1fr)] content-start lg:content-stretch lg:grid-cols-[19rem_minmax(0,1fr)]">
+      <PageBackdrop image={MEDIA.agentsBackground} priority />
+      <div className="relative z-10 grid flex-1 grid-cols-[minmax(0,1fr)] content-start lg:content-stretch lg:grid-cols-[19rem_minmax(0,1fr)]">
         <section aria-labelledby="agents" className="border-line p-4 max-lg:border-b sm:p-5 lg:border-r">
           <h1 id="agents" className="font-bold font-wide text-2xl">
-            Agents
+            Agents IA
           </h1>
           <ul className="modeling-scroll mt-4 flex gap-1 max-lg:-mx-1 max-lg:overflow-x-auto max-lg:pb-1 lg:flex-col lg:overflow-y-auto">
             {TEMPLATES.map((t) => (

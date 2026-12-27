@@ -1,4 +1,6 @@
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { MEDIA } from '@/lib/media';
+import { useNavigate, useSearch } from '@/navigation';
+import { PageBackdrop } from '@/shared/page-backdrop';
 import { ControlWorkspace } from './control-workspace';
 import { MechanicsConsole } from './mechanics-console';
 
@@ -17,10 +19,11 @@ export default function SimLabPage() {
   };
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="relative isolate flex min-h-full flex-1 flex-col">
+      <PageBackdrop image={MEDIA.simulationBackground} className="page-backdrop-visible" priority />
       <nav
         aria-label="Espaces SI-SimLab"
-        className="flex flex-wrap gap-2 border-line border-b bg-sunken px-4 py-3 sm:px-6"
+        className="relative z-10 flex flex-wrap gap-2 border-line border-b bg-sunken/85 px-4 py-3 backdrop-blur-md sm:px-6"
       >
         <button
           type="button"
@@ -39,7 +42,9 @@ export default function SimLabPage() {
           Automatique / SLCI
         </button>
       </nav>
-      {view === 'automatique' ? <ControlWorkspace /> : <MechanicsConsole />}
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+        {view === 'automatique' ? <ControlWorkspace /> : <MechanicsConsole />}
+      </div>
     </div>
   );
 }

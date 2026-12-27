@@ -1,6 +1,6 @@
 import { Button } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { Component, type ErrorInfo, lazy, type ReactNode, Suspense, useState } from 'react';
+import { Link } from '@/navigation';
 import { FallbackViewer } from './fallback';
 import type { CadModel } from './model';
 import { detectWebGL } from './webgl';

@@ -1,9 +1,9 @@
 import { defaultParams, LIBRARY, type MechanismDef, type Params } from '@kinetix/domain-kinematics';
 import { Badge, Button, Slider } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { download } from '@/lib/download';
 import { formatValue } from '@/lib/format';
+import { Link } from '@/navigation';
 import { modelCode, modelStats, parseCadModel } from '@/shared/cad/model';
 import { useCad } from '@/shared/cad/store';
 import { MechanismSelect, ParameterControls } from '@/shared/mechanism/controls';
@@ -87,7 +87,7 @@ function MechanismExport({ def }: { def: MechanismDef }) {
             </p>
           </div>
           <Button size="sm" variant="ghost" asChild>
-            <Link to="/cinematique">Ouvrir l’étude</Link>
+            <Link to="/spark">Ouvrir dans SI-Spark</Link>
           </Button>
         </div>
         <MechanismPreview

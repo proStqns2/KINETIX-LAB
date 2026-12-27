@@ -1,7 +1,7 @@
 import { READY, SOON } from '@kinetix/lab-registry';
 import { MODULE_CATEGORIES } from '@kinetix/lab-registry/categories';
 import { Badge, Dialog } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
+import { Link } from '@/navigation';
 
 interface MobileMenuProps {
   open: boolean;

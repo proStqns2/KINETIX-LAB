@@ -9,18 +9,6 @@ function prepare(page: Page) {
   page.setDefaultNavigationTimeout(60_000);
 }
 
-test('Cinématique parcourt les sept étapes jusqu’aux exports', async ({ page }) => {
-  prepare(page);
-  await page.goto('/cinematique');
-  await expect(page.locator('h1')).toHaveText('Cinématique · étude guidée', WAIT);
-  for (let index = 0; index < 6; index += 1) {
-    await page.getByRole('button', { name: 'Étape suivante', exact: true }).click();
-  }
-  await expect(page.locator('#study-step-title')).toHaveText('Vérifier et partager', WAIT);
-  await expect(page.getByText('Étape 7 sur 7', { exact: true })).toBeVisible(WAIT);
-  await expect(page.getByRole('link', { name: /Ouvrir les exports/ })).toBeVisible(WAIT);
-});
-
 test('Liaisons filtre les contacts et affiche leur torseur', async ({ page }) => {
   prepare(page);
   await page.goto('/liaisons');

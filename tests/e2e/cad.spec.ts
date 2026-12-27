@@ -11,6 +11,22 @@ test('l’IDE exécute le sous-ensemble OpenSCAD et les vues Blender-like', asyn
   await expect(page.getByText('Vue temps réel · matériaux PBR')).toBeVisible();
 });
 
+test('l’IDE exporte les maillages STL, OBJ et glTF', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/ide-3d');
+  await expect(page.locator('.monaco-editor').first()).toBeVisible();
+  for (const [name, extension] of [
+    ['Exporter STL', 'stl'],
+    ['Exporter OBJ', 'obj'],
+    ['Exporter glTF', 'gltf'],
+  ] as const) {
+    const pending = page.waitForEvent('download');
+    await page.getByRole('button', { name, exact: true }).click();
+    const download = await pending;
+    expect(download.suggestedFilename()).toMatch(new RegExp(`\\.${extension}$`));
+  }
+});
+
 test('OpenCAD importe et exécute un source .scad', async ({ page }) => {
   await page.goto('/opencad');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('OpenCAD · du source au modèle');

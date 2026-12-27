@@ -11,9 +11,9 @@ import {
   type Params,
 } from '@kinetix/domain-kinematics';
 import { Badge, Button, Slider } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { formatValue } from '@/lib/format';
+import { Link } from '@/navigation';
 import { MechanismSelect, ParameterControls } from '@/shared/mechanism/controls';
 import { MechanismPreview } from '@/shared/mechanism/preview';
 import { withProjectJoints } from '@/shared/project/joints';
@@ -213,7 +213,7 @@ function LiaisonsWorkspace({ def, params, jointSet, canEdit, mode, precision, on
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="ghost" asChild>
-                <Link to="/cinematique">Voir le parcours</Link>
+                <Link to="/spark">Ouvrir dans SI-Spark</Link>
               </Button>
               {canEdit && (
                 <Button

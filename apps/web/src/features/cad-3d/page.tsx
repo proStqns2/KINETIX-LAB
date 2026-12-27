@@ -1,9 +1,9 @@
 import { defaultParams, findMechanism } from '@kinetix/domain-kinematics';
 import { Badge, Button, Slider } from '@kinetix/ui';
-import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { Box, RotateCcw, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { download } from '@/lib/download';
+import { Link, useNavigate, useSearch } from '@/navigation';
 import { computeCadMetrics, toGltf, toObj, toStl } from '@/shared/cad/geometry';
 import { cadModelFromSearch } from '@/shared/cad/mechanism';
 import { type CadPart, modelCode, type PrimitiveKind, parseCadModel } from '@/shared/cad/model';

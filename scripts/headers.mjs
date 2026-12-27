@@ -1,8 +1,8 @@
 /** En-têtes de sécurité, communs à Vercel et au serveur local. */
-const CSP = [
+const csp = (nonce) => [
   "default-src 'self'",
   // Rapier compile son WebAssembly embarqué ; aucun eval JavaScript n’est autorisé.
-  "script-src 'self' 'wasm-unsafe-eval'",
+  `script-src 'self' 'wasm-unsafe-eval'${nonce ? ` 'nonce-${nonce}'` : ''}`,
   "worker-src 'self' blob:",
   // React pose des styles en attribut (positions, couleurs des solides).
   "style-src 'self' 'unsafe-inline'",
@@ -14,8 +14,9 @@ const CSP = [
   "form-action 'self'",
 ];
 
-export const securityHeaders = ({ framable = false } = {}) => ({
-  'Content-Security-Policy': [...CSP, ...(framable ? [] : ["frame-ancestors 'none'"])].join('; '),
+/** @param {{ framable?: boolean, nonce?: string }} [options] */
+export const securityHeaders = ({ framable = false, nonce } = {}) => ({
+  'Content-Security-Policy': [...csp(nonce), ...(framable ? [] : ["frame-ancestors 'none'"])].join('; '),
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',

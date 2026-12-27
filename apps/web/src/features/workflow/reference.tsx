@@ -1,6 +1,6 @@
 import { Badge } from '@kinetix/ui';
-import { Link, useRouterState } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { Link, useRouterState } from '@/navigation';
 
 const LINKS = [
   { to: '/system-design/modeling-agents', label: 'Éditeur' },

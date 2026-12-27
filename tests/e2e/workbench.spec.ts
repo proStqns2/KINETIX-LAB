@@ -86,7 +86,7 @@ test('Le badge IA initial reste lisible pendant la vérification asynchrone', as
     await route.continue();
   });
   await page.goto('/liaisons', { waitUntil: 'domcontentloaded' });
-  const health = page.getByRole('link', { name: /IA/ }).first();
+  const health = page.getByTitle("Voir l'état du service");
   await expect(health).toContainText('IA non vérifiée');
   await expect(health).toContainText('IA non configurée');
   await expect(page.getByText(/IA : lecture/)).toHaveCount(0);

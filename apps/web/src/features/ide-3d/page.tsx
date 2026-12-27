@@ -1,9 +1,10 @@
 import { Badge, Button } from '@kinetix/ui';
-import { Link, useRouterState } from '@tanstack/react-router';
 import { Play, RotateCcw, Upload } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
 import { download } from '@/lib/download';
+import { Link, useRouterState } from '@/navigation';
+import { toGltf, toObj, toStl } from '@/shared/cad/geometry';
 import { DEFAULT_MODEL, modelCode, modelStats, parseCadModel } from '@/shared/cad/model';
 import { type BracketParameters, bracketSource, DEFAULT_BRACKET_PARAMETERS } from '@/shared/cad/parametric';
 import { CAD_PRESETS, type CadPreset } from '@/shared/cad/presets';
@@ -177,6 +178,21 @@ export default function IdePage() {
       setNotice('Code JSON exporté.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
+    }
+  };
+
+  const exportMesh = (format: 'stl' | 'obj' | 'gltf') => {
+    try {
+      const canonical = parseCadModel(model);
+      const stem = canonical.name.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-|-$/g, '') || 'modele-3d';
+      if (format === 'stl') download(toStl(canonical, exploded), `${stem}.stl`, 'model/stl');
+      if (format === 'obj') download(toObj(canonical, exploded), `${stem}.obj`, 'text/plain');
+      if (format === 'gltf') download(toGltf(canonical, exploded), `${stem}.gltf`, 'model/gltf+json');
+      setError(null);
+      setNotice(`Maillage ${format.toUpperCase()} exporté depuis le modèle affiché.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+      setNotice(null);
     }
   };
 
@@ -389,12 +405,43 @@ export default function IdePage() {
             <Button size="sm" variant="ghost" onClick={exportCode}>
               Exporter
             </Button>
+            <fieldset className="flex flex-wrap gap-1 border-0 p-0" aria-label="Exports de maillage 3D">
+              <Button size="sm" variant="ghost" onClick={() => exportMesh('stl')}>
+                Exporter STL
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => exportMesh('obj')}>
+                Exporter OBJ
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => exportMesh('gltf')}>
+                Exporter glTF
+              </Button>
+            </fieldset>
             <Button size="sm" variant="primary" onClick={run}>
               <Play size={16} aria-hidden="true" /> Exécuter
             </Button>
           </div>
         </div>
       </header>
+
+      {!openCad && (
+        <section
+          aria-labelledby="source-library-title"
+          className="border-line border-b bg-sunken/40 px-4 py-4 sm:px-6"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="source-library-title" className="font-semibold text-sm uppercase tracking-wide">
+                Bibliothèque de modeling par code
+              </h2>
+              <p className="mt-1 text-ink-muted text-xs">
+                Three.js pour la vue · OpenSCAD sûr pour le source · exports STL, OBJ et glTF.
+              </p>
+            </div>
+            <Badge tone="neutral">Sources locales</Badge>
+          </div>
+          <PresetGallery presets={CAD_PRESETS} activeId={activePreset} onSelect={loadPreset} />
+        </section>
+      )}
 
       {openCad && (
         <section

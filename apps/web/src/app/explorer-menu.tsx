@@ -1,8 +1,8 @@
 import { READY } from '@kinetix/lab-registry';
 import { MODULE_CATEGORIES } from '@kinetix/lab-registry/categories';
-import { Link } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import { NavigationMenu } from 'radix-ui';
+import { Link } from '@/navigation';
 
 /** Tous les ateliers disponibles, rangés par usage au lieu d'une longue rangée de liens. */
 export default function ExplorerMenu() {

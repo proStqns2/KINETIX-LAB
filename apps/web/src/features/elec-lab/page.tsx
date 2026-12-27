@@ -5,12 +5,13 @@ import {
   DEFAULT_CIRCUIT,
 } from '@kinetix/science-core/circuits';
 import { Badge, Button } from '@kinetix/ui';
-import { useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
+import { useSearch } from '@/navigation';
 import { complexValue, frequencyValue, scientific } from '@/shared/science/format';
 import { NumberField } from '@/shared/science/number-field';
 import { SvgPlot } from '@/shared/science/svg-plot';
 import { useProject } from '@/store/project';
+import { CircuitSchematic } from './schematic';
 
 function Result({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
@@ -85,6 +86,7 @@ export default function ElecLabPage() {
 
       <div className="grid flex-1 lg:grid-cols-[19rem_minmax(0,1fr)]">
         <aside
+          id="circuit-parameters"
           aria-label="Paramètres du circuit"
           className="border-line border-b p-4 lg:border-r lg:border-b-0"
         >
@@ -170,9 +172,10 @@ export default function ElecLabPage() {
             </p>
           )}
           {!result && !analysis.error && <p role="status">Calcul du circuit…</p>}
+          <CircuitSchematic key={spec.kind} spec={spec} />
           {result && (
             <>
-              <section aria-labelledby="circuit-results-title">
+              <section aria-labelledby="circuit-results-title" className="mt-6">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <h2 id="circuit-results-title" className="font-semibold text-xl">

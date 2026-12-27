@@ -9,7 +9,6 @@ import {
 import { Button } from '@kinetix/ui';
 import { useState } from 'react';
 import { download } from '@/lib/download';
-import './tp.css';
 
 export type ReportFormat = 'markdown' | 'json' | 'svg' | 'png' | 'latex' | 'print';
 

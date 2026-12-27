@@ -36,8 +36,9 @@ module.exports = {
     },
     {
       name: 'site-sans-serveur',
+      comment: 'Seule la route API Next.js fait le pont vers Express ; les composants restent isolés.',
       severity: 'error',
-      from: { path: '^(apps/web/src|packages)' },
+      from: { path: '^(apps/web/src/(?!pages/api/)|packages)' },
       to: { path: '^services' },
     },
   ],

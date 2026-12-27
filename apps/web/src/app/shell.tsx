@@ -1,5 +1,5 @@
-import { Outlet, useRouterState } from '@tanstack/react-router';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
+import { useRouterState } from '@/navigation';
 import { ScienceBar } from '@/shared/science/science-bar';
 import { Footer } from './footer';
 import { Header } from './header';
@@ -10,7 +10,7 @@ const Palette = lazy(() => import('./palette'));
 /** Les ateliers plein écran gèrent leur propre défilement et n'ont pas de pied de page. */
 const FULLSCREEN = ['/system-design/modeling-agents'];
 
-export function Shell() {
+export function Shell({ children }: { children: ReactNode }) {
   const [palette, setPalette] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
 
@@ -36,7 +36,7 @@ export function Shell() {
       <Header onSearch={() => setPalette(true)} />
       <ScienceBar />
       <main id="contenu" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none">
-        <Outlet />
+        {children}
       </main>
       {!FULLSCREEN.includes(path) && <Footer />}
       <NoticeArea />

@@ -5,6 +5,7 @@ import { AiHealth, ProjectDiagnosticResponse, SparkResponse, VersionInfo } from 
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
 import { type ApiConfig, readConfig } from '../src/config';
+import { request } from './request';
 
 const KEY = 'cle-de-test-jamais-exposee';
 const SPEC = {
@@ -40,19 +41,19 @@ function setup(
     },
   );
   const ask = async (prompt = 'un mécanisme inédit') => {
-    const res = await app.request('/api/ai/spark', { method: 'POST', body: JSON.stringify({ prompt }) });
+    const res = await request(app, '/api/ai/spark', { method: 'POST', body: JSON.stringify({ prompt }) });
     return { status: res.status, body: SparkResponse.parse(await res.json()) };
   };
   const askModeling = async (prompt = 'propose une exigence') => {
-    const res = await app.request('/api/ai/modeling', {
+    const res = await request(app, '/api/ai/modeling', {
       method: 'POST',
       body: JSON.stringify({ prompt, mode: 'sysml', mechanismId: 'bielle-manivelle' }),
     });
     return { status: res.status, body: ModelingAiResponse.parse(await res.json()) };
   };
-  const health = async () => AiHealth.parse(await (await app.request('/api/ai/health')).json());
+  const health = async () => AiHealth.parse(await (await request(app, '/api/ai/health')).json());
   const askDiagnostic = async (prompt = 'Relis ce diagnostic') => {
-    const res = await app.request('/api/diagnostic', {
+    const res = await request(app, '/api/diagnostic', {
       method: 'POST',
       body: JSON.stringify({ prompt, context: 'circuit: avertissement déterministe' }),
     });
@@ -64,31 +65,51 @@ function setup(
 describe('routes de base', () => {
   const app = createApp(readConfig({}));
   it('/api/version respecte son contrat', async () => {
-    const res = await app.request('/api/version');
+    const res = await request(app, '/api/version');
     expect(VersionInfo.safeParse(await res.json()).success).toBe(true);
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
   it('une route inconnue répond 404 en JSON, jamais en silence', async () => {
-    const res = await app.request('/api/nexiste-pas');
+    const res = await request(app, '/api/nexiste-pas');
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: 'not_found', path: '/api/nexiste-pas' });
   });
+  it('conserve les erreurs 400 d’un JSON malformé sur chaque contrat', async () => {
+    const spark = await request(app, '/api/ai/spark', { method: 'POST', body: '{bad' });
+    expect(spark.status).toBe(400);
+    expect(SparkResponse.parse(await spark.json())).toMatchObject({ ok: false, reason: 'invalid_request' });
+
+    const modeling = await request(app, '/api/ai/modeling', { method: 'POST', body: '{bad' });
+    expect(modeling.status).toBe(400);
+    expect(ModelingAiResponse.parse(await modeling.json())).toMatchObject({
+      ok: false,
+      reason: 'invalid_request',
+    });
+
+    const diagnostic = await request(app, '/api/diagnostic', { method: 'POST', body: '{bad' });
+    expect(diagnostic.status).toBe(400);
+    expect(await diagnostic.json()).toEqual({ error: 'invalid_request' });
+
+    const agent = await request(app, '/api/agents/mobilite/run', { method: 'POST', body: '{bad' });
+    expect(agent.status).toBe(400);
+    expect(await agent.json()).toEqual({ error: 'invalid_request', expected: { input: 'texte' } });
+  });
   it('/api/modules expose le catalogue public avec son contrat', async () => {
-    const res = await app.request('/api/modules');
+    const res = await request(app, '/api/modules');
     expect(res.status).toBe(200);
     const catalog = ModuleCatalogSchema.parse(await res.json());
     expect(catalog.modules).toEqual(MODULES);
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
   it('sans clé : état « non configuré » et 503 explicite', async () => {
-    expect((await (await app.request('/api/ai/health')).json()).state).toBe('not_configured');
-    const res = await app.request('/api/ai/spark', {
+    expect((await (await request(app, '/api/ai/health')).json()).state).toBe('not_configured');
+    const res = await request(app, '/api/ai/spark', {
       method: 'POST',
       body: JSON.stringify({ prompt: 'test' }),
     });
     expect(res.status).toBe(503);
     expect((await res.json()).reason).toBe('not_configured');
-    const modeling = await app.request('/api/ai/modeling', {
+    const modeling = await request(app, '/api/ai/modeling', {
       method: 'POST',
       body: JSON.stringify({ prompt: 'test', mode: 'sysml', mechanismId: 'bielle-manivelle' }),
     });
@@ -117,7 +138,7 @@ describe('appel Gemini', () => {
 
   it('transmet une image en contenu multimodal au fournisseur', async () => {
     const { app, calls } = setup(() => geminiReply(JSON.stringify(SPEC)));
-    const res = await app.request('/api/ai/spark/image', {
+    const res = await request(app, '/api/ai/spark/image', {
       method: 'POST',
       body: JSON.stringify({
         prompt: 'Analyse ce schéma de mécanisme',
@@ -134,7 +155,7 @@ describe('appel Gemini', () => {
 
   it('refuse un format d’image non pris en charge avant tout appel', async () => {
     const { app, calls } = setup(() => geminiReply(JSON.stringify(SPEC)));
-    const res = await app.request('/api/ai/spark/image', {
+    const res = await request(app, '/api/ai/spark/image', {
       method: 'POST',
       body: JSON.stringify({
         prompt: 'Analyse cette image',
@@ -207,7 +228,7 @@ describe('appel Gemini', () => {
 
   it('ne divulgue la clé dans aucune réponse', async () => {
     const { app, ask, health } = setup(() => new Response(KEY, { status: 401 }));
-    const outputs = [await ask(), await health(), await (await app.request('/api/version')).json()];
+    const outputs = [await ask(), await health(), await (await request(app, '/api/version')).json()];
     expect(JSON.stringify(outputs)).not.toContain(KEY);
   });
 });
@@ -215,7 +236,7 @@ describe('appel Gemini', () => {
 describe('diagnostic IA optionnel', () => {
   it('répond explicitement quand le fournisseur n’est pas configuré', async () => {
     const app = createApp(readConfig({}));
-    const response = await app.request('/api/diagnostic', {
+    const response = await request(app, '/api/diagnostic', {
       method: 'POST',
       body: JSON.stringify({ prompt: 'Relis ce diagnostic', context: 'local' }),
     });
@@ -302,7 +323,7 @@ describe('garde-fous', () => {
 describe('webhooks des agents', () => {
   const app = createApp(readConfig({}));
   const run = (id: string, body: unknown) =>
-    app.request(`/api/agents/${id}/run`, { method: 'POST', body: JSON.stringify(body) });
+    request(app, `/api/agents/${id}/run`, { method: 'POST', body: JSON.stringify(body) });
   it('exécute le workflow côté serveur', async () => {
     const res = await run('mobilite', { input: 'joint de cardan' });
     expect(res.status).toBe(200);

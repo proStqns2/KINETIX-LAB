@@ -1,7 +1,7 @@
 import { SOON } from '@kinetix/lab-registry';
-import { Link } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import { NavigationMenu } from 'radix-ui';
+import { Link } from '@/navigation';
 
 /** Liste de liens, et non un menu d'actions : `NavigationMenu` donne la bonne sémantique au clavier. */
 export default function SoonMenu() {

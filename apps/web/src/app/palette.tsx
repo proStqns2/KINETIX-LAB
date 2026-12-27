@@ -1,9 +1,9 @@
 import { LIBRARY } from '@kinetix/domain-kinematics';
 import { MODULES } from '@kinetix/lab-registry';
 import { Dialog } from '@kinetix/ui';
-import { useNavigate } from '@tanstack/react-router';
 import { Command, defaultFilter } from 'cmdk';
 import { useState } from 'react';
+import { useNavigate } from '@/navigation';
 import { useLab } from '@/store/lab';
 
 const ITEM =

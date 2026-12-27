@@ -93,7 +93,7 @@ export function applyProjectJointSet(state: MechanismState, joints: readonly Joi
   return { ...state, joints: joints.map((joint) => ({ ...joint })), scene, outputs: [] };
 }
 
-/** Wrapper réutilisable par SI-Spark, Cinématique et Liaisons. */
+/** Wrapper réutilisable par SI-Spark, les liaisons et les exports. */
 export function withProjectJoints(def: MechanismDef, joints: readonly Joint[] | undefined): MechanismDef {
   if (!joints) return def;
   return {

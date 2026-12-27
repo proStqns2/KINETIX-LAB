@@ -3,7 +3,7 @@ import { SOON } from '../../packages/lab-registry/src/index';
 import { expect, test } from './fixtures';
 
 const ATELIERS = ['/cad-3d', '/ide-3d', '/opencad', '/simlab'];
-const NEW_MODULES = ['/cinematique', '/liaisons', '/exports', '/settings', '/elec-lab', '/tp'];
+const NEW_MODULES = ['/liaisons', '/exports', '/settings', '/elec-lab', '/tp'];
 const LONG_PAGES = [...ATELIERS, ...NEW_MODULES];
 const PAGES = [
   '/',
@@ -79,9 +79,9 @@ test('le pied de page et /api/version annoncent le même commit', async ({ page,
 
 test('la navigation, la palette et le thème fonctionnent', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('banner').getByRole('link', { name: 'Cinématique', exact: true }).click();
-  await expect(page).toHaveURL('/cinematique');
-  await expect(page.locator('h1')).toHaveText('Cinématique · étude guidée');
+  await page.getByRole('banner').getByRole('link', { name: 'Work & Build', exact: true }).click();
+  await expect(page).toHaveURL('/workbench');
+  await expect(page.locator('h1')).toHaveText('Votre système, du spécifié au validé');
 
   await page.keyboard.press('Control+k');
   const paletteSearch = page.getByPlaceholder('Un module, un mécanisme…');
@@ -99,15 +99,25 @@ test('sur mobile, le menu mène à chaque module', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'Agents', exact: true }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Agents IA', exact: true }).click();
   await expect(page).toHaveURL('/agents');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('une adresse inconnue affiche une page dédiée', async ({ page }) => {
-  await page.goto('/nulle-part');
-  await expect(page.locator('h1')).toBeVisible();
-  await expect(page.getByRole('link', { name: /accueil/i }).first()).toBeVisible();
+test.describe('les routes inexistantes retournent une page dédiée', () => {
+  test.use({ expectedHttpErrors: ['/cinematique', '/nulle-part'] });
+
+  test('la route Cinématique est retirée', async ({ page }) => {
+    const response = await page.goto('/cinematique');
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('h1')).toBeVisible();
+  });
+
+  test('une adresse inconnue affiche une page dédiée', async ({ page }) => {
+    await page.goto('/nulle-part');
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByRole('link', { name: /accueil/i }).first()).toBeVisible();
+  });
 });
 
 test("l'exemple de « Comment ça marche » annonce les mêmes dimensions que le modèle", async ({ page }) => {
@@ -133,7 +143,7 @@ test("les liens de l'en-tête sont alignés", async ({ page }) => {
     const box = await header.getByRole(role, { name, exact: true }).boundingBox();
     return box ? box.y + box.height / 2 : 0;
   };
-  expect(Math.abs((await centre('À venir', 'button')) - (await centre('Agents', 'link')))).toBeLessThan(2);
+  expect(Math.abs((await centre('À venir', 'button')) - (await centre('Agents IA', 'link')))).toBeLessThan(2);
 });
 
 test("le schéma de l'accueil suit le thème Cathédrale", async ({ page }) => {

@@ -1,10 +1,10 @@
 import { type LabModule, MODULES, type ModuleCategory } from '@kinetix/lab-registry';
 import { MODULE_CATEGORIES } from '@kinetix/lab-registry/categories';
 import { Badge } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { fetchModules } from '@/lib/api';
+import { Link } from '@/navigation';
 
 interface CatalogState {
   modules: readonly LabModule[];
@@ -16,10 +16,19 @@ const LOCAL_CATALOG: CatalogState = { modules: MODULES, source: 'local' };
 
 const DISCIPLINES = [
   {
+    id: 'projet',
+    title: 'Parcours projet & IA',
+    description: 'Du projet partagé aux agents, aux simulations puis aux rapports.',
+    paths: ['/workbench', '/agents', '/simlab', '/tp', '/settings'],
+    openPath: '/workbench',
+    level: 'IA',
+    tpPath: '/tp',
+  },
+  {
     id: 'mecanique',
     title: 'Mécanique',
     description: 'ISO 3952, torseurs, mobilité et cinématique.',
-    paths: ['/spark', '/cinematique', '/liaisons'],
+    paths: ['/spark', '/liaisons'],
     openPath: '/spark',
     level: 'Sup',
     tpPath: '/tp?tp=tp01',
@@ -127,7 +136,7 @@ export function Modules() {
               Paillasses &amp; Laboratoires
             </h2>
             <p className="home-section-description">
-              Six disciplines, un niveau d’études et un TP prêt à lancer sur chaque carte.
+              Un parcours projet, six disciplines, un niveau d’études et un TP prêt à lancer.
             </p>
           </div>
           <Badge tone={catalog.source === 'api' ? 'ok' : 'neutral'}>

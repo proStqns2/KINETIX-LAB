@@ -10,10 +10,10 @@
   },
   "scripts": {
     "dev": "pnpm --filter @kinetix/web dev",
-    "build": "pnpm build:web && pnpm build:api",
+    "build": "pnpm build:web",
     "build:web": "pnpm --filter @kinetix/web build",
     "build:api": "node scripts/build-api.mjs",
-    "build:vercel": "pnpm build && node scripts/build-vercel.mjs",
+    "build:vercel": "pnpm build:web",
     "serve": "node scripts/serve.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "biome check .",

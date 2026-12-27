@@ -4,7 +4,6 @@ import { Badge, Button, Slider } from '@kinetix/ui';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type uPlot from 'uplot';
-import 'uplot/dist/uPlot.min.css';
 import { download } from '@/lib/download';
 import { formatValue } from '@/lib/format';
 import { useCourseSamples } from '@/shared/mechanism/use-course-samples';

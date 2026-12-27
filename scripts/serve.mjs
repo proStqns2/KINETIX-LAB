@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 const port = Number(process.env.PORT) || 4173;
 const next = fileURLToPath(new URL('../apps/web/node_modules/next/dist/bin/next', import.meta.url));
+const webDir = fileURLToPath(new URL('../apps/web', import.meta.url));
 const child = spawn(process.execPath, [next, 'start', '--hostname', '0.0.0.0', '--port', String(port)], {
+  cwd: webDir,
   stdio: 'inherit',
   env: process.env,
 });

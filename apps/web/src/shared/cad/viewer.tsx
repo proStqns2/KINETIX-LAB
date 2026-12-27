@@ -1,6 +1,7 @@
 import { ContactShadows, Grid, OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
+import { BufferAttribute, BufferGeometry } from 'three';
 import type { CadModel, CadPart, Vec3 } from './model';
 import { renderFrame } from './render-frame';
 
@@ -81,6 +82,17 @@ const STUDIOS: Record<
   },
 };
 
+/** Géométrie d’un solide CSG : le maillage vient du noyau, pas d’une primitive Three.js. */
+function solidGeometry(part: CadPart): BufferGeometry | null {
+  if (!part.mesh) return null;
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(Float32Array.from(part.mesh.positions), 3));
+  geometry.setIndex(new BufferAttribute(Uint32Array.from(part.mesh.indices), 1));
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 function PartMesh({
   part,
   selected,
@@ -98,6 +110,8 @@ function PartMesh({
 }) {
   const offset: [number, number, number] = exploded ? [part.explode || index * 0.75, 0, 0] : [0, 0, 0];
   const dimensions = part.dimensions;
+  const solid = useMemo(() => solidGeometry(part), [part]);
+  useEffect(() => () => solid?.dispose(), [solid]);
   return (
     // Les pièces restent sélectionnables au clavier depuis la bibliothèque de la CAO.
     // biome-ignore lint/a11y/noStaticElementInteractions: interaction dans le canvas Three.js
@@ -105,6 +119,7 @@ function PartMesh({
       position={[part.position[0] + offset[0], part.position[1] + offset[1], part.position[2] + offset[2]]}
       rotation={part.rotation}
       scale={part.scale}
+      {...(solid ? { geometry: solid } : {})}
       castShadow
       receiveShadow
       onClick={(event) => {
@@ -112,15 +127,15 @@ function PartMesh({
         onSelect(part.id);
       }}
     >
-      {part.kind === 'box' && (
+      {!solid && part.kind === 'box' && (
         <boxGeometry args={[dimensions?.width ?? 1, dimensions?.height ?? 1, dimensions?.depth ?? 1]} />
       )}
-      {part.kind === 'cylinder' && (
+      {!solid && part.kind === 'cylinder' && (
         <cylinderGeometry
           args={[dimensions?.radius ?? 0.5, dimensions?.radius ?? 0.5, dimensions?.height ?? 1, 32]}
         />
       )}
-      {part.kind === 'sphere' && <sphereGeometry args={[dimensions?.radius ?? 0.5, 32, 16]} />}
+      {!solid && part.kind === 'sphere' && <sphereGeometry args={[dimensions?.radius ?? 0.5, 32, 16]} />}
       <meshStandardMaterial
         color={part.color}
         roughness={part.roughness ?? 0.32}

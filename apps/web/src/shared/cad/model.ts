@@ -1,7 +1,9 @@
 import * as z from 'zod/mini';
 import { DEFAULT_MATERIAL_ID, materialPreset } from './materials';
 
-export type PrimitiveKind = 'box' | 'cylinder' | 'sphere';
+export type PrimitiveKind = 'box' | 'cylinder' | 'sphere' | 'mesh';
+/** Primitives créables à la main ; « mesh » vient uniquement du noyau CSG. */
+export type EditablePrimitiveKind = Exclude<PrimitiveKind, 'mesh'>;
 export type Vec3 = [number, number, number];
 
 const vector = z.tuple([z.number(), z.number(), z.number()]);
@@ -15,16 +17,24 @@ export const CadDimensionsSchema = z.object({
   radius: z.number().check(z.positive()),
 });
 
+/** Maillage réel produit par le noyau CSG (positions xyz + indices de triangles). */
+export const CadMeshSchema = z.object({
+  positions: z.array(z.number()).check(z.maxLength(1_200_000)),
+  indices: z.array(z.number()).check(z.maxLength(360_000)),
+});
+
 export const CadPartSchema = z.object({
   id: identifier,
   name: z.string().check(z.trim(), z.minLength(1), z.maxLength(60)),
-  kind: z.enum(['box', 'cylinder', 'sphere']),
+  kind: z.enum(['box', 'cylinder', 'sphere', 'mesh']),
   position: vector,
   rotation: vector,
   scale: vector,
   color,
   /** Propriétés optionnelles pour lire aussi les modèles CAO antérieurs. */
   dimensions: z.optional(CadDimensionsSchema),
+  /** Obligatoire pour `kind: 'mesh'` : géométrie évaluée par le noyau CSG. */
+  mesh: z.optional(CadMeshSchema),
   materialId: z.optional(z.string().check(z.minLength(1), z.maxLength(60))),
   densityKgM3: z.optional(z.number().check(z.positive())),
   /** Paramètres PBR optionnels pour conserver la compatibilité des modèles existants. */
@@ -87,15 +97,15 @@ export function modelCode(model: CadModel): string {
   return JSON.stringify(model, null, 2);
 }
 
-export function createPart(kind: PrimitiveKind, parts: readonly CadPart[]): CadPart {
+export function createPart(kind: EditablePrimitiveKind, parts: readonly CadPart[]): CadPart {
   const number = parts.length + 1;
   const id = `piece-${number}-${Date.now().toString(36)}`;
-  const labels: Record<PrimitiveKind, string> = {
+  const labels: Record<EditablePrimitiveKind, string> = {
     box: 'Cube',
     cylinder: 'Cylindre',
     sphere: 'Sphère',
   };
-  const colors: Record<PrimitiveKind, string> = {
+  const colors: Record<EditablePrimitiveKind, string> = {
     box: '#38bdf8',
     cylinder: '#f59e0b',
     sphere: '#a78bfa',
@@ -124,9 +134,9 @@ export function modelStats(model: CadModel): { parts: number; vertices: number }
   return {
     parts: model.parts.length,
     // Nombre de positions Three.js : BoxGeometry(1), CylinderGeometry(32), SphereGeometry(32, 16).
-    vertices: model.parts.reduce(
-      (total, item) => total + (item.kind === 'sphere' ? 561 : item.kind === 'cylinder' ? 196 : 24),
-      0,
-    ),
+    vertices: model.parts.reduce((total, item) => {
+      if (item.mesh) return total + item.mesh.positions.length / 3;
+      return total + (item.kind === 'sphere' ? 561 : item.kind === 'cylinder' ? 196 : 24);
+    }, 0),
   };
 }

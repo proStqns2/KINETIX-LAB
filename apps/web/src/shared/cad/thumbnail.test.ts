@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CAD_PRESETS } from './presets';
-import { parseScadModel } from './scad';
+import { buildScadModel, parseScadModel } from './scad';
 import { projectModelThumbnail } from './thumbnail';
 
 describe('miniatures de la galerie CAD', () => {
   it.each(CAD_PRESETS.map((preset) => [preset.id, preset] as const))(
     '%s produit des triangles projetés dans le cadre',
-    (_id, preset) => {
-      const triangles = projectModelThumbnail(parseScadModel(preset.source));
+    async (_id, preset) => {
+      const triangles = projectModelThumbnail(await buildScadModel(preset.source));
       expect(triangles.length).toBeGreaterThan(0);
       for (const triangle of triangles) {
         expect(triangle.points.split(' ').length).toBe(3);

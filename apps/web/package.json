@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "dev": "node ../../scripts/copy-kernel-wasm.mjs && next dev --webpack",
+    "build": "node ../../scripts/copy-kernel-wasm.mjs && next build --webpack",
     "start": "next start --hostname 0.0.0.0"
   },
   "dependencies": {
@@ -29,6 +29,7 @@
     "elkjs": "0.11.0",
     "immer": "11.2.26",
     "lucide-react": "1.96.0",
+    "manifold-3d": "4.0.0",
     "monaco-editor": "0.58.0",
     "next": "16.5.3",
     "radix-ui": "1.9.1",

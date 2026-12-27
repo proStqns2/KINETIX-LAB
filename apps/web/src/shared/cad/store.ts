@@ -6,7 +6,7 @@ import {
   CadPartSchema,
   createPart,
   DEFAULT_MODEL,
-  type PrimitiveKind,
+  type EditablePrimitiveKind,
   parseCadModel,
 } from './model';
 
@@ -16,7 +16,7 @@ interface CadState {
   setModel: (model: CadModel) => void;
   select: (id: string | null) => void;
   updatePart: (id: string, patch: Partial<CadPart>) => void;
-  addPart: (kind: PrimitiveKind) => string;
+  addPart: (kind: EditablePrimitiveKind) => string;
   duplicatePart: (id: string) => string | null;
   removePart: (id: string) => void;
   reset: () => void;
@@ -59,7 +59,11 @@ export const useCad = create<CadState>()(
         const source = get().model.parts.find((item) => item.id === id);
         if (!source) return null;
         assertCapacity(get().model.parts);
-        const copy = createPart(source.kind, get().model.parts);
+        const copy =
+          source.kind === 'mesh' || source.mesh
+            ? // Un solide CSG ne peut pas être recréé à partir d’une primitive : on copie son maillage.
+              { ...source, id: `piece-${get().model.parts.length + 1}-${Date.now().toString(36)}` }
+            : createPart(source.kind, get().model.parts);
         const duplicate: CadPart = {
           ...copy,
           name: `${source.name} copie`.slice(0, 60),

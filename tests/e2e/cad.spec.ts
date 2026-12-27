@@ -54,6 +54,31 @@ test('OpenCAD charge les presets mécanique et leurs sources documentées', asyn
   );
 });
 
+test('OpenCAD évalue les booléens CSG et affiche un vrai solide percé', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/opencad');
+  await page.locator('[data-preset-id="machined-plate-csg"]').click();
+  await expect(page.getByText(/Plaque usinée \(CSG\) exécuté : 1 pièces validées/)).toBeVisible();
+  await expect(page.locator('#preview-title').locator('..')).toContainText('Modèle OpenSCAD · 1 pièces');
+  const solid = await page.evaluate(() => {
+    const saved = localStorage.getItem('kinetix-cad-model');
+    const model = saved ? JSON.parse(saved).state.model : null;
+    const part = model?.parts?.[0];
+    return part
+      ? {
+          kind: part.kind,
+          vertices: part.mesh?.positions.length ?? 0,
+          indices: part.mesh?.indices.length ?? 0,
+        }
+      : null;
+  });
+  // Le noyau renvoie un maillage étanche, pas une primitive : 4 perçages + 1 poche produisent
+  // beaucoup plus de sommets qu’un cube ou un cylindre Three.js.
+  expect(solid?.kind).toBe('mesh');
+  expect(solid?.vertices ?? 0).toBeGreaterThan(1200);
+  expect(solid?.indices ?? 0).toBeGreaterThan(600);
+});
+
 test('OpenCAD recharge le modèle du projet sans réexécuter le premier exemple', async ({ page }) => {
   await page.goto('/opencad');
   await page.locator('[data-preset-id="engineering-bracket"]').click();

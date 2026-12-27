@@ -8,7 +8,7 @@ import { toGltf, toObj, toStl } from '@/shared/cad/geometry';
 import { DEFAULT_MODEL, modelCode, modelStats, parseCadModel } from '@/shared/cad/model';
 import { type BracketParameters, bracketSource, DEFAULT_BRACKET_PARAMETERS } from '@/shared/cad/parametric';
 import { CAD_PRESETS, type CadPreset } from '@/shared/cad/presets';
-import { parseScadModel } from '@/shared/cad/scad';
+import { buildScadModel } from '@/shared/cad/scad';
 import { OPENSCAD_EXAMPLE, OPENSCAD_REFERENCE } from '@/shared/cad/scad-examples';
 import { useCad } from '@/shared/cad/store';
 import { CadViewport } from '@/shared/cad/viewport';
@@ -42,8 +42,9 @@ function useDesktopWorkspace() {
   return desktop;
 }
 
-const parseSource = (source: string, language: EditorLanguage) =>
-  language === 'scad' ? parseScadModel(source) : parseCadModel(JSON.parse(source));
+/** Les scripts à booléens passent par le noyau CSG (WASM), d’où l’API asynchrone. */
+const parseSource = async (source: string, language: EditorLanguage) =>
+  language === 'scad' ? buildScadModel(source) : parseCadModel(JSON.parse(source));
 
 export default function IdePage() {
   const openCad = useRouterState({ select: (state) => state.location.pathname === '/opencad' });
@@ -66,6 +67,7 @@ export default function IdePage() {
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const [bracketParameters, setBracketParameters] = useState<BracketParameters>(DEFAULT_BRACKET_PARAMETERS);
   const [runKey, setRunKey] = useState(0);
+  const [busy, setBusy] = useState(false);
   const [viewResetKey, setViewResetKey] = useState(0);
   const sourceFile = useRef<HTMLInputElement>(null);
   const reducedMotion = useReducedMotion();
@@ -74,9 +76,10 @@ export default function IdePage() {
 
   const parse = () => parseSource(code, language);
 
-  const run = () => {
+  const run = async () => {
+    setBusy(language === 'scad' && /\b(difference|intersection|hull)\b/.test(code));
     try {
-      const parsed = parse();
+      const parsed = await parse();
       setModel(parsed);
       setRunKey((value) => value + 1);
       setError(null);
@@ -85,6 +88,8 @@ export default function IdePage() {
       const message = cause instanceof Error ? cause.message : String(cause);
       setError(message);
       setNotice(null);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -96,7 +101,7 @@ export default function IdePage() {
     setCodes((current) => ({ ...current, [nextLanguage]: source }));
     setLanguage(nextLanguage);
     try {
-      const parsed = parseSource(source, nextLanguage);
+      const parsed = await parseSource(source, nextLanguage);
       setModel(parsed);
       setRunKey((value) => value + 1);
       setActivePreset(null);
@@ -113,12 +118,12 @@ export default function IdePage() {
     }
   };
 
-  const loadPreset = (preset: CadPreset) => {
+  const loadPreset = async (preset: CadPreset) => {
     setLanguage('scad');
     setCodes((current) => ({ ...current, scad: preset.source }));
     setActivePreset(preset.id);
     try {
-      const parsed = parseScadModel(preset.source);
+      const parsed = await buildScadModel(preset.source);
       setModel(parsed);
       setRunKey((value) => value + 1);
       setError(null);
@@ -130,10 +135,10 @@ export default function IdePage() {
     }
   };
 
-  const applyBracket = () => {
+  const applyBracket = async () => {
     try {
       const source = bracketSource(bracketParameters);
-      const parsed = parseScadModel(source);
+      const parsed = await buildScadModel(source);
       setLanguage('scad');
       setCodes((current) => ({ ...current, scad: source }));
       setModel(parsed);
@@ -165,9 +170,9 @@ export default function IdePage() {
     }
   };
 
-  const exportCode = () => {
+  const exportCode = async () => {
     try {
-      parse();
+      await parse();
       if (language === 'scad') {
         download(code, 'modele-3d.scad', 'text/plain');
         setNotice('Script OpenSCAD exporté.');
@@ -205,15 +210,22 @@ export default function IdePage() {
 
   useEffect(() => {
     if (!openCad || !runExampleOnMount) return;
-    try {
-      const parsed = parseScadModel(OPENSCAD_EXAMPLE);
-      setModel(parsed);
-      setRunKey((value) => value + 1);
-      setError(null);
-      setNotice(`Source OpenCAD exécuté : ${parsed.parts.length} pièces validées et affichées.`);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
-    }
+    let cancelled = false;
+    buildScadModel(OPENSCAD_EXAMPLE)
+      .then((parsedModel) => {
+        if (cancelled) return;
+        setModel(parsedModel);
+        setRunKey((value) => value + 1);
+        setError(null);
+        setNotice(`Source OpenCAD exécuté : ${parsedModel.parts.length} pièces validées et affichées.`);
+      })
+      .catch((cause: unknown) => {
+        if (cancelled) return;
+        setError(cause instanceof Error ? cause.message : String(cause));
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [openCad, runExampleOnMount, setModel]);
 
   const editorSection = (
@@ -259,7 +271,9 @@ export default function IdePage() {
           </p>
         ) : (
           <p className="text-ink-muted text-sm">
-            {notice ?? 'Le code n’est pas exécuté tant que vous cliquez sur Exécuter.'}
+            {busy
+              ? 'Noyau de solides : évaluation des opérations booléennes…'
+              : (notice ?? 'Le code n’est pas exécuté tant que vous cliquez sur Exécuter.')}
           </p>
         )}
         {language === 'scad' && (

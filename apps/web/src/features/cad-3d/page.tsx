@@ -6,13 +6,13 @@ import { download } from '@/lib/download';
 import { Link, useNavigate, useSearch } from '@/navigation';
 import { computeCadMetrics, toGltf, toObj, toStl } from '@/shared/cad/geometry';
 import { cadModelFromSearch } from '@/shared/cad/mechanism';
-import { type CadPart, modelCode, type PrimitiveKind, parseCadModel } from '@/shared/cad/model';
+import { type CadPart, type EditablePrimitiveKind, modelCode, parseCadModel } from '@/shared/cad/model';
 import { useCad } from '@/shared/cad/store';
 import { CadViewport } from '@/shared/cad/viewport';
 import { useReducedMotion } from '@/shared/use-reduced-motion';
 import { PartInspector } from './part-inspector';
 
-const KINDS: readonly { kind: PrimitiveKind; label: string }[] = [
+const KINDS: readonly { kind: EditablePrimitiveKind; label: string }[] = [
   { kind: 'box', label: 'Cube' },
   { kind: 'cylinder', label: 'Cylindre' },
   { kind: 'sphere', label: 'Sphère' },

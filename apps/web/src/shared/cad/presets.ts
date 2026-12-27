@@ -1,6 +1,7 @@
 /**
  * Presets OpenCAD exécutables avec le parseur sûr KINETIX LAB.
- * Les adaptations ne simulent pas les opérations CSG ou les fichiers importés.
+ * Les opérations difference / intersection / hull sont évaluées par le noyau de solides CSG ;
+ * les fichiers importés restent refusés.
  */
 export const CAD_PRESETS = [
   {
@@ -54,6 +55,28 @@ color("orange") {
   translate([0, 15, 0]) rotate([90, 0, 0]) cylinder(h = 2, r = 10, center = true);
   translate([0, 25, 0]) rotate([90, 0, 0]) cylinder(h = 2, r = 10, center = true);
   translate([0, 35, 0]) rotate([90, 0, 0]) cylinder(h = 2, r = 10, center = true);
+}`,
+  },
+  {
+    id: 'machined-plate-csg',
+    name: 'Plaque usinée (CSG)',
+    description:
+      'Vraie soustraction de solides : quatre perçages traversants et une poche fraisée dans une plaque.',
+    license: 'Original KINETIX LAB · noyau manifold-3d (Apache-2.0)',
+    note: 'Volume réel du solide percé : ce n’est pas une validation d’usinage.',
+    source: `// difference() est évaluée par le noyau CSG : le volume est celui du solide réel.
+difference() {
+  union() {
+    color([0.55, 0.62, 0.70]) cube([90, 60, 10], center = true);
+    translate([0, 0, 14]) color([0.40, 0.55, 0.72]) cube([90, 10, 18], center = true);
+  }
+  // Quatre perçages Ø9 traversant la plaque.
+  translate([-32, -18, 0]) cylinder(h = 60, r = 4.5, center = true);
+  translate([32, -18, 0]) cylinder(h = 60, r = 4.5, center = true);
+  translate([-32, 18, 0]) cylinder(h = 60, r = 4.5, center = true);
+  translate([32, 18, 0]) cylinder(h = 60, r = 4.5, center = true);
+  // Poche centrale de 50 × 26 × 6.
+  translate([0, 0, 3]) cube([50, 26, 6], center = true);
 }`,
   },
 ] as const;

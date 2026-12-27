@@ -1,7 +1,27 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { CadModel } from '@/shared/cad/model';
 import type { CadPreset } from '@/shared/cad/presets';
-import { parseScadModel } from '@/shared/cad/scad';
+import { buildScadModel } from '@/shared/cad/scad';
 import { projectModelThumbnail } from '@/shared/cad/thumbnail';
+
+/** Les presets à booléens passent par le noyau CSG : le modèle arrive après chargement. */
+function usePresetModel(source: string): CadModel | null {
+  const [model, setModel] = useState<CadModel | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    buildScadModel(source)
+      .then((value) => {
+        if (!cancelled) setModel(value);
+      })
+      .catch(() => {
+        if (!cancelled) setModel(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [source]);
+  return model;
+}
 
 interface PresetGalleryProps {
   presets: readonly CadPreset[];
@@ -18,8 +38,8 @@ function PresetCard({
   active: boolean;
   onSelect: () => void;
 }) {
-  const model = useMemo(() => parseScadModel(preset.source), [preset.source]);
-  const thumbnail = useMemo(() => projectModelThumbnail(model), [model]);
+  const model = usePresetModel(preset.source);
+  const thumbnail = useMemo(() => (model ? projectModelThumbnail(model) : []), [model]);
 
   return (
     <button
@@ -62,7 +82,7 @@ function PresetCard({
           ))}
         </svg>
         <span className="absolute top-2 right-2 rounded-sm border border-white/15 bg-[#0b1220]/85 px-2 py-1 font-medium text-[11px] text-[#e9edf5] backdrop-blur">
-          {model.parts.length} pièces
+          {model ? `${model.parts.length} pièces` : 'calcul…'}
         </span>
       </span>
       <span className="block p-3">

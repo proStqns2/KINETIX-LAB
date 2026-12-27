@@ -17,5 +17,8 @@ test-results/
 playwright-report/
 .lighthouseci/
 
+# WASM du noyau CSG, copié au build par scripts/copy-kernel-wasm.mjs
+apps/web/public/manifold.wasm
+
 # Droits non confirmés, voir docs/credits.md
 apps/web/src/media/home-background.webp

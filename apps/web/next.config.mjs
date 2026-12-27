@@ -20,8 +20,14 @@ export default {
     '@kinetix/ui',
     '@kinetix/viz',
   ],
-  webpack(config, { webpack }) {
+  webpack(config, { webpack, isServer }) {
     config.resolve.alias['@'] = src;
+    // Le noyau CSG (manifold-3d) importe « node:module » uniquement sur la branche Node ;
+    // côté navigateur le WASM est chargé depuis public/manifold.wasm.
+    if (!isServer) {
+      config.resolve.alias['node:module'] = false;
+      config.plugins.push(new webpack.IgnorePlugin({ resourceRegExp: /^node:module$/ }));
+    }
     config.plugins.push(new webpack.DefinePlugin({ __BUILD_INFO__: JSON.stringify(buildInfo()) }));
     return config;
   },

@@ -1,5 +1,4 @@
 import { lazy, Suspense } from 'react';
-import './home.css';
 import { Hero } from './hero';
 
 const AiLab = lazy(() => import('./ai-lab'));

@@ -15,13 +15,13 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
       aria-label={label}
       value={value}
       onValueChange={(v) => v && onChange(v as T)}
-      className="inline-flex rounded-md border border-line bg-sunken p-0.5"
+      className="inline-flex rounded-lg border border-line-strong bg-sunken p-1 shadow-sm"
     >
       {options.map((o) => (
         <ToggleGroup.Item
           key={o.value}
           value={o.value}
-          className="h-8 rounded-sm px-3 text-ink-muted text-sm hover:text-ink data-[state=on]:bg-elevated data-[state=on]:font-medium data-[state=on]:text-ink"
+          className="h-8 rounded-md px-3.5 text-ink-muted text-sm transition-all hover:bg-elevated hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[state=on]:bg-elevated data-[state=on]:font-semibold data-[state=on]:text-ink data-[state=on]:shadow-sm"
         >
           {o.label}
         </ToggleGroup.Item>

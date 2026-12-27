@@ -1,8 +1,8 @@
 import { READY } from '@kinetix/lab-registry';
 import { MODULE_CATEGORIES } from '@kinetix/lab-registry/categories';
-import { Link } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import { NavigationMenu } from 'radix-ui';
+import { Link } from '@/navigation';
 
 /** Tous les ateliers disponibles, rangés par usage au lieu d'une longue rangée de liens. */
 export default function ExplorerMenu() {
@@ -18,7 +18,7 @@ export default function ExplorerMenu() {
             Explorer
             <ChevronDown size={14} aria-hidden="true" />
           </NavigationMenu.Trigger>
-          <NavigationMenu.Content className="absolute top-full left-0 z-popover max-h-[70vh] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-line bg-surface p-3 text-ink shadow-2xl">
+          <NavigationMenu.Content className="absolute top-full left-0 z-popover max-h-[70vh] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface p-3 pb-4 text-ink shadow-2xl">
             {MODULE_CATEGORIES.map((group) => {
               const modules = READY.filter((module) => module.category === group.id);
               if (modules.length === 0) return null;

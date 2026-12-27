@@ -10,10 +10,10 @@
   },
   "scripts": {
     "dev": "pnpm --filter @kinetix/web dev",
-    "build": "pnpm build:web && pnpm build:api",
+    "build": "pnpm build:web",
     "build:web": "pnpm --filter @kinetix/web build",
     "build:api": "node scripts/build-api.mjs",
-    "build:vercel": "pnpm build && node scripts/build-vercel.mjs",
+    "build:vercel": "pnpm build:web",
     "serve": "node scripts/serve.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "biome check .",
@@ -24,6 +24,11 @@
     "check:budgets": "node scripts/check-budgets.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm check:boundaries && pnpm test && pnpm build && pnpm check:budgets && pnpm check:secrets"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

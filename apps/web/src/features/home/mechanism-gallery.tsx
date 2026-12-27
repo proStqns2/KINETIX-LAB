@@ -1,8 +1,8 @@
 import { defaultParams, LIBRARY, type MechanismDef } from '@kinetix/domain-kinematics';
 import { Badge, Button } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { ArrowRight, Box, MoveHorizontal } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Link } from '@/navigation';
 import { MechanismStage } from '@/shared/mechanism/stage';
 import { useMobility } from '@/shared/mechanism/use-model';
 import { useLab } from '@/store/lab';

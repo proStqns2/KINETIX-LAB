@@ -1,0 +1,13 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "addin",
+  "id": "a7d05651-30dd-4725-b0dc-7618b943d627",
+  "author": "KINETIX LAB",
+  "description": {
+    "": "Prototype local en lecture seule pour un futur pont KINETIX/Fusion 360. Non validé sans Fusion 360."
+  },
+  "version": "0.1.0",
+  "runOnStartup": false,
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

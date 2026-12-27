@@ -19,6 +19,12 @@ export const labelBox = (at: P2, offset: P2, text: string): Box => {
   return { x: at[0] + offset[0] - w / 2, y: at[1] + offset[1] - h / 2, w, h };
 };
 
+/** Les étiquettes ont un contour de 4 px : le placement doit éviter cette zone peinte aussi. */
+const paintedLabelBox = (at: P2, offset: P2, text: string): Box => {
+  const box = labelBox(at, offset, text);
+  return { x: box.x - 4, y: box.y - 4, w: box.w + 8, h: box.h + 8 };
+};
+
 /** Décalage à la fraction `t` (0 à 1) du mouvement, interpolé entre deux poses. */
 export function offsetAt(track: P2[], t: number): P2 {
   const position = Math.min(1, Math.max(0, t)) * (track.length - 1);
@@ -47,12 +53,12 @@ function analyse(state: MechanismState, view: View): Pose {
       symbols.push({ x: box.x - 3, y: box.y - 3, w: box.w + 6, h: box.h + 6 });
       anchors.set(e.joint, view.project(e.at));
     }
-    if (e.kind === 'bar') bars.push(...segments(e, view));
+    if (e.kind === 'bar' || e.kind === 'outline') bars.push(...segments(e, view));
   }
   return { anchors, symbols, bars };
 }
 
-function segments(e: Extract<SceneElement, { kind: 'bar' }>, view: View): [P2, P2][] {
+function segments(e: Extract<SceneElement, { kind: 'bar' | 'outline' }>, view: View): [P2, P2][] {
   const px = e.points.map(view.project);
   const last = px.at(-1);
   const first = px[0];
@@ -80,7 +86,7 @@ export function lengthInside(box: Box, a: P2, b: P2): number {
 }
 
 const DIRECTIONS = Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8 - Math.PI / 2);
-const DISTANCES = [10, 22, 40];
+const DISTANCES = [10, 22, 40, 64];
 
 /** Positions candidates autour d'un symbole, et le coût propre à leur éloignement. */
 function candidates(text: string): { offset: P2; base: number }[] {
@@ -132,7 +138,7 @@ type Option = { offset: P2; base: number };
 function sceneCost(pose: Pose, view: View, spec: LabelSpec, offset: P2): number {
   const at = pose.anchors.get(spec.joint);
   if (!at) return 0;
-  const box = labelBox(at, offset, spec.text);
+  const box = paintedLabelBox(at, offset, spec.text);
   const halo = { x: box.x - 2, y: box.y - 2, w: box.w + 4, h: box.h + 4 };
   let cost = 0;
   for (const symbol of pose.symbols) cost += overlapArea(box, symbol);
@@ -152,13 +158,14 @@ function labelCost(
 ) {
   const at = pose.anchors.get(spec.joint);
   if (!at) return 0;
-  const box = labelBox(at, offset, spec.text);
+  const box = paintedLabelBox(at, offset, spec.text);
   const halo = { x: box.x - 5, y: box.y - 5, w: box.w + 10, h: box.h + 10 };
   let cost = 0;
   for (const other of others) {
     const otherAt = pose.anchors.get(other.joint);
     const track = tracks[other.joint];
-    if (otherAt && track) cost += 8 * overlapArea(halo, labelBox(otherAt, track[index] as P2, other.text));
+    if (otherAt && track)
+      cost += 8 * overlapArea(halo, paintedLabelBox(otherAt, track[index] as P2, other.text));
   }
   return cost;
 }

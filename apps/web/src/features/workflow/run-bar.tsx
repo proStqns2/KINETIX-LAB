@@ -1,9 +1,9 @@
 import type { WorkflowRun } from '@kinetix/agents-core';
 import { Button } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { Play } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { formatMs } from '@/lib/format';
+import { Link } from '@/navigation';
 
 interface RunBarProps {
   busy: boolean;

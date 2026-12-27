@@ -190,7 +190,9 @@ test('NewFlow importe une structure compatible sans conserver les secrets', asyn
     mimeType: 'application/json',
     buffer: Buffer.from('pas du json'),
   });
-  await expect(page.getByRole('alert')).toContainText('JSON valide');
+  await expect(page.locator('section[aria-labelledby="newflow-import"]').getByRole('alert')).toContainText(
+    'JSON valide',
+  );
 
   await input.setInputFiles({
     name: 'compatible.json',

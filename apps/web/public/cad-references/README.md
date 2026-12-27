@@ -1,6 +1,8 @@
 # Références CAO — provenance et licences
 
-Ces fichiers sont des références ciblées pour KINETIX LAB. Ils ne sont pas exécutés par le navigateur.
+Ces fichiers sont des références ciblées pour KINETIX LAB. Les exemples OpenSCAD, Python et Blender
+originaux restent des références : seuls les presets originaux de `shared/cad/presets.ts` sont exécutés
+par le parser sûr KINETIX LAB, sans runtime Python, OpenSCAD complet ou Blender.
 
 ## OpenSCAD
 
@@ -21,6 +23,17 @@ Ces fichiers sont des références ciblées pour KINETIX LAB. Ils ne sont pas ex
 - Source : https://github.com/blender/blender
 - Licence : [GNU GPL](blender-COPYING.txt)
 - Usage : aucune source Blender n’est copiée. Le viewport KINETIX LAB utilise Three.js et des matériaux PBR/vues caméra originaux, inspirés des concepts de rendu temps réel.
+
+## Bibliothèque OpenSCAD
+
+- Fichier local : `threads-scad.scad` (v2.2.0), licence [CC0 1.0](threads-scad-LICENSE.txt).
+- Source : https://github.com/rcolyer/threads-scad/blob/master/threads.scad
+- Usage : référence extraite de `https://openscad.org/libraries.html`. Le preset `threads-scad-rod`
+  est une adaptation visuelle originale, pas l'exécution de ce fichier complet. Il ne valide pas les
+  tolérances d'usinage. Le parser KINETIX LAB ne prend pas en charge les modules, boucles ou fonctions
+  nécessaires à `threads.scad`.
+- Autres bibliothèques auditées mais non copiées : BOSL2 (BSD-2-Clause), Round Anything, YAPP_Box et
+  Pathbuilder (MIT). Leurs licences et dépendances doivent être vérifiées avant toute extraction.
 
 ## Sécurité
 

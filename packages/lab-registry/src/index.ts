@@ -36,10 +36,42 @@ const soon = (
 const SPARK = '/spark';
 const CANVAS = '/system-design/modeling-agents';
 
-/** Source unique de la navigation, de la palette Ctrl+K et des pages « bientôt ». */
+/**
+ * Source unique de la navigation, de la palette Ctrl+K et des pages « bientôt ».
+ * L'ordre du catalogue suit le parcours projet demandé dans l'interface.
+ */
 export const MODULES: readonly LabModule[] = [
+  ready(
+    '/workbench',
+    'Work & Build',
+    'Un KinetixProject partagé : spécifier, modéliser, construire, asservir et valider.',
+    'M0',
+    'conception',
+  ),
+  ready('/agents', 'Agents IA', 'Cinq agents à interroger, évaluer et appeler par webhook.'),
+  ready(
+    '/simlab',
+    'Simulations',
+    'Console de mécanique et atelier Automatique / SLCI avec correcteurs et RK4.',
+    'M3',
+    'simulation',
+  ),
+  ready(
+    '/elec-lab',
+    'Circuit Lab',
+    'Circuits RLC, filtres, Thévenin/Norton, résonance et bilans de puissance.',
+    'M3',
+    'simulation',
+  ),
+  ready('/tp', 'TP & Rapports', 'TP01–TP04, mesures, erreurs relatives, QCM et rapports A4.', 'M2', 'outils'),
+  ready('/settings', 'Réglages', 'Vos préférences, réunies sur une page.', 'M1'),
+  ready(
+    '/design',
+    'Design & mouvement',
+    'Boutons, cartes, chargements et animations du laboratoire, démontrés en direct.',
+    'M1',
+  ),
   ready(SPARK, 'SI-Spark', "D'une phrase au schéma cinématique, avec m et h calculés.", 'M0', 'calcul'),
-  ready('/agents', 'Agents', 'Cinq agents à interroger, évaluer et appeler par webhook.'),
   ready(
     CANVAS,
     'Modélisation par agents',
@@ -47,20 +79,13 @@ export const MODULES: readonly LabModule[] = [
     'M0',
     'conception',
   ),
-  ready('/status', 'État du service', "Version déployée et état réel de l'IA serveur."),
+  ready('/status', 'État du service', 'Version déployée et état réel de l’IA serveur.'),
   ready(
     '/sysml',
     'SysML & UML',
     'Laboratoire de diagrammes, TP et traçabilité reliés au modèle cinématique.',
     'M2',
     'conception',
-  ),
-  ready(
-    '/cinematique',
-    'Cinématique',
-    "L'étude d'un mécanisme en sept étapes, du modèle au bilan.",
-    'M2',
-    'calcul',
   ),
   ready(
     '/liaisons',
@@ -80,25 +105,11 @@ export const MODULES: readonly LabModule[] = [
   ready('/cad-3d', 'CAO 3D', 'La modélisation 3D des solides du mécanisme.', 'M3', 'conception'),
   ready('/ide-3d', 'IDE 3D', 'Un modèle 3D piloté par du code.', 'M3', 'conception'),
   ready(
-    '/simlab',
-    'SI-SimLab',
-    'Console de mécanique et atelier Automatique / SLCI avec correcteurs et RK4.',
+    '/opencad',
+    'OpenCAD',
+    'Importez et exécutez un source OpenSCAD sûr dans une page de modélisation 3D.',
     'M3',
-    'simulation',
-  ),
-  ready(
-    '/elec-lab',
-    'Circuit Lab',
-    'Circuits RLC, filtres, Thévenin/Norton, résonance et bilans de puissance.',
-    'M3',
-    'simulation',
-  ),
-  ready(
-    '/tp',
-    'Cahier de Labo',
-    'TP01–TP04, mesures, erreurs relatives, QCM et rapports A4.',
-    'M2',
-    'outils',
+    'conception',
   ),
   soon(
     '/system-design',
@@ -119,7 +130,6 @@ export const MODULES: readonly LabModule[] = [
     undefined,
   ),
   ready('/exports', 'Exports', 'Tous les exports réunis en un seul endroit.', 'M2', 'simulation'),
-  ready('/settings', 'Réglages', 'Vos préférences, réunies sur une page.', 'M1'),
 ];
 
 export const READY = MODULES.filter((m) => m.status === 'ready');

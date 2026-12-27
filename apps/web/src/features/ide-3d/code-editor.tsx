@@ -2,12 +2,19 @@ import * as monaco from 'monaco-editor/editor/editor.api.js';
 import 'monaco-editor/editor/browser/coreCommands.js';
 import 'monaco-editor/editor/contrib/clipboard/browser/clipboard.js';
 import 'monaco-editor/languages/features/json/register.js';
-import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
-import JsonWorker from 'monaco-editor/language/json/json.worker?worker';
 import { useEffect, useRef } from 'react';
 
 self.MonacoEnvironment = {
-  getWorker: (_workerId: string, label: string) => (label === 'json' ? new JsonWorker() : new EditorWorker()),
+  getWorker: (_workerId: string, label: string) => {
+    if (label === 'json') {
+      return new Worker(new URL('monaco-editor/languages/features/json/json.worker', import.meta.url), {
+        type: 'module',
+      });
+    }
+    return new Worker(new URL('monaco-editor/editor/editor.worker', import.meta.url), {
+      type: 'module',
+    });
+  },
 };
 
 monaco.editor.defineTheme('kinetix-dark', {

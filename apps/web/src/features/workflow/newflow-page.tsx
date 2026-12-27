@@ -1,8 +1,8 @@
 import { importN8n, isN8nWorkflow, type Workflow } from '@kinetix/agents-core';
 import { Badge, Button } from '@kinetix/ui';
-import { useNavigate } from '@tanstack/react-router';
 import { Upload } from 'lucide-react';
 import { type ChangeEvent, useRef, useState } from 'react';
+import { useNavigate } from '@/navigation';
 import { useLab } from '@/store/lab';
 import { ReferenceBadge, ReferenceLayout } from './reference';
 

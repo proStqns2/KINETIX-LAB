@@ -1,4 +1,6 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
+import type { CadKernel } from './kernel';
+import { loadKernel } from './kernel';
 import { DEFAULT_MATERIAL_ID, materialPreset } from './materials';
 import { type CadModel, type CadPart, type PrimitiveKind, parseCadModel, type Vec3 } from './model';
 
@@ -36,10 +38,9 @@ const NAMED_COLORS: Readonly<Record<string, string>> = {
   yellow: '#ffff00',
 };
 
+const BOOLEAN_MODULES = new Set(['difference', 'intersection', 'hull']);
+
 const UNSUPPORTED_MODULES = new Set([
-  'difference',
-  'intersection',
-  'hull',
   'minkowski',
   'linear_extrude',
   'rotate_extrude',
@@ -175,6 +176,21 @@ function cleanVector(vector: Vector3): Vec3 {
   return [clean(vector.x), clean(vector.y), clean(vector.z)];
 }
 
+/** Nœud de l’arbre OpenSCAD : une primitive, ou une opération booléenne sur ses enfants. */
+type ScadNode =
+  | { type: 'solid'; part: CadPart; matrix: Matrix4 }
+  | {
+      type: 'group';
+      op: 'union' | 'difference' | 'intersection' | 'hull';
+      children: ScadNode[];
+      matrix: Matrix4;
+      color: string;
+      sequence: number;
+    };
+
+const isBooleanTree = (nodes: readonly ScadNode[]): boolean =>
+  nodes.some((node) => node.type === 'group' && (node.op !== 'union' || isBooleanTree(node.children)));
+
 /** Compose les transformations OpenSCAD avec les transformations TRS du modèle CAO. */
 function applyMatrix(matrix: Matrix4, part: CadPart): CadPart {
   const local = new Matrix4().compose(
@@ -201,16 +217,32 @@ class ScadParser {
   private index = 0;
   private readonly variables = new Map<string, ScadValue>();
   private partSequence = 0;
+  private groupSequence = 0;
 
   constructor(source: string) {
     if (source.length > MAX_SOURCE_LENGTH) throw new Error('Le script OpenSCAD est trop long.');
     this.tokens = tokenize(source);
   }
 
-  parse(): CadModel {
-    const parts = this.parseStatements({ matrix: new Matrix4(), color: DEFAULT_COLOR }, false);
-    if (parts.length === 0) throw new Error('Le script OpenSCAD ne contient aucune pièce.');
-    return parseCadModel({ name: 'Modèle OpenSCAD', parts });
+  parse(): ScadNode[] {
+    const nodes = this.parseStatements({ matrix: new Matrix4(), color: DEFAULT_COLOR }, false);
+    if (nodes.length === 0) throw new Error('Le script OpenSCAD ne contient aucune pièce.');
+    return nodes;
+  }
+
+  /** Opération à enfants : la matrice reçue s’applique au résultat, comme dans OpenSCAD. */
+  private group(op: 'union' | 'difference' | 'intersection' | 'hull', context: Context): ScadNode {
+    const children = this.parseChild({ matrix: new Matrix4(), color: context.color });
+    if (children.length === 0) throw new Error(`L’opération OpenSCAD « ${op} » ne contient aucun solide.`);
+    this.groupSequence += 1;
+    return {
+      type: 'group',
+      op,
+      children,
+      matrix: context.matrix.clone(),
+      color: context.color,
+      sequence: this.groupSequence,
+    };
   }
 
   private current(): Token | undefined {
@@ -234,8 +266,8 @@ class ScadParser {
     return token;
   }
 
-  private parseStatements(context: Context, nested: boolean): CadPart[] {
-    const parts: CadPart[] = [];
+  private parseStatements(context: Context, nested: boolean): ScadNode[] {
+    const parts: ScadNode[] = [];
     while (this.current()) {
       if (nested && this.peek('}')) {
         this.next();
@@ -253,7 +285,7 @@ class ScadParser {
     return parts;
   }
 
-  private parseStatement(context: Context): CadPart[] {
+  private parseStatement(context: Context): ScadNode[] {
     const token = this.current();
     if (!token) return [];
     if (token.value === '{') {
@@ -274,7 +306,7 @@ class ScadParser {
     return this.parseModule(name, context);
   }
 
-  private parseAssignment(): CadPart[] {
+  private parseAssignment(): ScadNode[] {
     const name = this.next().value;
     this.expect('=');
     const value = this.parseExpression();
@@ -294,7 +326,7 @@ class ScadParser {
     if (depth !== 0) throw new Error('Appel OpenSCAD non terminé.');
   }
 
-  private parseModule(name: string, context: Context): CadPart[] {
+  private parseModule(name: string, context: Context): ScadNode[] {
     this.next();
     this.expect('(');
     const args = this.parseArguments();
@@ -304,7 +336,11 @@ class ScadParser {
     }
     if (name === 'union' || name === 'group') {
       if (args.length > 0) throw new Error(`${name} n’accepte aucun argument.`);
-      return this.parseChild(context);
+      return [this.group('union', context)];
+    }
+    if (BOOLEAN_MODULES.has(name)) {
+      if (args.length > 0) throw new Error(`${name} n’accepte aucun argument.`);
+      return [this.group(name as 'difference' | 'intersection' | 'hull', context)];
     }
     if (name === 'translate' || name === 'rotate' || name === 'scale') {
       const matrix = this.transformation(name, args);
@@ -315,12 +351,12 @@ class ScadParser {
       return this.parseChild({ ...context, color: colorValue(args[0]?.value) });
     }
     if (name === 'cube' || name === 'cylinder' || name === 'sphere') {
-      return [this.primitive(name, args, context)];
+      return [{ type: 'solid', part: this.primitive(name, args, context), matrix: context.matrix.clone() }];
     }
     throw new Error(`Module OpenSCAD non supporté : ${name}.`);
   }
 
-  private parseChild(context: Context): CadPart[] {
+  private parseChild(context: Context): ScadNode[] {
     if (this.peek('{')) {
       this.next();
       return this.parseStatements(context, true);
@@ -403,7 +439,7 @@ class ScadParser {
       suppressed: false,
       explode: 0,
     };
-    return applyMatrix(context.matrix, part);
+    return part;
   }
 
   private parseArguments(): Argument[] {
@@ -498,7 +534,143 @@ class ScadParser {
   }
 }
 
-/** Parse uniquement le sous-ensemble documenté ; aucun code OpenSCAD arbitraire n’est exécuté. */
+const IDENTITY = new Matrix4();
+const AXIS_FIX = new Matrix4().makeRotationX(-Math.PI / 2);
+
+/** Matrice complète d’une primitive : transformation OpenSCAD × TRS de la pièce. */
+function partMatrix(part: CadPart, matrix: Matrix4): Matrix4 {
+  const local = new Matrix4().compose(
+    new Vector3(...part.position),
+    new Quaternion().setFromEuler(new Euler(...part.rotation, 'XYZ')),
+    new Vector3(...part.scale),
+  );
+  return matrix.clone().multiply(local);
+}
+
+/** Aplatit un arbre sans booléen en pièces primitives, comme avant l’ajout du noyau. */
+function flatten(nodes: readonly ScadNode[], matrix: Matrix4 = IDENTITY): CadPart[] {
+  const parts: CadPart[] = [];
+  for (const node of nodes) {
+    if (node.type === 'solid') {
+      parts.push(applyMatrix(matrix.clone().multiply(node.matrix), node.part));
+      continue;
+    }
+    if (node.op !== 'union') {
+      throw new Error(
+        `L’opération OpenSCAD « ${node.op} » exige le noyau de solides : utilisez buildScadModel().`,
+      );
+    }
+    parts.push(...flatten(node.children, matrix.clone().multiply(node.matrix)));
+  }
+  return parts;
+}
+
+/** Construit la primitive locale dans le noyau, puis lui applique sa matrice monde. */
+function solidHandle(node: Extract<ScadNode, { type: 'solid' }>, kernel: CadKernel): number {
+  const { part } = node;
+  const dimensions = part.dimensions;
+  let handle: number;
+  if (part.kind === 'cylinder') {
+    handle = kernel.cylinder({
+      height: dimensions?.height ?? 1,
+      radiusBottom: dimensions?.radius ?? 0.5,
+      radiusTop: dimensions?.radius ?? 0.5,
+      segments: 48,
+      center: true,
+    });
+  } else if (part.kind === 'sphere') {
+    handle = kernel.sphere(dimensions?.radius ?? 0.5, 32);
+  } else {
+    handle = kernel.cube([dimensions?.width ?? 1, dimensions?.height ?? 1, dimensions?.depth ?? 1], true);
+  }
+  const matrix = partMatrix(part, node.matrix);
+  // Le cylindre du noyau est aligné sur Z ; la géométrie CAO de l’app est alignée sur Y.
+  if (part.kind === 'cylinder') matrix.multiply(AXIS_FIX);
+  return kernel.transform(handle, matrix.elements);
+}
+
+function evaluateNode(node: ScadNode, kernel: CadKernel): number {
+  if (node.type === 'solid') return solidHandle(node, kernel);
+  const handles = node.children.map((child) => {
+    const handle = evaluateNode(child, kernel);
+    return node.matrix.equals(IDENTITY) ? handle : kernel.transform(handle, node.matrix.elements);
+  });
+  const [first, ...rest] = handles;
+  if (first === undefined) throw new Error(`L’opération OpenSCAD « ${node.op} » ne contient aucun solide.`);
+  if (node.op === 'hull') return kernel.hull(handles);
+  if (node.op === 'union') return rest.length === 0 ? first : kernel.combine('union', handles);
+  if (node.op === 'difference' || node.op === 'intersection') {
+    const label = node.op === 'difference' ? 'difference' : 'intersection';
+    if (rest.length === 0) throw new Error(`${label} attend au moins deux solides.`);
+    return kernel.combine(node.op, handles);
+  }
+  return first;
+}
+
+function solidColor(node: ScadNode): string {
+  return node.type === 'group' ? node.color : node.part.color;
+}
+
+/** Un solide par nœud racine : la géométrie exportée est le résultat exact des booléens. */
+function buildSolids(nodes: readonly ScadNode[], kernel: CadKernel): CadPart[] {
+  const material = materialPreset(DEFAULT_MATERIAL_ID);
+  return nodes.map((node, index) => {
+    const handle = evaluateNode(node, kernel);
+    const mesh = kernel.toMesh(handle);
+    const part: CadPart = {
+      id: `scad-solide-${index + 1}`,
+      name: `Solide CSG ${index + 1}`,
+      kind: 'mesh',
+      position: [0, 0, 0],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+      color: solidColor(node),
+      mesh: {
+        positions: Array.from(mesh.positions),
+        indices: Array.from(mesh.indices),
+      },
+      materialId: material.id,
+      densityKgM3: material.densityKgM3,
+      roughness: material.roughness,
+      metalness: material.metalness,
+      visible: true,
+      suppressed: false,
+      explode: 0,
+    };
+    return part;
+  });
+}
+
+function modelFromNodes(parts: CadPart[]): CadModel {
+  if (parts.length === 0) throw new Error('Le script OpenSCAD ne contient aucune pièce.');
+  return parseCadModel({ name: 'Modèle OpenSCAD', parts });
+}
+
+/**
+ * Parse uniquement le sous-ensemble documenté ; aucun code OpenSCAD arbitraire n’est exécuté.
+ * Les scripts sans booléen restent entièrement synchrones.
+ */
 export function parseScadModel(source: string): CadModel {
-  return new ScadParser(source).parse();
+  const nodes = new ScadParser(source).parse();
+  if (isBooleanTree(nodes)) {
+    throw new Error(
+      'Ce script utilise difference, intersection ou hull : exécutez-le avec buildScadModel() pour l’évaluer par le noyau de solides.',
+    );
+  }
+  return modelFromNodes(flatten(nodes));
+}
+
+/**
+ * Exécute un script OpenSCAD complet : les opérations booléennes sont évaluées par le noyau
+ * CSG (WASM) et produisent un maillage étanche, exportable en STL, OBJ et glTF.
+ */
+export async function buildScadModel(source: string): Promise<CadModel> {
+  const nodes = new ScadParser(source).parse();
+  if (!isBooleanTree(nodes)) return modelFromNodes(flatten(nodes));
+  const kernel = await loadKernel();
+  try {
+    return modelFromNodes(buildSolids(nodes, kernel));
+  } finally {
+    kernel.release();
+  }
 }

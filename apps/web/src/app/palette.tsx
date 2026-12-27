@@ -1,9 +1,9 @@
 import { LIBRARY } from '@kinetix/domain-kinematics';
 import { MODULES } from '@kinetix/lab-registry';
 import { Dialog } from '@kinetix/ui';
-import { useNavigate } from '@tanstack/react-router';
 import { Command, defaultFilter } from 'cmdk';
 import { useState } from 'react';
+import { useNavigate } from '@/navigation';
 import { useLab } from '@/store/lab';
 
 const ITEM =
@@ -96,7 +96,7 @@ export default function Palette({
     <Dialog open={open} onOpenChange={onOpenChange} title="Aller à">
       <Command
         label="Rechercher un module ou un mécanisme"
-        className="p-2"
+        className="p-2 pb-5"
         value={value}
         onValueChange={setValue}
       >
@@ -107,7 +107,7 @@ export default function Palette({
           onValueChange={onSearchChange}
           className="h-11 w-full rounded-md border border-line-strong bg-sunken px-3 text-base outline-none placeholder:text-ink-faint focus:border-accent"
         />
-        <Command.List className="mt-1">
+        <Command.List className="mt-1 max-h-[calc(76vh-9rem)] scroll-pb-4 overflow-y-auto pb-6">
           <Command.Empty className="px-3 py-6 text-center text-ink-muted text-sm">
             Aucun résultat.
           </Command.Empty>

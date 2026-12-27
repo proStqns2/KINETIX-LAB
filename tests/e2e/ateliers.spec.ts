@@ -37,9 +37,12 @@ test("l'IDE valide le JSON et permet de corriger une erreur", async ({ page }) =
   await page.keyboard.press('Control+A');
   await page.keyboard.type('{invalid');
   await page.getByRole('button', { name: 'Exécuter', exact: true }).click();
-  await expect(page.locator('p[role="alert"]')).toContainText('JSON', {
-    timeout: HEAVY_TIMEOUT,
-  });
+  await expect(page.locator('section[aria-labelledby="code-title"]').getByRole('alert')).toContainText(
+    'JSON',
+    {
+      timeout: HEAVY_TIMEOUT,
+    },
+  );
   await page.getByRole('button', { name: /Charger la démo/ }).click();
   await page.getByRole('button', { name: 'Exécuter', exact: true }).click();
   await expect(page.getByText('6 pièces validées et affichées.')).toBeVisible({

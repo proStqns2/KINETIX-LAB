@@ -1,7 +1,7 @@
 import { findTemplate } from '@kinetix/agents-core';
 import { Badge, Button } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { ArrowRight, CheckCircle2, Cpu, ShieldCheck } from 'lucide-react';
+import { Link } from '@/navigation';
 import { Chat } from '@/shared/ai/chat';
 
 /** Une console réelle du laboratoire : les mêmes agents que la page Agents, sans maquette. */

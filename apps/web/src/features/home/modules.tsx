@@ -1,10 +1,10 @@
 import { type LabModule, MODULES, type ModuleCategory } from '@kinetix/lab-registry';
 import { MODULE_CATEGORIES } from '@kinetix/lab-registry/categories';
 import { Badge } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { fetchModules } from '@/lib/api';
+import { Link } from '@/navigation';
 
 interface CatalogState {
   modules: readonly LabModule[];
@@ -16,10 +16,19 @@ const LOCAL_CATALOG: CatalogState = { modules: MODULES, source: 'local' };
 
 const DISCIPLINES = [
   {
+    id: 'projet',
+    title: 'Parcours projet & IA',
+    description: 'Du projet partagé aux agents, aux simulations puis aux rapports.',
+    paths: ['/workbench', '/agents', '/simlab', '/tp', '/settings'],
+    openPath: '/workbench',
+    level: 'IA',
+    tpPath: '/tp',
+  },
+  {
     id: 'mecanique',
     title: 'Mécanique',
     description: 'ISO 3952, torseurs, mobilité et cinématique.',
-    paths: ['/spark', '/cinematique', '/liaisons'],
+    paths: ['/spark', '/liaisons'],
     openPath: '/spark',
     level: 'Sup',
     tpPath: '/tp?tp=tp01',
@@ -55,8 +64,8 @@ const DISCIPLINES = [
     id: 'cao',
     title: 'Conception 3D / Code',
     description: 'CAO 3D et IDE de modèle avec exports maillage.',
-    paths: ['/cad-3d', '/ide-3d'],
-    openPath: '/cad-3d',
+    paths: ['/cad-3d', '/ide-3d', '/opencad'],
+    openPath: '/opencad',
     level: 'Ingé',
     tpPath: '/tp',
   },
@@ -81,7 +90,7 @@ function ModuleLink({
   children: string;
 }) {
   if (openPath.includes('?')) return <a href={openPath}>{children}</a>;
-  return <Link to={module.path}>{children}</Link>;
+  return <Link to={openPath || module.path}>{children}</Link>;
 }
 
 /** Catalogue public relu depuis l'API ; le registre local reste un repli utilisable hors ligne. */
@@ -127,7 +136,7 @@ export function Modules() {
               Paillasses &amp; Laboratoires
             </h2>
             <p className="home-section-description">
-              Six disciplines, un niveau d’études et un TP prêt à lancer sur chaque carte.
+              Un parcours projet, six disciplines, un niveau d’études et un TP prêt à lancer.
             </p>
           </div>
           <Badge tone={catalog.source === 'api' ? 'ok' : 'neutral'}>
@@ -170,7 +179,7 @@ export function Modules() {
         <ul className="home-module-grid">
           {cards.map((card) => (
             <li key={card.id} className="min-w-0">
-              <article className="home-module-card">
+              <article className="home-module-card engineering-reveal">
                 <span className="home-module-card-top">
                   <span className="home-module-milestone">
                     {card.level} · {card.status}

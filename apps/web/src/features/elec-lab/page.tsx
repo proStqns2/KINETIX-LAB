@@ -5,11 +5,13 @@ import {
   DEFAULT_CIRCUIT,
 } from '@kinetix/science-core/circuits';
 import { Badge, Button } from '@kinetix/ui';
-import { useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
+import { useSearch } from '@/navigation';
 import { complexValue, frequencyValue, scientific } from '@/shared/science/format';
 import { NumberField } from '@/shared/science/number-field';
 import { SvgPlot } from '@/shared/science/svg-plot';
+import { useProject } from '@/store/project';
+import { CircuitSchematic } from './schematic';
 
 function Result({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
@@ -31,15 +33,16 @@ export default function ElecLabPage() {
     CIRCUIT_PRESETS[0];
   if (!initialPreset) throw new Error('Le catalogue de circuits est vide.');
   const [selectedId, setSelectedId] = useState<string>(initialPreset.id);
-  const [spec, setSpec] = useState<CircuitSpec>(() => ({ ...initialPreset.spec }));
+  const spec = useProject((state) => state.project.models.circuit);
+  const setCircuit = useProject((state) => state.setCircuit);
   const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
     const preset = CIRCUIT_PRESETS.find((item) => item.id === search.circuit);
     if (!preset) return;
     setSelectedId(preset.id);
-    setSpec({ ...preset.spec });
+    setCircuit({ ...preset.spec });
     setNotice(null);
-  }, [search.circuit]);
+  }, [search.circuit, setCircuit]);
   const analysis = useMemo(() => {
     try {
       return { result: analyseCircuit(spec), error: null };
@@ -49,7 +52,7 @@ export default function ElecLabPage() {
   }, [spec]);
   const result = analysis.result;
   const update = (patch: Partial<CircuitSpec>) => {
-    setSpec((current) => ({ ...current, ...patch }));
+    setCircuit({ ...spec, ...patch });
     setNotice(null);
   };
   const choose = (id: string) => {
@@ -59,10 +62,10 @@ export default function ElecLabPage() {
       return;
     }
     setSelectedId(id);
-    setSpec({ ...preset.spec });
+    setCircuit({ ...preset.spec });
     setNotice(`${preset.name} chargé.`);
   };
-  const hasInductance = spec.kind.startsWith('rl');
+  const hasInductance = spec.kind.startsWith('rl') || spec.kind.startsWith('rlc');
   const hasCapacitance = spec.kind.startsWith('rc') || spec.kind.startsWith('rlc');
 
   return (
@@ -83,6 +86,7 @@ export default function ElecLabPage() {
 
       <div className="grid flex-1 lg:grid-cols-[19rem_minmax(0,1fr)]">
         <aside
+          id="circuit-parameters"
           aria-label="Paramètres du circuit"
           className="border-line border-b p-4 lg:border-r lg:border-b-0"
         >
@@ -168,9 +172,10 @@ export default function ElecLabPage() {
             </p>
           )}
           {!result && !analysis.error && <p role="status">Calcul du circuit…</p>}
+          <CircuitSchematic key={spec.kind} spec={spec} />
           {result && (
             <>
-              <section aria-labelledby="circuit-results-title">
+              <section aria-labelledby="circuit-results-title" className="mt-6">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <h2 id="circuit-results-title" className="font-semibold text-xl">

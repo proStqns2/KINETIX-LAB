@@ -54,6 +54,7 @@ interface LabState {
 }
 
 const FIRST = 'bielle-manivelle';
+const PRECISIONS: readonly number[] = [2, 3, 4, 6];
 const libraryModel = (id: string, params?: Params): ModelRef | null => {
   const def = findMechanism(id);
   return def ? { id, params: sanitizeParams(def, params ?? defaultParams(def)) } : null;
@@ -69,7 +70,10 @@ export function resolveModel(model: ModelRef): { def: MechanismDef; params: Para
 
 let noticeId = 0;
 
-/** Magasin unique. L'annulation (zundo) ne suit que le workflow ; le reste est rejouable. */
+/**
+ * Préférences et résultats locaux. Le document KinetixProject est synchronisé par
+ * `store/sync`, qui est chargé à la demande pour ne pas alourdir la coque.
+ */
 export const useLab = create<LabState>()(
   temporal(
     persist(
@@ -91,7 +95,7 @@ export const useLab = create<LabState>()(
         setGrid: (grid) => set({ grid }),
         setScienceMode: (scienceMode) => set({ scienceMode }),
         setPrecision: (precision) => {
-          if (Number.isInteger(precision) && precision >= 1 && precision <= 8) set({ precision });
+          if (PRECISIONS.includes(precision)) set({ precision });
         },
         resetPreferences: () => {
           if (typeof document !== 'undefined') document.documentElement.dataset.theme = 'studio';
@@ -152,13 +156,13 @@ export const useLab = create<LabState>()(
       {
         name: 'kinetix-lab',
         version: 1,
-        partialize: ({ theme, motion, grid, scienceMode, precision, model, workflow }) => ({
+        // Les modèles restent dans KinetixProject ; seules les préférences locales sont persistées ici.
+        partialize: ({ theme, motion, grid, scienceMode, precision, workflow }) => ({
           theme,
           motion,
           grid,
           scienceMode,
           precision,
-          model,
           workflow,
         }),
       },

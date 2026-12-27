@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link } from '@/navigation';
 
 export const REPOSITORY = 'https://github.com/proStqns2/KINETIX-LAB';
 const { shortSha, sha } = __BUILD_INFO__;

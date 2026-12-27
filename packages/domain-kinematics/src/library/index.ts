@@ -27,7 +27,13 @@ export const LIBRARY: readonly MechanismDef[] = [
   plateformeGuillesee,
 ];
 
-export const findMechanism = (id: string): MechanismDef | undefined => LIBRARY.find((m) => m.id === id);
+const LEGACY_IDS: Readonly<Record<string, string>> = {
+  // Identifiant historique conservé pour les projets persistés avant la correction typographique.
+  'plateforme-guillesee': 'plateforme-double-glissiere',
+};
+
+export const findMechanism = (id: string): MechanismDef | undefined =>
+  LIBRARY.find((m) => m.id === id || LEGACY_IDS[id] === m.id);
 
 export const defaultParams = (def: MechanismDef): Params =>
   Object.fromEntries(def.params.map((p) => [p.id, p.default]));

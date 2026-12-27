@@ -1,5 +1,11 @@
 node_modules/
 dist/
+.next/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+apps/web/next-env.d.ts
+.arena/
 coverage/
 .vercel/
 .env
@@ -10,6 +16,9 @@ coverage/
 test-results/
 playwright-report/
 .lighthouseci/
+
+# WASM du noyau CSG, copié au build par scripts/copy-kernel-wasm.mjs
+apps/web/public/manifold.wasm
 
 # Droits non confirmés, voir docs/credits.md
 apps/web/src/media/home-background.webp

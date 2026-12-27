@@ -23,6 +23,13 @@ export class Matrix {
   column(c: number): Float64Array {
     return this.data.slice(c * this.rows, (c + 1) * this.rows);
   }
+  transpose(): Matrix {
+    const out = new Matrix(this.cols, this.rows);
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) out.set(c, r, this.get(r, c));
+    }
+    return out;
+  }
   multiply(o: Matrix): Matrix {
     const out = new Matrix(this.rows, o.cols);
     for (let c = 0; c < o.cols; c++) {
@@ -112,7 +119,7 @@ export const rank = (a: Matrix): number => (a.cols === 0 ? 0 : rankFromSigma(svd
 export function nullspace(a: Matrix): Matrix {
   const { sigma, v } = svd(a);
   const r = rankFromSigma(sigma);
-  const columns = [];
+  const columns: ArrayLike<number>[] = [];
   for (let c = r; c < a.cols; c++) columns.push(v.column(c));
   return Matrix.fromColumns(a.cols, columns);
 }

@@ -1,6 +1,6 @@
 import { Badge, Button } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { ArrowRight, Play } from 'lucide-react';
+import { Link } from '@/navigation';
 import { MobilityFigures } from '@/shared/mechanism/mobility';
 import { MechanismStage } from '@/shared/mechanism/stage';
 import { useMobility, useModel } from '@/shared/mechanism/use-model';

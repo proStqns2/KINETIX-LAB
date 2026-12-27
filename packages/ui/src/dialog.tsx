@@ -47,7 +47,7 @@ export function Dialog({
               ? 'inset-0 z-intro overflow-hidden border-0 bg-canvas dot-grid'
               : 'z-modal',
             layout === 'center' &&
-              'top-[12vh] left-1/2 max-h-[76vh] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg',
+              'top-[12vh] left-1/2 max-h-[76vh] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-lg',
             layout === 'side' && 'inset-y-0 right-0 w-[min(22rem,calc(100vw-3rem))]',
           )}
         >

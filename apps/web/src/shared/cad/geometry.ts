@@ -138,8 +138,35 @@ function sphereTriangles(part: CadPart): Triangle[] {
   return result;
 }
 
+/** Triangles d’un solide CSG déjà évalué : la géométrie est le résultat exact des booléens. */
+function meshTriangles(part: CadPart): Triangle[] {
+  const mesh = part.mesh;
+  if (!mesh) throw new Error(`La pièce « ${part.name} » n’a pas de maillage CSG.`);
+  const { positions, indices } = mesh;
+  const vertices = Math.floor(positions.length / 3);
+  const triangles: Triangle[] = [];
+  for (let index = 0; index + 2 < indices.length; index += 3) {
+    const corners = [indices[index], indices[index + 1], indices[index + 2]].map((raw) => {
+      const vertex = raw ?? -1;
+      if (!Number.isInteger(vertex) || vertex < 0 || vertex >= vertices) {
+        throw new Error(`Indice de sommet CSG hors limites dans « ${part.name} ».`);
+      }
+      return [
+        positions[vertex * 3] ?? 0,
+        positions[vertex * 3 + 1] ?? 0,
+        positions[vertex * 3 + 2] ?? 0,
+      ] as Vec3;
+    });
+    const [a, b, c] = corners as [Vec3, Vec3, Vec3];
+    triangles.push([a, b, c] as unknown as Triangle);
+  }
+  if (triangles.length === 0) throw new Error(`Le solide CSG « ${part.name} » est vide.`);
+  return triangles;
+}
+
 /** Triangles locaux avant transformation ; les dimensions sont en millimètres. */
 export function localTriangles(part: CadPart): Triangle[] {
+  if (part.kind === 'mesh' || part.mesh) return meshTriangles(part);
   if (part.kind === 'box') return boxTriangles(part);
   if (part.kind === 'cylinder') return cylinderTriangles(part);
   return sphereTriangles(part);

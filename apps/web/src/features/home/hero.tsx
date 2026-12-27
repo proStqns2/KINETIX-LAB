@@ -1,5 +1,7 @@
 import { Button } from '@kinetix/ui';
+import Image from 'next/image';
 import { lazy, Suspense } from 'react';
+import { Link } from '@/navigation';
 import { PromptForm } from '@/shared/mechanism/prompt';
 
 const Demo = lazy(() => import('./demo'));
@@ -9,12 +11,15 @@ export function Hero() {
   return (
     <>
       <section className="home-hero" aria-labelledby="home-title">
-        <img
+        <Image
           src="/media/fond-1.webp"
           alt=""
           aria-hidden="true"
           draggable={false}
-          fetchPriority="high"
+          fill
+          sizes="100vw"
+          priority
+          unoptimized
           className="home-hero-image absolute inset-0 h-full w-full object-cover object-center pointer-events-none select-none md:object-[62%_center]"
           style={{ filter: 'brightness(0.92) contrast(1.08)' }}
         />
@@ -37,14 +42,14 @@ export function Hero() {
               <PromptForm label="Votre mécanisme" examples={3} />
             </div>
             <div className="home-hero-actions">
-              <Button asChild variant="primary">
-                <a href="#modules">
-                  Ouvrir les Laboratoires
+              <Button asChild variant="primary" className="home-hero-primary">
+                <Link to="/workbench">
+                  Ouvrir Work &amp; Build
                   <span aria-hidden="true">→</span>
-                </a>
+                </Link>
               </Button>
-              <Button asChild variant="ghost">
-                <a href="/tp">TP &amp; Rapports</a>
+              <Button asChild variant="ghost" className="home-hero-ghost">
+                <Link to="/tp">TP &amp; Rapports</Link>
               </Button>
             </div>
             <nav className="home-hero-links" aria-label="Explorer le laboratoire">

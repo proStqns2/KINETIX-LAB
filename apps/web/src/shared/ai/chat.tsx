@@ -6,11 +6,11 @@ import {
   type WorkflowRun,
 } from '@kinetix/agents-core';
 import { Button } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { askSpark } from '@/lib/api';
 import { formatMs } from '@/lib/format';
+import { Link } from '@/navigation';
 import { useHealthStore } from '@/store/health';
 
 const SUGGESTIONS: Record<string, string[]> = {

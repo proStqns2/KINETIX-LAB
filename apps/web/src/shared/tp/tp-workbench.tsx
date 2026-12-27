@@ -8,8 +8,9 @@ import {
   tpDefinition,
 } from '@kinetix/science-core/tp';
 import { Badge, Button } from '@kinetix/ui';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { percent } from '@/shared/science/format';
+import { useProject } from '@/store/project';
 import { ReportExportButtons, ReportPreview } from './report-export';
 
 function firstDefinition(): TpDefinition {
@@ -18,22 +19,47 @@ function firstDefinition(): TpDefinition {
   return first;
 }
 
-export function TpWorkbench({ initialId = 'tp01' }: { initialId?: string }) {
-  const initial = tpDefinition(initialId) ?? firstDefinition();
-  const [selectedId, setSelectedId] = useState<TpId>(initial.id);
+export function TpWorkbench({ initialId }: { initialId?: string }) {
+  const tp = useProject((state) => state.project.models.tp);
+  const setTp = useProject((state) => state.setTp);
+  const requested = initialId ? tpDefinition(initialId) : undefined;
+  const [selectedId, setSelectedId] = useState<TpId>(() => requested?.id ?? tp.id);
   const selected = tpDefinition(selectedId) ?? firstDefinition();
   const theory = useMemo(() => theoryFor(selected.id), [selected.id]);
-  const [measurementText, setMeasurementText] = useState('');
-  const [conclusion, setConclusion] = useState('');
+  const entry =
+    tp.entries?.[selected.id] ??
+    (tp.id === selected.id
+      ? { measurement: tp.measurement, conclusion: tp.conclusion }
+      : { measurement: null, conclusion: '' });
+  const measurement = entry.measurement;
+  const conclusion = entry.conclusion;
   const [answer, setAnswer] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
-  const measurement = Number(measurementText);
-  const hasMeasurement = measurementText.trim() !== '' && Number.isFinite(measurement) && measurement >= 0;
-  const errorRelative = hasMeasurement ? relativeError(theory.value, measurement) : null;
+  const requestedHandled = useRef<string | null>(null);
+  const measured =
+    measurement !== null && Number.isFinite(measurement) && measurement >= 0 ? measurement : null;
+  const hasMeasurement = measured !== null;
+
+  useEffect(() => {
+    if (!requested || requestedHandled.current === requested.id) return;
+    requestedHandled.current = requested.id;
+    setSelectedId(requested.id);
+    if (tp.id !== requested.id) {
+      const saved = tp.entries?.[requested.id];
+      setTp({
+        id: requested.id,
+        measurement: saved?.measurement ?? null,
+        conclusion: saved?.conclusion ?? '',
+      });
+    }
+  }, [requested, tp.id, tp.entries, setTp]);
+  const errorRelative = measured === null ? null : relativeError(theory.value, measured);
   const measurements = useMemo<Measurement[]>(() => {
-    if (!hasMeasurement) return [];
-    return [{ id: theory.id, label: theory.label, unit: theory.unit, theory: theory.value, measurement }];
-  }, [hasMeasurement, measurement, theory]);
+    if (measured === null) return [];
+    return [
+      { id: theory.id, label: theory.label, unit: theory.unit, theory: theory.value, measurement: measured },
+    ];
+  }, [measured, theory]);
   const reportInput = useMemo<ReportInput>(
     () => ({
       title: selected.title,
@@ -49,11 +75,20 @@ export function TpWorkbench({ initialId = 'tp01' }: { initialId?: string }) {
   const choose = (id: string) => {
     const next = tpDefinition(id);
     if (!next) return;
+    const saved = tp.entries?.[next.id];
     setSelectedId(next.id);
-    setMeasurementText('');
-    setConclusion('');
+    setTp({ id: next.id, measurement: saved?.measurement ?? null, conclusion: saved?.conclusion ?? '' });
     setAnswer(null);
     setChecked(false);
+  };
+  const updateEntry = (patch: { measurement?: number | null; conclusion?: string }) => {
+    const nextEntry = { ...entry, ...patch };
+    setTp({
+      id: selected.id,
+      measurement: nextEntry.measurement,
+      conclusion: nextEntry.conclusion,
+      entries: { ...tp.entries, [selected.id]: nextEntry },
+    });
   };
 
   return (
@@ -160,8 +195,14 @@ export function TpWorkbench({ initialId = 'tp01' }: { initialId?: string }) {
               inputMode="decimal"
               min={0}
               step="any"
-              value={measurementText}
-              onChange={(event) => setMeasurementText(event.currentTarget.value)}
+              value={measurement ?? ''}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                const parsed = value === '' ? null : Number(value);
+                updateEntry({
+                  measurement: parsed !== null && Number.isFinite(parsed) && parsed >= 0 ? parsed : null,
+                });
+              }}
               placeholder="Saisir la mesure expérimentale"
               className="mt-2 h-11 w-full rounded-md border border-line-strong bg-sunken px-3 font-mono text-sm tnum text-ink outline-none focus:border-accent"
             />
@@ -187,7 +228,7 @@ export function TpWorkbench({ initialId = 'tp01' }: { initialId?: string }) {
             <textarea
               id="tp-conclusion"
               value={conclusion}
-              onChange={(event) => setConclusion(event.currentTarget.value)}
+              onChange={(event) => updateEntry({ conclusion: event.currentTarget.value })}
               rows={4}
               placeholder="Interprétez l’écart et concluez sur la validation."
               className="mt-2 w-full rounded-md border border-line-strong bg-sunken p-3 text-sm text-ink outline-none focus:border-accent"

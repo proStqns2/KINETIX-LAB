@@ -1,8 +1,8 @@
 import { N8N_TEMPLATES } from '@kinetix/agents-core';
 import { Badge, Button } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import { Download } from 'lucide-react';
 import { download } from '@/lib/download';
+import { Link } from '@/navigation';
 import { useLab } from '@/store/lab';
 import { ReferenceBadge, ReferenceLayout } from './reference';
 

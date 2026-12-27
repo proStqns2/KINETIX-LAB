@@ -13,6 +13,7 @@ export function ThemeToggle() {
       size="icon"
       aria-label={label}
       title={label}
+      className="bg-transparent"
       onClick={() => setTheme(dark ? 'cathedrale' : 'studio')}
     >
       {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}

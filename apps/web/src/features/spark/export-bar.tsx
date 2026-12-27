@@ -1,10 +1,11 @@
 import type { MechanismDef, Params, Space } from '@kinetix/domain-kinematics';
 import { Button } from '@kinetix/ui';
-import { Link } from '@tanstack/react-router';
 import type { RefObject } from 'react';
 import { copyText, download } from '@/lib/download';
 import { formatValue } from '@/lib/format';
+import { Link } from '@/navigation';
 import { useLab } from '@/store/lab';
+import { useProject } from '@/store/project';
 import { sparkReport, sparkReportCsv } from './report';
 
 interface ExportBarProps {
@@ -17,7 +18,7 @@ interface ExportBarProps {
 
 export function ExportBar({ def, params, q, svg, space }: ExportBarProps) {
   const notify = useLab((s) => s.notify);
-  const shareable = useLab((s) => !('spec' in s.model));
+  const shareable = useProject((s) => !('spec' in s.project.models.mechanism));
   if (def.check(params)) return null;
   const state = def.at(params, q);
 

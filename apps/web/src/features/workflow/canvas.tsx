@@ -14,8 +14,6 @@ import {
   type Viewport,
 } from '@xyflow/react';
 import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import '@xyflow/react/dist/style.css';
-import './canvas.css';
 import { connect, type FlowNode, type NodeStatus, toFlowEdges, toFlowNodes } from './graph';
 import { NODE_TYPES } from './nodes';
 

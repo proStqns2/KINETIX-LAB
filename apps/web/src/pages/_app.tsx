@@ -20,6 +20,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/elec-lab': 'Circuit Lab',
   '/tp': 'TP & Rapports',
   '/settings': 'Réglages',
+  '/design': 'Design & mouvement',
   '/spark': 'SI-Spark',
   '/system-design/modeling-agents': 'Modélisation par agents',
   '/system-design/modeling-agents/n8n': 'Importer un workflow n8n',

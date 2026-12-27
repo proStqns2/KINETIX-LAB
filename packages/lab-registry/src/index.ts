@@ -65,6 +65,12 @@ export const MODULES: readonly LabModule[] = [
   ),
   ready('/tp', 'TP & Rapports', 'TP01–TP04, mesures, erreurs relatives, QCM et rapports A4.', 'M2', 'outils'),
   ready('/settings', 'Réglages', 'Vos préférences, réunies sur une page.', 'M1'),
+  ready(
+    '/design',
+    'Design & mouvement',
+    'Boutons, cartes, chargements et animations du laboratoire, démontrés en direct.',
+    'M1',
+  ),
   ready(SPARK, 'SI-Spark', "D'une phrase au schéma cinématique, avec m et h calculés.", 'M0', 'calcul'),
   ready(
     CANVAS,

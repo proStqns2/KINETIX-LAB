@@ -581,10 +581,11 @@ export default function DesignPage() {
               <ArrowRight size={16} className="k-icon-shift" aria-hidden="true" />
             </Link>
           </Button>
-          <span className="font-mono text-ink-faint text-xs">
-            <span className="k-typewriter" style={{ ['--k-typing-width' as string]: '28ch' }}>
-              prefers-reduced-motion respecté
-            </span>
+          <span
+            className="k-typewriter font-mono text-ink-faint text-xs"
+            style={{ ['--k-typing-width' as string]: '32ch' }}
+          >
+            prefers-reduced-motion respecté
           </span>
         </div>
       </header>

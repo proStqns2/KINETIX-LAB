@@ -15,7 +15,7 @@ const VARIANTS: Record<Variant, string> = {
   ghost:
     'border border-transparent bg-transparent text-ink-muted hover:border-line hover:bg-elevated hover:text-ink hover:shadow-sm disabled:border-transparent disabled:bg-transparent disabled:opacity-50 disabled:shadow-none',
   danger:
-    'border border-danger bg-danger text-on-accent shadow-md hover:brightness-110 hover:shadow-lg disabled:border-line disabled:bg-elevated disabled:text-ink-faint disabled:shadow-none',
+    'border border-danger bg-danger text-canvas shadow-md hover:brightness-110 hover:shadow-lg disabled:border-line disabled:bg-elevated disabled:text-ink-faint disabled:shadow-none',
 };
 
 const SIZES: Record<Size, string> = {

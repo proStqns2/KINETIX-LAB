@@ -37,13 +37,13 @@ export function Hero() {
               <PromptForm label="Votre mécanisme" examples={3} />
             </div>
             <div className="home-hero-actions">
-              <Button asChild variant="primary">
+              <Button asChild variant="primary" className="home-hero-primary">
                 <a href="#modules">
                   Ouvrir les Laboratoires
                   <span aria-hidden="true">→</span>
                 </a>
               </Button>
-              <Button asChild variant="ghost">
+              <Button asChild variant="ghost" className="home-hero-ghost">
                 <a href="/tp">TP &amp; Rapports</a>
               </Button>
             </div>

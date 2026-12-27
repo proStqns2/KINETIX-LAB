@@ -7,14 +7,15 @@ type Size = 'md' | 'sm' | 'icon';
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-accent-fill text-on-accent hover:bg-accent-fill-hover disabled:hover:bg-elevated disabled:bg-elevated',
-  secondary: 'border border-line-strong bg-surface text-ink hover:bg-elevated disabled:border-line',
+    'border border-accent-fill bg-accent-fill text-on-accent shadow-md hover:-translate-y-0.5 hover:border-accent-fill-hover hover:bg-accent-fill-hover hover:shadow-lg active:translate-y-0 disabled:border-line disabled:bg-elevated disabled:text-ink-faint disabled:shadow-none',
+  secondary:
+    'border border-line-strong bg-surface text-ink shadow-sm hover:-translate-y-0.5 hover:border-accent hover:bg-elevated hover:shadow-md active:translate-y-0 disabled:border-line disabled:bg-sunken disabled:text-ink-faint disabled:shadow-none',
   ghost:
-    'bg-transparent text-ink-muted hover:bg-elevated hover:text-ink disabled:bg-transparent disabled:opacity-50',
+    'border border-transparent bg-transparent text-ink-muted hover:-translate-y-0.5 hover:border-line hover:bg-elevated hover:text-ink hover:shadow-sm active:translate-y-0 disabled:border-transparent disabled:bg-transparent disabled:opacity-50 disabled:shadow-none',
 };
 const SIZES: Record<Size, string> = {
-  md: 'h-11 px-4 text-[0.9375rem]',
-  sm: 'h-9 px-3 text-sm',
+  md: 'h-11 px-5 text-[0.9375rem]',
+  sm: 'h-9 px-3.5 text-sm',
   icon: 'size-10 shrink-0',
 };
 
@@ -31,8 +32,8 @@ export function Button({ variant = 'secondary', size = 'md', asChild, className,
     <Tag
       {...(asChild ? {} : { type: 'button' as const })}
       className={cn(
-        'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors',
-        'disabled:cursor-not-allowed disabled:text-ink-faint',
+        'relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold tracking-[-0.01em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:translate-y-px disabled:pointer-events-none disabled:opacity-45',
+        '[&>svg]:shrink-0',
         VARIANTS[variant],
         SIZES[size],
         className,

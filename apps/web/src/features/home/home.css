@@ -42,6 +42,11 @@
   background: linear-gradient(0deg, var(--k-canvas, #0b0e14) 0%, transparent 62%);
 }
 
+/* Cathédrale garde un hero sombre : le texte et les actions ne perdent pas leur contraste. */
+[data-theme="cathedrale"] .home-hero-scrim-bottom {
+  background: linear-gradient(0deg, rgb(11 14 20 / 92%) 0%, transparent 62%);
+}
+
 .home-hero-scrim-mobile {
   display: none;
   inset: 0;
@@ -128,8 +133,54 @@
 .home-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.85rem;
   margin-top: 1.5rem;
+}
+
+.home-hero-actions .home-hero-primary {
+  box-shadow: 0 12px 30px rgb(0 0 0 / 25%);
+}
+
+.home-hero-actions .home-hero-primary:hover {
+  box-shadow: 0 16px 34px rgb(0 0 0 / 35%);
+}
+
+/* Le hero utilise une image sombre dans les deux thèmes : ses actions restent explicitement claires. */
+.home-hero-actions .home-hero-ghost {
+  border-color: rgb(255 255 255 / 28%);
+  background: rgb(255 255 255 / 8%);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+}
+
+.home-hero-actions .home-hero-ghost:hover {
+  border-color: rgb(255 255 255 / 55%);
+  background: rgb(255 255 255 / 15%);
+  color: #fff;
+}
+
+.home-hero-actions .home-hero-ghost:focus-visible {
+  outline-color: #86efac;
+}
+
+/* Le hero reste sombre dans les deux thèmes : ses contrôles secondaires y restent lisibles. */
+.home-hero .home-prompt-secondary {
+  color: #cbd5e1;
+}
+
+.home-hero .home-prompt-secondary:hover {
+  border-color: rgb(255 255 255 / 20%);
+  color: #fff;
+}
+
+.home-hero .home-prompt-example {
+  color: #cbd5e1;
+  text-decoration-color: #64748b;
+}
+
+.home-hero .home-prompt-example:hover {
+  color: #fff;
+  text-decoration-color: #86efac;
 }
 
 .home-hero-links {
@@ -290,19 +341,28 @@
 
 .home-filter {
   min-height: 2.5rem;
-  padding: 0.5rem 0.8rem;
+  padding: 0.5rem 0.85rem;
   border: 1px solid var(--k-line);
-  border-radius: 0.35rem;
+  border-radius: 0.55rem;
   background: var(--k-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
   color: var(--k-ink-muted);
   font-size: 0.82rem;
+  transition:
+    border-color 180ms,
+    background-color 180ms,
+    box-shadow 180ms,
+    color 180ms,
+    transform 180ms;
 }
 
 .home-filter:hover,
 .home-filter[aria-pressed="true"] {
   border-color: var(--k-accent);
   background: var(--k-elevated);
+  box-shadow: 0 5px 14px rgb(0 0 0 / 12%);
   color: var(--k-accent-ink);
+  transform: translateY(-1px);
 }
 
 .home-filter-count {
@@ -350,18 +410,21 @@
   min-height: 12rem;
   padding: 1.15rem;
   border: 1px solid var(--k-line);
-  border-radius: 0.55rem;
+  border-radius: 0.75rem;
   background: var(--k-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
   color: var(--k-ink);
   transition:
-    border-color 150ms,
-    background-color 150ms,
-    transform 150ms;
+    border-color 180ms,
+    background-color 180ms,
+    box-shadow 180ms,
+    transform 180ms;
 }
 
 .home-module-card:hover {
   border-color: var(--k-accent);
   background: var(--k-elevated);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 14%);
   transform: translateY(-2px);
 }
 

@@ -100,7 +100,7 @@ export function PromptForm({ label, allowAi = true, examples = EXAMPLES.length }
       <label htmlFor={id} className="mb-2 block font-medium text-sm">
         {label}
       </label>
-      <div className="flex @md:flex-row flex-col items-end gap-2 rounded-lg border border-line-strong bg-sunken p-2 focus-within:border-accent">
+      <div className="flex @md:flex-row flex-col items-end gap-2 rounded-xl border border-line-strong bg-sunken/90 p-2 shadow-lg transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
         <textarea
           id={id}
           rows={2}
@@ -124,6 +124,7 @@ export function PromptForm({ label, allowAi = true, examples = EXAMPLES.length }
             type="button"
             variant="ghost"
             size="sm"
+            className="home-prompt-secondary"
             disabled={pending || reading}
             onClick={() => file.current?.click()}
           >
@@ -176,7 +177,7 @@ export function PromptForm({ label, allowAi = true, examples = EXAMPLES.length }
                 setImage(null);
                 run(e);
               }}
-              className="py-1 text-left text-ink-muted text-sm underline decoration-line-strong underline-offset-4 hover:text-ink hover:decoration-accent"
+              className="home-prompt-example py-1 text-left text-ink-muted text-sm underline decoration-line-strong underline-offset-4 hover:text-ink hover:decoration-accent"
             >
               {e}
             </button>

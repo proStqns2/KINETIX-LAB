@@ -16,7 +16,7 @@ const NAV = READY.filter((module) => QUICK_PATHS.includes(module.path));
 export function Header({ onSearch }: { onSearch: () => void }) {
   const [menu, setMenu] = useState(false);
   return (
-    <header className="sticky top-0 z-header border-line border-b bg-sunken">
+    <header className="sticky top-0 z-header border-line border-b bg-sunken/95 shadow-sm backdrop-blur-xl">
       <div className="flex h-14 items-center gap-1 px-4 sm:px-6">
         <Link to="/" className="mr-4 flex items-center gap-2.5" aria-label="KINETIX LAB, accueil">
           <BrandMark />
@@ -29,7 +29,7 @@ export function Header({ onSearch }: { onSearch: () => void }) {
             <Link
               key={m.path}
               to={m.path}
-              className="flex h-full items-center border-transparent border-b-2 px-2 text-ink-muted text-sm hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
+              className="flex h-full items-center rounded-t-md border-transparent border-b-2 px-3 text-ink-muted text-sm transition-colors hover:bg-elevated hover:text-ink aria-[current=page]:border-accent aria-[current=page]:bg-elevated aria-[current=page]:text-ink"
             >
               {m.title}
             </Link>
@@ -47,7 +47,9 @@ export function Header({ onSearch }: { onSearch: () => void }) {
             className="max-sm:hidden"
           >
             <Search size={16} aria-hidden="true" />
-            <kbd className="font-mono text-ink-faint text-xs">Ctrl K</kbd>
+            <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-ink-faint text-[0.65rem] shadow-sm">
+              Ctrl K
+            </kbd>
           </Button>
           <ThemeToggle />
           <Button
@@ -75,7 +77,7 @@ function HealthLink() {
   return (
     <Link
       to="/status"
-      className="flex h-9 items-center gap-2 rounded-md px-2.5 text-ink-muted text-sm hover:bg-elevated hover:text-ink"
+      className="flex h-9 items-center gap-2 rounded-lg px-3 text-ink-muted text-sm transition-colors hover:bg-elevated hover:text-ink"
       title="Voir l'état du service"
     >
       <Lamp tone={tone} />

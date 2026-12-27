@@ -40,7 +40,10 @@ export function ScienceBar() {
               </option>
             ))}
           </select>
-          <fieldset className="flex items-center gap-1" aria-label="Mode de lecture">
+          <fieldset
+            className="flex items-center gap-1 rounded-lg border border-line bg-sunken p-1"
+            aria-label="Mode de lecture"
+          >
             <legend className="sr-only">Mode de lecture</legend>
             {(['etudiant', 'ingenieur'] as const).map((value) => (
               <Button

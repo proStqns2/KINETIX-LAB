@@ -1,6 +1,11 @@
 import * as monaco from 'monaco-editor/editor/editor.api.js';
 import 'monaco-editor/editor/browser/coreCommands.js';
 import 'monaco-editor/editor/contrib/clipboard/browser/clipboard.js';
+// Ces deux contributions enregistrent les caches de services attendus par le cœur de
+// l'éditeur. Sans elles, `monaco.editor.create` journalise « depends on UNKNOWN service
+// ICodeLensCache / IInlayHintsCache » à chaque (re)création de l'éditeur.
+import 'monaco-editor/editor/contrib/codelens/browser/codeLensCache.js';
+import 'monaco-editor/editor/contrib/inlayHints/browser/inlayHintsController.js';
 import 'monaco-editor/languages/features/json/register.js';
 import { useEffect, useRef } from 'react';
 

@@ -30,8 +30,8 @@ export function StepTrail({
         <li key={phase.id} data-status={phase.status} className="k-trail-step">
           <span className="k-trail-dot" aria-hidden="true" />
           <span className="min-w-0">
-            <span className="block truncate text-xs">{phase.label}</span>
-            <span className="font-mono text-[11px] text-ink-faint" data-testid="step-trail-status">
+            <span className="block truncate text-ink text-xs">{phase.label}</span>
+            <span className="font-mono text-[11px] text-ink-muted" data-testid="step-trail-status">
               {phase.status === 'done' ? formatDuration(phase.ms) : STATUS_LABEL[phase.status]}
             </span>
           </span>

@@ -1384,14 +1384,19 @@ html[data-motion="reduced"] .k-float {
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
-  padding-left: 1.1rem;
+  /* Fond opaque : le contraste reste mesurable et suffisant dans les deux thèmes. */
+  padding: 0.3rem 0.5rem 0.3rem 1.4rem;
+  border: 1px solid var(--k-line);
+  border-radius: 0.4rem;
+  background: var(--k-surface);
+  color: var(--k-ink);
 }
 
 .k-trail-step::before {
   position: absolute;
   top: 50%;
-  left: 0;
-  width: 0.55rem;
+  left: 0.5rem;
+  width: 0.5rem;
   height: 0.55rem;
   transform: translateY(-50%);
   border: 1px solid var(--k-line-strong);

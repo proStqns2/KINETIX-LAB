@@ -48,7 +48,8 @@ test('l’analyse statique du source est réelle et visible', async ({ page }) =
   await open(page, '/opencad');
   const survey = page.getByTestId('source-survey');
   await expect(survey).toContainText('lignes');
-  await expect(survey).toContainText('booléens');
+  // Le source d'exemple peut n'avoir qu'un seul booléen : l'accord est réel.
+  await expect(survey).toContainText(/booléens?/);
 });
 
 test('le mouvement réduit conserve les mesures et les étapes', async ({ page }) => {

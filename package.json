@@ -25,6 +25,11 @@
     "check:secrets": "node scripts/check-secrets.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm check:boundaries && pnpm test && pnpm build && pnpm check:budgets && pnpm check:secrets"
   },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.12",

@@ -1,5 +1,5 @@
 import { cn } from '@kinetix/ui';
-import Image from 'next/image';
+import Image from '@/shared/image';
 import { type MediaEntry, mediaUrl } from '@/lib/media';
 
 interface PageBackdropProps {

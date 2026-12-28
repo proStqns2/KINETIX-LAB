@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node ../../scripts/copy-kernel-wasm.mjs && next dev --webpack",
-    "build": "node ../../scripts/copy-kernel-wasm.mjs && next build --webpack",
-    "start": "next start --hostname 0.0.0.0"
+    "dev": "node ../../scripts/copy-kernel-wasm.mjs && vite",
+    "build": "node ../../scripts/copy-kernel-wasm.mjs && vite build",
+    "preview": "node ../../scripts/copy-kernel-wasm.mjs && vite preview --host 0.0.0.0 --port 3000"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
@@ -23,7 +23,7 @@
     "@kinetix/viz": "workspace:*",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
-    "@tailwindcss/postcss": "4.3.5",
+    "@tanstack/react-router": "1.132.0",
     "@xyflow/react": "13.1.0",
     "cmdk": "1.1.1",
     "elkjs": "0.11.0",
@@ -31,7 +31,6 @@
     "lucide-react": "1.96.0",
     "manifold-3d": "4.0.0",
     "monaco-editor": "0.58.0",
-    "next": "16.5.3",
     "radix-ui": "1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -43,9 +42,12 @@
     "zustand": "5.1.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.180.0",
-    "tailwindcss": "4.3.5"
+    "@vitejs/plugin-react": "5.1.0",
+    "tailwindcss": "4.3.5",
+    "vite": "6.4.6"
   }
 }

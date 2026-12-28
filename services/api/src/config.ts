@@ -28,11 +28,14 @@ const positiveInt = (value: string | undefined, fallback: number): number => {
 /** Les clés ne sont lues qu'ici, côté serveur, et ne sortent jamais dans une réponse ni un journal. */
 export function readConfig(env: Env): ApiConfig {
   const providers: ProviderConfig[] = [];
-  if (env.GEMINI_API_KEY) {
+  // La variable peut être définie sous GEMINI_API_KEY (convention) ou Gemini_Key
+  // (nom utilisé dans les réglages du projet Vercel). Les deux alias sont acceptés.
+  const geminiKey = env.GEMINI_API_KEY || env.Gemini_Key;
+  if (geminiKey) {
     providers.push({
       id: 'gemini',
       baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
-      apiKey: env.GEMINI_API_KEY,
+      apiKey: geminiKey,
       model: env.GEMINI_MODEL || 'gemini-4-hydrogen',
     });
   }

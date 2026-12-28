@@ -305,6 +305,21 @@ describe('suggestions SysML/UML', () => {
   });
 });
 
+describe('configuration des clés', () => {
+  it('lit Gemini_Key comme alias de GEMINI_API_KEY', () => {
+    const withAlias = readConfig({ Gemini_Key: KEY });
+    expect(withAlias.providers).toHaveLength(1);
+    expect(withAlias.providers[0]).toMatchObject({ id: 'gemini', apiKey: KEY });
+  });
+  it('privilégie GEMINI_API_KEY quand les deux sont présents', () => {
+    const both = readConfig({ GEMINI_API_KEY: 'valeur-convention', Gemini_Key: 'valeur-alias' });
+    expect(both.providers[0]?.apiKey).toBe('valeur-convention');
+  });
+  it('aucun fournisseur quand aucune clé n’est fournie', () => {
+    expect(readConfig({}).providers).toHaveLength(0);
+  });
+});
+
 describe('garde-fous', () => {
   it('limite le débit par adresse', async () => {
     const { ask } = setup(() => geminiReply(JSON.stringify(SPEC)), { perMinute: 2 });

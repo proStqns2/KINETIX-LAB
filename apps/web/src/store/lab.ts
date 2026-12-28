@@ -88,7 +88,18 @@ export const useLab = create<LabState>()(
         workflow: null,
         notice: null,
         setTheme: (theme) => {
-          if (typeof document !== 'undefined') document.documentElement.dataset.theme = theme;
+          if (typeof document !== 'undefined') {
+            const root = document.documentElement;
+            // Bascule atomique : on force `transition: none` le temps d'un
+            // repaint (double rAF) pour éviter l'orage de repaint grisâtre
+            // intermédiaire, puis on retire la classe. La bascule est nette
+            // et synchronisée, sans désynchronisation.
+            root.classList.add('theme-switching');
+            root.dataset.theme = theme;
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => root.classList.remove('theme-switching')),
+            );
+          }
           set({ theme });
         },
         setMotion: (motion) => set({ motion }),

@@ -13,3 +13,23 @@
   font-display: swap;
   unicode-range: U+0-FF, U+152-153, U+2000-206F, U+20AC;
 }
+
+/**
+ * Bascule de thème atomique : pendant un repaint (double rAF), on force
+ * `transition: none` pour éviter l'orage de repaint grisâtre intermédiaire.
+ * La classe est retirée après, la bascule est nette et synchronisée.
+ */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+/**
+ * Optimisation mémoire : les sections longues hors écran (ateliers, listes)
+ * sont rendues lazily via content-visibility, avec une taille intrinsèque
+ * fallback pour limiter le décalage de scroll.
+ */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 24rem;
+}

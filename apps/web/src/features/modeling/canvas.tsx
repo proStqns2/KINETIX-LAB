@@ -15,6 +15,7 @@ import {
   ReactFlowProvider,
   useNodesState,
 } from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
 import { memo, useEffect, useMemo } from 'react';
 import { canConnect, type ModelingFlowNode, toFlowEdges, toFlowNodes } from './graph';
 import { NODE_TYPES } from './nodes';

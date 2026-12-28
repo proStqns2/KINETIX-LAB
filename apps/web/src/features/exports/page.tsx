@@ -175,7 +175,7 @@ function CadExport() {
     }
   };
   return (
-    <section aria-labelledby="cad-export-title" className="mx-auto w-full max-w-5xl p-4 sm:p-6">
+    <section aria-labelledby="cad-export-title" className="cv-auto mx-auto w-full max-w-5xl p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 id="cad-export-title" className="font-semibold text-xl">

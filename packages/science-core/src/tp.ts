@@ -1,7 +1,9 @@
 import { analyseCircuit, CIRCUIT_PRESETS } from './circuits';
 import { CONTROL_PRESETS, closedLoop } from './control';
+import { analyseBeam, BEAM_PRESETS } from './rdm';
+import { analyseThermique } from './thermal';
 
-export const TP_IDS = ['tp01', 'tp02', 'tp03', 'tp04'] as const;
+export const TP_IDS = ['tp01', 'tp02', 'tp03', 'tp04', 'tp05', 'tp06'] as const;
 export type TpId = (typeof TP_IDS)[number];
 
 export interface TpQuiz {
@@ -108,6 +110,46 @@ export const TP_DEFINITIONS: readonly TpDefinition[] = [
       explanation: 'La tension de sortie est aux bornes de R2 ; elle vaut donc V·R2/(R1 + R2).',
     },
   },
+  {
+    id: 'tp05',
+    title: 'TP05 · Flèche et contrainte d’une poutre',
+    discipline: 'Résistance des matériaux',
+    level: 'Spé',
+    labPath: '/rdm-lab',
+    objective:
+      'Calculer le moment fléchissant, la flèche et la contrainte maximale d’une poutre Euler-Bernoulli.',
+    protocol: [
+      'Ouvrir RDM Lab et charger la console en acier.',
+      'Relever L, E, la section et la charge appliquée.',
+      'Comparer la flèche et la contrainte théoriques à la mesure.',
+    ],
+    quiz: {
+      question: 'La flèche maximale d’une console soumise à une charge en bout est proportionnelle à…',
+      options: ['F·L²', 'F·L³', 'F·L⁴'],
+      correctIndex: 1,
+      explanation:
+        'Pour une console avec charge concentrée en bout, vmax = F·L³/(3EI) : la flèche croît comme L³.',
+    },
+  },
+  {
+    id: 'tp06',
+    title: 'TP06 · Conduction à travers une paroi',
+    discipline: 'Thermique du bâtiment',
+    level: 'Spé',
+    labPath: '/thermal-lab',
+    objective: 'Calculer la résistance thermique, le flux et la conductance d’une paroi multicouche.',
+    protocol: [
+      'Ouvrir Thermal Lab et composez la paroi de l’intérieur vers l’extérieur.',
+      'Relever les épaisseurs et conductivités des couches.',
+      'Calculer Rt = Σ eᵢ/λᵢ + 1/hᵢ + 1/hₑ puis le flux Φ = S·ΔT/Rt.',
+    ],
+    quiz: {
+      question: 'Que vaut la conductance U d’une paroi pour une résistance totale Rt = 2,5 (m²·K)/W ?',
+      options: ['0,25 W/(m²·K)', '0,4 W/(m²·K)', '2,5 W/(m²·K)'],
+      correctIndex: 1,
+      explanation: 'La conductance est l’inverse de la résistance totale : U = 1/Rt = 1/2,5 = 0,4 W/(m²·K).',
+    },
+  },
 ];
 
 function preset(id: string) {
@@ -163,6 +205,33 @@ export function theoryFor(id: TpId): TpTheory {
         label: 'Tension de Thévenin',
         unit: 'V',
         value: analysis.equivalent.voltage,
+      };
+    }
+    case 'tp05': {
+      const presetBeam = BEAM_PRESETS.find((item) => item.id === 'console-acier') ?? BEAM_PRESETS[0];
+      if (!presetBeam) throw new Error('Le catalogue de poutres est vide.');
+      const analysis = analyseBeam(presetBeam.spec);
+      return {
+        id: 'contrainte-max',
+        label: 'Contrainte maximale de flexion',
+        unit: 'MPa',
+        value: analysis.maxStress / 1e6,
+      };
+    }
+    case 'tp06': {
+      const analysis = analyseThermique({
+        surface: 10,
+        insideTemp: 20,
+        outsideTemp: -5,
+        insideExchange: 8,
+        outsideExchange: 25,
+        layers: [{ material: 'concrete', conductivity: 1.7, thickness: 0.2, label: 'Béton' }],
+      });
+      return {
+        id: 'conductance-u',
+        label: 'Conductance de la paroi',
+        unit: 'W/(m²·K)',
+        value: analysis.uValue,
       };
     }
   }

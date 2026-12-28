@@ -2,6 +2,8 @@ export * from './circuits';
 export * from './complex';
 export * from './control';
 export * from './frequency';
+export * from './rdm';
 export * from './reports';
 export * from './schemas';
+export * from './thermal';
 export * from './tp';

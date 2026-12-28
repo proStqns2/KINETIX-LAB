@@ -1,9 +1,10 @@
-import { Badge, Button } from '@kinetix/ui';
+import { Badge, Button, Lamp } from '@kinetix/ui';
 import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from '@/navigation';
 import { cadModelFromSpec } from '@/shared/cad/mechanism';
 import { useCad } from '@/shared/cad/store';
 import { PromptForm } from '@/shared/mechanism/prompt';
+import { describeHealth, useHealth } from '@/store/health';
 import { useLab } from '@/store/lab';
 
 const Verdict = lazy(() =>
@@ -17,7 +18,11 @@ export function SparkAssistant() {
   const notify = useLab((state) => state.notify);
   const navigate = useNavigate({ from: '/spark' });
   const [generating, setGenerating] = useState(false);
+  const health = useHealth();
+  const [healthLabel, healthTone] = describeHealth(health);
 
+  // L'IA est nécessaire pour produire un spec et afficher le bouton « Générer la CAO 3D ».
+  const aiReady = health.kind === 'ready' && health.health.state !== 'not_configured';
   const aiSpec = outcome?.kind === 'ai' && outcome.response.ok ? outcome.response.spec : null;
 
   const generateCad = () => {
@@ -47,8 +52,20 @@ export function SparkAssistant() {
             Décrivez votre système : le schéma et les résultats se recalculent ici.
           </p>
         </div>
-        <Badge tone="ok">Local d’abord</Badge>
+        <div className="flex items-center gap-2">
+          <Lamp tone={healthTone} />
+          <Badge tone={healthTone}>{healthLabel}</Badge>
+        </div>
       </div>
+      {!aiReady && health.kind === 'ready' && (
+        <p
+          role="status"
+          className="rounded-md border border-line bg-sunken/60 px-3 py-2 text-xs text-ink-muted"
+        >
+          L’IA serveur est désactivée : seule la bibliothèque locale répond. Le bouton « Générer la CAO 3D »
+          apparaît dès que l’IA est opérationnelle.
+        </p>
+      )}
       <PromptForm label="Décrivez un mécanisme, ou modifiez celui affiché" />
       <div className="border-line border-t pt-3" aria-live="polite">
         {outcome && (

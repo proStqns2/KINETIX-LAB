@@ -144,6 +144,41 @@ export const MODULES: readonly LabModule[] = [
     undefined,
   ),
   ready('/exports', 'Exports', 'Tous les exports réunis en un seul endroit.', 'M2', 'simulation'),
+  ready(
+    '/robotics-sim',
+    'Robotics Simulation',
+    'Rover à roues différentielles : BOM, pilotage en direct, simulation calculée et monteur série.',
+    'M3',
+    'simulation',
+  ),
+  ready(
+    '/electronics-spark',
+    'Electronics Spark',
+    'Circuits RLC et filtres : impédance, puissance et réponse fréquentielle calculées.',
+    'M3',
+    'simulation',
+  ),
+  ready(
+    '/learn-3d-modeling',
+    'Learn 3D Modeling',
+    'Modélisation 3D par primitives : scène calculée, visualisation et exports STL/OBJ/glTF.',
+    'M3',
+    'conception',
+  ),
+  ready(
+    '/mechanical-agent',
+    'Mechanical Simulation Agent',
+    'Un agent IA analyse un mécanisme réel : mobilité et hyperstatisme calculés, simulation animée.',
+    'M3',
+    'calcul',
+  ),
+  ready(
+    '/modeling',
+    'Modeling',
+    'Atelier de modélisation 3D : ajoutez, déplacez et exportez des pièces calculées.',
+    'M3',
+    'conception',
+  ),
 ];
 
 export const READY = MODULES.filter((m) => m.status === 'ready');

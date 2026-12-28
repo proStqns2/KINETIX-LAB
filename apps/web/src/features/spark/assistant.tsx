@@ -1,5 +1,8 @@
-import { Badge } from '@kinetix/ui';
-import { lazy, Suspense } from 'react';
+import { Badge, Button } from '@kinetix/ui';
+import { lazy, Suspense, useState } from 'react';
+import { useNavigate } from '@/navigation';
+import { cadModelFromSpec } from '@/shared/cad/mechanism';
+import { useCad } from '@/shared/cad/store';
 import { PromptForm } from '@/shared/mechanism/prompt';
 import { useLab } from '@/store/lab';
 
@@ -10,6 +13,28 @@ const Verdict = lazy(() =>
 /** La saisie et le compte rendu partagent le même store que le schéma et les exports. */
 export function SparkAssistant() {
   const outcome = useLab((state) => state.outcome);
+  const setModel = useCad((state) => state.setModel);
+  const notify = useLab((state) => state.notify);
+  const navigate = useNavigate({ from: '/spark' });
+  const [generating, setGenerating] = useState(false);
+
+  const aiSpec = outcome?.kind === 'ai' && outcome.response.ok ? outcome.response.spec : null;
+
+  const generateCad = () => {
+    if (!aiSpec || generating) return;
+    setGenerating(true);
+    try {
+      // Le modèle CAO est calculé à partir du spec, pas simulé : chaque solide devient une primitive.
+      const model = cadModelFromSpec(aiSpec);
+      setModel(model);
+      void navigate({ to: '/cad-3d' });
+      notify(`CAO 3D générée : ${model.parts.length} pièces calculées.`, 'ok');
+    } catch (cause) {
+      notify(`Génération CAO refusée : ${cause instanceof Error ? cause.message : String(cause)}`, 'danger');
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   return (
     <section aria-labelledby="spark-assistant-title" className="flex flex-col gap-4">
@@ -40,6 +65,16 @@ export function SparkAssistant() {
         >
           <Verdict />
         </Suspense>
+        {aiSpec && (
+          <div className="mt-3">
+            <Button size="sm" variant="primary" onClick={generateCad} disabled={generating}>
+              {generating ? 'Génération CAO…' : 'Générer la CAO 3D'}
+            </Button>
+            <p className="mt-1.5 text-ink-muted text-xs">
+              Le modèle proposé par l’IA est traduit en solides 3D calculés, puis ouvert dans la CAO.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );

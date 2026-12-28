@@ -2,9 +2,12 @@ import {
   defaultParams,
   findMechanism,
   type MechanismDef,
+  type MechanismState,
   type P2,
   type Params,
 } from '@kinetix/domain-kinematics';
+import type { MechanismSpec } from '@kinetix/spark-core';
+import { definitionFromSpec } from '@kinetix/spark-core/spec-model';
 import { z } from 'zod/mini';
 import { type CadModel, type CadPart, CadPartSchema, type PrimitiveKind, parseCadModel } from './model';
 
@@ -48,13 +51,28 @@ function barPart(
   });
 }
 
-/** Adapte une pose du solveur en primitives CAO paramétriques validées par Zod. */
+/** Adapte une scène cinématique en primitives CAO paramétriques validées par Zod. */
 export function cadModelFromMechanism(def: MechanismDef, params: Params, thetaDeg?: number): CadModel {
   const driver = def.driver(params);
   const problem = def.check(params);
   if (problem) throw new Error(problem);
   const q = thetaDeg === undefined ? driver.min : Math.min(driver.max, Math.max(driver.min, thetaDeg));
-  const state = def.at(params, q);
+  return cadModelFromState(def.at(params, q), `${def.name} · θ₁ ${q}`);
+}
+
+/**
+ * Construit un modèle CAO 3D réel à partir d'un `MechanismSpec` produit par l'IA.
+ * La scène du spec est interprétée exactement comme celle d'un mécanisme de
+ * bibliothèque : chaque solide devient une bielle/contour, chaque liaison un
+ * pivot. Le maillage est donc calculé, pas simulé.
+ */
+export function cadModelFromSpec(spec: MechanismSpec): CadModel {
+  const def = definitionFromSpec(spec);
+  return cadModelFromState(def.at({}, 0), `${spec.name} · modèle IA`);
+}
+
+/** Boucle commune : scène cinématique → primitives CAO, puis validation Zod stricte. */
+function cadModelFromState(state: MechanismState, name: string): CadModel {
   const parts: CadPart[] = [];
   state.scene.forEach((element, index) => {
     if (element.kind === 'bar' || element.kind === 'outline') {
@@ -107,7 +125,7 @@ export function cadModelFromMechanism(def: MechanismDef, params: Params, thetaDe
       );
     }
   });
-  return parseCadModel({ name: `${def.name} · θ₁ ${q}`, parts });
+  return parseCadModel({ name, parts });
 }
 
 /** Lit une adresse SI-Spark sans conserver de clés inconnues dans les paramètres. */

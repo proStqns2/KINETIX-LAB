@@ -106,7 +106,7 @@ export function TpWorkbench({ initialId }: { initialId?: string }) {
           <p className="mt-2 max-w-3xl text-ink-muted">{selected.objective}</p>
           <div className="mt-4 max-w-sm">
             <label htmlFor="tp-choice" className="font-semibold text-sm">
-              Bibliothèque TP01–TP04
+              Bibliothèque TP01–TP06
             </label>
             <select
               id="tp-choice"

@@ -47,13 +47,13 @@ const ProjectTpEntrySchema = z.object({
   conclusion: z.string().max(4000),
 });
 export const ProjectTpSchema = z.object({
-  id: z.enum(['tp01', 'tp02', 'tp03', 'tp04']),
+  id: z.enum(['tp01', 'tp02', 'tp03', 'tp04', 'tp05', 'tp06']),
   measurement: z.number().finite().nonnegative().nullable(),
   conclusion: z.string().max(4000),
-  /** Historique des quatre TP ; les champs du dessus restent la sélection courante. */
+  /** Historique des TP ouverts ; les champs du dessus restent la sélection courante. */
   entries: z
     .record(z.string(), ProjectTpEntrySchema)
-    .refine((value) => Object.keys(value).length <= 4, 'Quatre entrées TP au maximum.')
+    .refine((value) => Object.keys(value).length <= 6, 'Six entrées TP au maximum.')
     .optional(),
 });
 export type ProjectTp = z.infer<typeof ProjectTpSchema>;

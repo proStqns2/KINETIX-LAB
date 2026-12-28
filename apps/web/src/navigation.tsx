@@ -25,14 +25,18 @@ export interface SimlabSearch {
 export interface ElecLabSearch {
   circuit?: string;
 }
+export interface RdmLabSearch {
+  beam?: string;
+}
 export interface TpSearch {
-  tp?: 'tp01' | 'tp02' | 'tp03' | 'tp04';
+  tp?: 'tp01' | 'tp02' | 'tp03' | 'tp04' | 'tp05' | 'tp06';
 }
 export type CompatibleSearch = SparkSearch &
   IdSearch &
   ProjectSearch &
   SimlabSearch &
   ElecLabSearch &
+  RdmLabSearch &
   TpSearch & { [param: string]: string | number | undefined };
 
 const pathname = (asPath: string): string => asPath.split('?')[0] || '/';
@@ -66,10 +70,13 @@ const parseSearch = (path: string, raw: Record<string, unknown>): CompatibleSear
   if (path === '/sysml') return parseLabSearch(raw);
   if (path === '/simlab') return { ...(raw.vue === 'automatique' ? { vue: 'automatique' as const } : {}) };
   if (path === '/elec-lab') return { ...(typeof raw.circuit === 'string' ? { circuit: raw.circuit } : {}) };
+  if (path === '/rdm-lab') return { ...(typeof raw.beam === 'string' ? { beam: raw.beam } : {}) };
   if (path === '/tp') {
     const tp = raw.tp;
     return {
-      ...(tp === 'tp01' || tp === 'tp02' || tp === 'tp03' || tp === 'tp04' ? { tp } : {}),
+      ...(tp === 'tp01' || tp === 'tp02' || tp === 'tp03' || tp === 'tp04' || tp === 'tp05' || tp === 'tp06'
+        ? { tp }
+        : {}),
     };
   }
   if (path === '/workbench') {
@@ -127,6 +134,7 @@ export function useSearch(options: { from: '/agents' | '/system-design/modeling-
 export function useSearch(options: { from: '/workbench' }): ProjectSearch;
 export function useSearch(options: { from: '/simlab' }): SimlabSearch;
 export function useSearch(options: { from: '/elec-lab' }): ElecLabSearch;
+export function useSearch(options: { from: '/rdm-lab' }): RdmLabSearch;
 export function useSearch(options: { from: '/tp' }): TpSearch;
 export function useSearch(options?: { from?: string }): CompatibleSearch;
 export function useSearch(_options: { from?: string } = {}): CompatibleSearch {

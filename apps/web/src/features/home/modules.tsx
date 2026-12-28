@@ -70,6 +70,15 @@ const DISCIPLINES = [
     tpPath: '/tp',
   },
   {
+    id: 'materiaux',
+    title: 'Matériaux & Thermique',
+    description: 'RDM des poutres et conduction des parois, calculées à la parade.',
+    paths: ['/rdm-lab', '/thermal-lab'],
+    openPath: '/rdm-lab',
+    level: 'Spé',
+    tpPath: '/tp?tp=tp05',
+  },
+  {
     id: 'tp',
     title: 'TP & Rapports',
     description: 'Cahier de laboratoire, QCM et exports A4.',

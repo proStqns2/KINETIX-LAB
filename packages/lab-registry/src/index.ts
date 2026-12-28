@@ -63,6 +63,20 @@ export const MODULES: readonly LabModule[] = [
     'M3',
     'simulation',
   ),
+  ready(
+    '/rdm-lab',
+    'RDM Lab',
+    'Poutres Euler-Bernoulli : moment fléchissant, flèche, contrainte et sécurité élastique.',
+    'M3',
+    'simulation',
+  ),
+  ready(
+    '/thermal-lab',
+    'Thermal Lab',
+    'Conduction à travers une paroi multicouche : résistance, conductance, flux et températures.',
+    'M3',
+    'simulation',
+  ),
   ready('/tp', 'TP & Rapports', 'TP01–TP04, mesures, erreurs relatives, QCM et rapports A4.', 'M2', 'outils'),
   ready('/settings', 'Réglages', 'Vos préférences, réunies sur une page.', 'M1'),
   ready(

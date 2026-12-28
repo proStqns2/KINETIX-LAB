@@ -1,7 +1,7 @@
 import type { SparkImage } from '@kinetix/spark-core';
 import { Button } from '@kinetix/ui';
 import { ArrowRight, ImagePlus, X } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/shared/image';
 import { type ChangeEvent, type FormEvent, useId, useRef, useState } from 'react';
 import { useLab } from '@/store/lab';
 

@@ -1,5 +1,5 @@
 import { Button } from '@kinetix/ui';
-import Image from 'next/image';
+import Image from '@/shared/image';
 import { lazy, Suspense } from 'react';
 import { Link } from '@/navigation';
 import { PromptForm } from '@/shared/mechanism/prompt';

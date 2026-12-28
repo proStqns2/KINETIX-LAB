@@ -1,7 +1,6 @@
 import { findMechanism, type Params, type Space } from '@kinetix/domain-kinematics';
 import { parseLabSearch } from '@kinetix/modeling-core/bridge';
-import NextLink from 'next/link';
-import { useRouter } from 'next/router';
+import { Link as TanStackLink, useNavigate as useTanstackNavigate, useRouter } from '@tanstack/react-router';
 import { type AnchorHTMLAttributes, type ReactNode, useCallback, useMemo } from 'react';
 
 export type SearchValue = string | number | boolean | null | undefined;
@@ -109,30 +108,21 @@ type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   children?: ReactNode;
 };
 
-/** Lien Next.js avec l'API `to`/`search` utilisée par les ateliers existants. */
+/** Lien TanStack Router avec l'API `to`/`search` utilisée par les ateliers existants. */
 export function Link({ to, search, replace, scroll, children, ...props }: LinkProps) {
   const router = useRouter();
-  const current = pathname(router.asPath);
-  const active = !search && current === to.split('?')[0];
   const href = withSearch(to, search);
-  // Préchargement au survol/focus : le chunk de la route cible est récupéré
-  // avant le clic pour une navigation quasi instantanée.
-  const prefetch = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    void router.prefetch(href);
-  }, [href, router]);
+  const current = pathname(router.state.location.href);
+  const active = !search && current === to.split('?')[0];
   return (
-    <NextLink
-      href={href}
+    <TanStackLink
+      to={href}
       replace={replace}
-      scroll={scroll}
       aria-current={props['aria-current'] ?? (active ? 'page' : undefined)}
-      onMouseEnter={prefetch}
-      onFocus={prefetch}
       {...props}
     >
       {children}
-    </NextLink>
+    </TanStackLink>
   );
 }
 
@@ -148,8 +138,9 @@ export function useSearch(options: { from: '/tp' }): TpSearch;
 export function useSearch(options?: { from?: string }): CompatibleSearch;
 export function useSearch(_options: { from?: string } = {}): CompatibleSearch {
   const router = useRouter();
-  const path = pathname(router.asPath);
-  return useMemo(() => parseSearch(path, rawSearch(router.asPath)), [path, router.asPath]);
+  const href = router.state.location.href;
+  const path = pathname(href);
+  return useMemo(() => parseSearch(path, rawSearch(href)), [path, href]);
 }
 
 export interface NavigateOptions {
@@ -161,16 +152,20 @@ export interface NavigateOptions {
 
 export function useNavigate(options?: { from?: string }) {
   const router = useRouter();
+  const tanstackNavigate = useTanstackNavigate();
   const from = options?.from;
   return useCallback(
     async (next: NavigateOptions = {}) => {
-      const to = next.to ?? from ?? pathname(router.asPath);
+      const to = next.to ?? from ?? pathname(router.state.location.href);
       const href = withSearch(to, next.search);
-      const scroll = next.resetScroll !== false;
-      if (next.replace) return router.replace(href, undefined, { scroll });
-      return router.push(href, undefined, { scroll });
+      if (next.resetScroll === false) {
+        if (next.replace) return tanstackNavigate({ to: href, replace: true, noScroll: true });
+        return tanstackNavigate({ to: href, noScroll: true });
+      }
+      if (next.replace) return tanstackNavigate({ to: href, replace: true });
+      return tanstackNavigate({ to: href });
     },
-    [from, router],
+    [from, router, tanstackNavigate],
   );
 }
 
@@ -180,7 +175,8 @@ export function useRouterState<T>({
   select: (state: { location: { pathname: string; search: CompatibleSearch } }) => T;
 }): T {
   const router = useRouter();
-  const path = pathname(router.asPath);
-  const search = useMemo(() => parseSearch(path, rawSearch(router.asPath)), [path, router.asPath]);
+  const href = router.state.location.href;
+  const path = pathname(href);
+  const search = useMemo(() => parseSearch(path, rawSearch(href)), [path, href]);
   return select({ location: { pathname: path, search } });
 }

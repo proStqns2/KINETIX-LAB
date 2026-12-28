@@ -9,8 +9,10 @@ import '@/styles.css';
 import '@/features/home/home.css';
 import '@/features/workflow/canvas.css';
 import '@/shared/tp/tp.css';
-import '@xyflow/react/dist/style.css';
-import 'uplot/dist/uPlot.min.css';
+
+// Le CSS de xyflow et uplot est importé par les composants qui en ont besoin
+// (modeling/canvas, workflow/canvas, simlab/mechanics-console) pour ne pas le
+// charger sur les pages qui n'utilisent ni graphes ni courbes.
 
 const PAGE_TITLES: Record<string, string> = {
   '/': 'IA & science d’ingénieur',

@@ -4,6 +4,7 @@ import { Badge, Button, Slider } from '@kinetix/ui';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type uPlot from 'uplot';
+import 'uplot/dist/uPlot.min.css';
 import { download } from '@/lib/download';
 import { formatValue } from '@/lib/format';
 import { useCourseSamples } from '@/shared/mechanism/use-course-samples';
@@ -177,6 +178,10 @@ export function MechanicsConsole() {
     if (!playing || !animationVisible) return;
     let animation = 0;
     let last = performance.now();
+    // Throttle le setState : la boucle rAF calcule à 60 Hz via angleRef, mais
+    // le re-render React (scène + slider + lecteurs) ne suit qu'à ~30 Hz. La
+    // scène reste fluide et les re-renders sont divisés par deux.
+    let lastRender = 0;
     const tick = (now: number) => {
       const currentDriver = def.driver(params);
       const range = currentDriver.max - currentDriver.min;
@@ -195,7 +200,10 @@ export function MechanicsConsole() {
         }
       }
       angleRef.current = next;
-      setAngle(next);
+      if (now - lastRender >= 30) {
+        lastRender = now;
+        setAngle(next);
+      }
       animation = requestAnimationFrame(tick);
     };
     animation = requestAnimationFrame(tick);

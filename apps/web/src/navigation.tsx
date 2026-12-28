@@ -114,12 +114,21 @@ export function Link({ to, search, replace, scroll, children, ...props }: LinkPr
   const router = useRouter();
   const current = pathname(router.asPath);
   const active = !search && current === to.split('?')[0];
+  const href = withSearch(to, search);
+  // Préchargement au survol/focus : le chunk de la route cible est récupéré
+  // avant le clic pour une navigation quasi instantanée.
+  const prefetch = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    void router.prefetch(href);
+  }, [href, router]);
   return (
     <NextLink
-      href={withSearch(to, search)}
+      href={href}
       replace={replace}
       scroll={scroll}
       aria-current={props['aria-current'] ?? (active ? 'page' : undefined)}
+      onMouseEnter={prefetch}
+      onFocus={prefetch}
       {...props}
     >
       {children}

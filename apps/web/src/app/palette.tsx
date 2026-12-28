@@ -2,7 +2,7 @@ import { LIBRARY } from '@kinetix/domain-kinematics';
 import { MODULES } from '@kinetix/lab-registry';
 import { Dialog } from '@kinetix/ui';
 import { Command, defaultFilter } from 'cmdk';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from '@/navigation';
 import { useLab } from '@/store/lab';
 
@@ -50,33 +50,36 @@ export default function Palette({
     action();
   };
 
-  const items: PaletteItem[] = [
-    ...MODULES.map((m) => ({
-      group: 'Modules' as const,
-      value: m.title,
-      keywords: [m.summary, m.path],
-      label: m.title,
-      hint: m.status === 'soon' ? 'bientôt' : m.path,
-      action: () => void navigate({ to: m.path }),
-    })),
-    ...LIBRARY.map((d) => ({
-      group: 'Mécanismes' as const,
-      value: d.name,
-      keywords: [d.id, ...d.aliases],
-      label: d.name,
-      action: () => {
-        openModel(d.id);
-        void navigate({ to: '/spark' });
+  const items = useMemo<PaletteItem[]>(
+    () => [
+      ...MODULES.map((m) => ({
+        group: 'Modules' as const,
+        value: m.title,
+        keywords: [m.summary, m.path],
+        label: m.title,
+        hint: m.status === 'soon' ? 'bientôt' : m.path,
+        action: () => void navigate({ to: m.path }),
+      })),
+      ...LIBRARY.map((d) => ({
+        group: 'Mécanismes' as const,
+        value: d.name,
+        keywords: [d.id, ...d.aliases],
+        label: d.name,
+        action: () => {
+          openModel(d.id);
+          void navigate({ to: '/spark' });
+        },
+      })),
+      {
+        group: 'Affichage' as const,
+        value: 'thème clair sombre cathédrale studio',
+        keywords: [],
+        label: theme === 'studio' ? 'Thème clair Cathédrale' : 'Thème sombre Studio Grid',
+        action: () => setTheme(theme === 'studio' ? 'cathedrale' : 'studio'),
       },
-    })),
-    {
-      group: 'Affichage' as const,
-      value: 'thème clair sombre cathédrale studio',
-      keywords: [],
-      label: theme === 'studio' ? 'Thème clair Cathédrale' : 'Thème sombre Studio Grid',
-      action: () => setTheme(theme === 'studio' ? 'cathedrale' : 'studio'),
-    },
-  ];
+    ],
+    [navigate, openModel, theme, setTheme],
+  );
 
   const onSearchChange = (query: string) => {
     setSearch(query);
@@ -84,13 +87,17 @@ export default function Palette({
     setValue(rank(items, query)[0]?.item.value);
   };
 
-  const ranked = rank(items, search);
-  const groups = GROUPS.map((name) => ({
-    name,
-    entries: ranked.filter((entry) => entry.item.group === name),
-  }))
-    .filter((group) => group.entries.length > 0)
-    .sort((a, b) => (b.entries[0]?.score ?? 0) - (a.entries[0]?.score ?? 0));
+  const ranked = useMemo(() => rank(items, search), [items, search]);
+  const groups = useMemo(
+    () =>
+      GROUPS.map((name) => ({
+        name,
+        entries: ranked.filter((entry) => entry.item.group === name),
+      }))
+        .filter((group) => group.entries.length > 0)
+        .sort((a, b) => (b.entries[0]?.score ?? 0) - (a.entries[0]?.score ?? 0)),
+    [ranked],
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Aller à">

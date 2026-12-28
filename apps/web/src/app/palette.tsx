@@ -58,7 +58,13 @@ export default function Palette({
         keywords: [m.summary, m.path],
         label: m.title,
         hint: m.status === 'soon' ? 'bientôt' : m.path,
-        action: () => void navigate({ to: m.path }),
+        action: () => {
+          if (/\.html(?:[?#]|$)/i.test(m.path) || /^https?:\/\//i.test(m.path) || m.path.startsWith('//')) {
+            window.location.assign(m.path);
+            return;
+          }
+          void navigate({ to: m.path });
+        },
       })),
       ...LIBRARY.map((d) => ({
         group: 'Mécanismes' as const,

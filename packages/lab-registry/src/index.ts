@@ -119,9 +119,9 @@ export const MODULES: readonly LabModule[] = [
   ready('/cad-3d', 'CAO 3D', 'La modélisation 3D des solides du mécanisme.', 'M3', 'conception'),
   ready('/ide-3d', 'IDE 3D', 'Un modèle 3D piloté par du code.', 'M3', 'conception'),
   ready(
-    '/opencad',
-    'OpenCAD',
-    'Importez et exécutez un source OpenSCAD sûr dans une page de modélisation 3D.',
+    '/Open-CAD.html',
+    'Open CAD',
+    'CAO JavaScript : écrivez des pièces 3D paramétriques en code et exportez en STL, OBJ ou 3MF.',
     'M3',
     'conception',
   ),
@@ -152,11 +152,11 @@ export const MODULES: readonly LabModule[] = [
     'simulation',
   ),
   ready(
-    '/electronics-spark',
-    'Electronics Spark',
-    'Circuits RLC et filtres : impédance, puissance et réponse fréquentielle calculées.',
+    '/Electronics-Spark.html',
+    'Electronics-Spark',
+    'Robot Builder & Simulation : concevez des robots 3D, câblez l’électronique et programmez-les.',
     'M3',
-    'simulation',
+    'conception',
   ),
   ready(
     '/learn-3d-modeling',

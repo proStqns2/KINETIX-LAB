@@ -12,7 +12,7 @@
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/((?!api/|assets/|fonts/|media/|cinema/|brand/|cad-references/|favicon.svg|robots.txt|manifold.wasm|theme.js|hero-preload.js).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|fonts/|media/|cinema/|brand/|cad-references/|favicon.svg|robots.txt|manifold.wasm|theme.js|hero-preload.js|\\.html).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

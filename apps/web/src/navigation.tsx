@@ -114,6 +114,20 @@ export function Link({ to, search, replace, scroll, children, ...props }: LinkPr
   const href = withSearch(to, search);
   const current = pathname(router.state.location.href);
   const active = !search && current === to.split('?')[0];
+
+  // Pages served as standalone HTML documents (e.g. /Open-CAD.html) must trigger
+  // a full-page navigation instead of a client-side router transition, otherwise
+  // the SPA would try to resolve them as internal routes and 404.
+  const isExternalDoc =
+    /\.html(?:[?#]|$)/i.test(to) || /^https?:\/\//i.test(to) || to.startsWith('//');
+  if (isExternalDoc) {
+    return (
+      <a href={href} {...props}>
+        {children}
+      </a>
+    );
+  }
+
   return (
     <TanStackLink
       to={href}

@@ -4,6 +4,7 @@
   overflow: hidden;
   border-bottom: 1px solid var(--k-line);
   background: #0b0e14;
+  min-height: 100svh;
 }
 
 .home-hero-image {
@@ -57,7 +58,7 @@
   display: flex;
   align-items: center;
   width: min(100%, 90rem);
-  min-height: min(48rem, calc(100dvh - 3.5rem));
+  min-height: 100svh;
   margin: 0 auto;
   padding: 5rem 1rem 7rem;
 }

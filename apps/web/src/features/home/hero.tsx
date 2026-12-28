@@ -1,5 +1,4 @@
 import { Button } from '@kinetix/ui';
-import Image from '@/shared/image';
 import { lazy, Suspense } from 'react';
 import { Link } from '@/navigation';
 import { PromptForm } from '@/shared/mechanism/prompt';
@@ -11,17 +10,12 @@ export function Hero() {
   return (
     <>
       <section className="home-hero" aria-labelledby="home-title">
-        <Image
-          src="/media/fond-1.webp"
+        <img
+          src="/media/hero-gemini.gif"
           alt=""
           aria-hidden="true"
           draggable={false}
-          fill
-          sizes="100vw"
-          priority
-          unoptimized
-          className="home-hero-image absolute inset-0 h-full w-full object-cover object-center pointer-events-none select-none md:object-[62%_center]"
-          style={{ filter: 'brightness(0.92) contrast(1.08)' }}
+          className="home-hero-image absolute inset-0 h-full w-full object-cover object-center pointer-events-none select-none"
         />
         <div className="home-hero-scrim home-hero-scrim-left" aria-hidden="true" />
         <div className="home-hero-scrim home-hero-scrim-top" aria-hidden="true" />

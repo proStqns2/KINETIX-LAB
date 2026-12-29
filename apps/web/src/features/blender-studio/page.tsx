@@ -9,12 +9,12 @@ import {
   Layers,
   Magnet,
   Move,
+  Plus,
   RotateCcw,
   RotateCw,
   Scale,
   Shrink,
   Trash2,
-  Union,
 } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { download } from '@/lib/download';
@@ -303,7 +303,7 @@ function Toolbar({
       </ToolButton>
       <span className="mx-1 h-6 w-px bg-line" aria-hidden="true" />
       <ToolButton label="Union" onClick={() => onBoolean('union')} disabled={busy}>
-        <Union size={15} aria-hidden="true" />
+        <Plus size={15} aria-hidden="true" />
       </ToolButton>
       <ToolButton label="Différence" onClick={() => onBoolean('difference')} disabled={busy}>
         <Eraser size={15} aria-hidden="true" />

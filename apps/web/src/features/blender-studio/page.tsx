@@ -422,7 +422,7 @@ function Outliner({
                 onClick={() => onToggleVisible(part.id)}
                 className="rounded p-1 text-ink-faint transition-colors hover:bg-sunken hover:text-ink"
                 title={part.visible === false ? 'Réveiller' : 'Masquer'}
-                aria-label={part.visible === false ? 'Réveiller l'objet' : 'Masquer l'objet'}
+                aria-label={part.visible === false ? "Réveiller l'objet" : "Masquer l'objet"}
               >
                 {part.visible === false ? <EyeOff /> : <Eye />}
               </button>

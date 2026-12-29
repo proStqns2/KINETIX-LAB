@@ -2,8 +2,8 @@ import { cn } from '@kinetix/ui';
 import Image from '@/shared/image';
 
 const logoMask = {
-  WebkitMaskImage: 'url("/brand/logo.svg")',
-  maskImage: 'url("/brand/logo.svg")',
+  WebkitMaskImage: 'url("/brand/ryad-industries.png")',
+  maskImage: 'url("/brand/ryad-industries.png")',
   WebkitMaskPosition: 'center',
   maskPosition: 'center',
   WebkitMaskRepeat: 'no-repeat',
@@ -12,12 +12,12 @@ const logoMask = {
   maskSize: 'contain',
 } as const;
 
-/** Marque vectorielle monochrome : la couleur suit le thème sans dupliquer l'asset. */
+/** Logo RYAD INDUSTRIES (PNG à fond transparent, format large) : masque monochrome, la couleur suit le thème. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={cn('inline-block shrink-0 bg-current text-ink', className ?? 'size-7')}
+      className={cn('inline-block shrink-0 bg-current text-ink', className ?? 'h-6 w-44')}
       style={logoMask}
     />
   );

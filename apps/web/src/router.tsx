@@ -51,6 +51,7 @@ const routeTree = [
         component: lazyRoute(() => import('@/features/mechanical-agent/page')),
       },
       { path: 'modeling', component: lazyRoute(() => import('@/features/modeling-studio/page')) },
+      { path: 'blender', component: lazyRoute(() => import('@/features/blender-studio/page')) },
       { path: 'workbench', component: lazyRoute(() => import('@/features/workbench/page')) },
       // Ateliers 3D lourds (Three.js / Monaco / manifold) : badge « bientôt » en attente
       // de migration du moteur de build. Aucune simulation factice : page explicite.

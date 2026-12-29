@@ -10,8 +10,9 @@ import { ThemeToggle } from './theme-toggle';
 
 const MobileMenu = lazy(() => import('./mobile-menu'));
 
-/** Parcours principal : du projet à son exécution, puis les simulations et les comptes rendus. */
+/** Parcours principal : création 3D, projet, agents, simulations et comptes rendus. */
 const NAV = [
+  { path: '/blender', title: 'Blender 3D' },
   { path: '/workbench', title: 'Work & Build' },
   { path: '/agents', title: 'Agents IA' },
   { path: '/simlab', title: 'Simulations' },

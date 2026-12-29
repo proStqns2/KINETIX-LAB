@@ -179,6 +179,13 @@ export const MODULES: readonly LabModule[] = [
     'M3',
     'conception',
   ),
+  ready(
+    '/blender',
+    'Blender Studio',
+    'Atelier 3D complet style Blender : primitives, gizmos, booléens CSG, matériaux et exports en une page.',
+    'M3',
+    'conception',
+  ),
 ];
 
 export const READY = MODULES.filter((m) => m.status === 'ready');

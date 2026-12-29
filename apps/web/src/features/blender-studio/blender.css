@@ -1,0 +1,51 @@
+/* Atelier de modélisation style Blender : surfaces sombres, panneaux compacts. */
+
+.blender-studio {
+  background-color: var(--k-canvas);
+}
+
+.blender-panel {
+  background-color: color-mix(in srgb, var(--k-sunken) 60%, var(--k-canvas));
+}
+
+.blender-viewport {
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
+}
+
+/* Ranger d'accrochage compact, aligné avec la barre d'outils. */
+.blender-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 7rem;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--k-line-strong);
+  outline: none;
+}
+
+.blender-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--k-accent);
+  border: 2px solid var(--k-canvas);
+  cursor: pointer;
+}
+
+.blender-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--k-accent);
+  border: 2px solid var(--k-canvas);
+  cursor: pointer;
+}
+
+/* Responsive : les panneaux se superposent en colonne sur petit écran. */
+@media (max-width: 1023px) {
+  .blender-studio .blender-panel {
+    max-height: 18rem;
+  }
+}

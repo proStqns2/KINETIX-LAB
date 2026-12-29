@@ -64,13 +64,6 @@ export default function BlenderStudioPage() {
   const metrics = useMemo(() => computeCadMetrics(model), [model]);
   const selected = model.parts.find((p) => p.id === selectedId) ?? null;
 
-  const handleTransform = useCallback(
-    (id: string, patch: { position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number] }) => {
-      updatePart(id, patch);
-    },
-    [updatePart],
-  );
-
   const exportModel = (format: 'stl' | 'obj' | 'gltf') => {
     const stem = model.name.replace(/[^A-Za-z0-9_-]+/g, '-') || 'modele-3d';
     const content = format === 'stl' ? toStl(model) : format === 'obj' ? toObj(model) : toGltf(model);
@@ -175,14 +168,11 @@ export default function BlenderStudioPage() {
               model={model}
               selectedId={selectedId}
               onSelect={select}
-              onTransform={handleTransform}
-              mode={mode}
               wireframe={wireframe}
               autoRotate={autoRotate}
               reducedMotion={reducedMotion}
               resetKey={0}
               showGrid={showGrid}
-              snap={snap}
             />
           </div>
           {error && (

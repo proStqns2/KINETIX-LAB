@@ -2,8 +2,10 @@ import type { ThermalLayer, ThermalSpec } from '@kinetix/science-core/schemas';
 import { analyseThermique, DEFAULT_LAYERS, THERMAL_MATERIALS } from '@kinetix/science-core/thermal';
 import { Badge, Button } from '@kinetix/ui';
 import { useMemo, useState } from 'react';
+import { MEDIA } from '@/lib/media';
 import { scientific } from '@/shared/science/format';
 import { NumberField } from '@/shared/science/number-field';
+import { PageBackdrop } from '@/shared/page-backdrop';
 import { ThermalProfile } from './thermal-profile';
 
 function Result({ label, value, unit }: { label: string; value: string; unit?: string }) {
@@ -82,8 +84,10 @@ export default function ThermalLabPage() {
   };
 
   return (
-    <div className="flex flex-col">
-      <header className="border-line border-b px-4 py-5 sm:px-6">
+    <div className="engineering-surface relative isolate flex flex-1 flex-col">
+      <PageBackdrop image={MEDIA.thermalBackground} priority />
+      <div className="relative z-10 flex flex-col">
+        <header className="border-line border-b px-4 py-5 sm:px-6">
         <Badge tone="ok">Actif · calcul local déterministe</Badge>
         <h1 className="mt-3 font-bold font-wide text-3xl">Thermal Lab · conduction paroi</h1>
         <p className="mt-2 max-w-3xl text-ink-muted">
@@ -289,6 +293,7 @@ export default function ThermalLabPage() {
             </>
           )}
         </main>
+      </div>
       </div>
     </div>
   );

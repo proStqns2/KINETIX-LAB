@@ -18,8 +18,13 @@ export const MEDIA = {
     rights: 'confirmed',
   },
   agentsBackground: {
-    src: '/media/fond-2.webp',
+    src: '/media/fond-agents-ai.png',
     title: 'Fond plein écran des Agents IA',
+    rights: 'confirmed',
+  },
+  thermalBackground: {
+    src: '/media/fond-thermal-lab.png',
+    title: 'Fond plein écran du Thermal Lab',
     rights: 'confirmed',
   },
   workflowBackground: {
